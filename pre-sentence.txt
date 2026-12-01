@@ -3778,7 +3778,7 @@ tome: The dusty tome collects recipes from 1902.
 toner: Replace the printer toner before the quarterly report.
 tonic: The coastal walk proved a real tonic for the tired team.
 tonne: The crane lifts a tonne of steel in one pass.
-topdoil: Rich topdoil washed away, leaving bare subsoil.
+topsoil: Rich topsoil washed away, leaving bare subsoil.
 topnotch: The hotel's topnotch breakfast justifies the price.
 topple: High winds toppled the crane onto the ring road.
 torpedo: The submarine fired a torpedo during exercises.
