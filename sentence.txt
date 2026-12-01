@@ -528,7 +528,6 @@ centipede: A centipede has many pairs of legs and can inject venom.
 ceramic: The kitchen floor is covered with white ceramic tiles.
 cereal: Many nutritionists recommend whole-grain cereal for breakfast.
 cerebral: The cerebral cortex is responsible for thought and memory.
-cerebral concussion: A cerebral concussion may cause headaches and dizziness.
 ceremony: The opening ceremony of the sports meeting was spectacular.
 cerulean: The painting shows a bird flying across a cerulean sky.
 cervix: The cervix is the narrow lower part of the uterus.
