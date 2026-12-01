@@ -1074,6 +1074,7 @@ dreidel: Children love to spin a dreidel and play for chocolate coins.
 drift: Many childhood friends drift apart after moving to different cities.
 drifter: He was a drifter who moved from place to place, never staying anywhere longer than a few months.
 drill: We have a fire drill every semester, so everyone knows the escape route.
+drizzle: Light drizzle fell all morning, so the streets stayed damp and quiet.
 drool: Many fans drool over that famous actor.
 drowning: The number of drowning accidents has fallen since swimming lessons became compulsory in schools.
 drug: Schools should provide education about the dangers of drug abuse.
@@ -1618,6 +1619,7 @@ herbal: 00 herbal massage has been pushed back to 4:30 and Miss Somerfield cance
 herd: I mean, they're like- coyotes, picking off the weak members of the herd.
 hereby: Chandler hereby declared himself the official taste tester of all Monica's desserts.
 heritage: I don’t like any thing from my Scottish heritage.
+hermit: The old hermit lived alone in a cabin at the edge of the forest.
 hernia: An inguinal hernia often develops in people who frequently lift heavy objects.
 heroic: The Yangshan Stele Quarry project was a heroic undertaking.
 heuristic: Joint pain from arthritis serves as a heuristic shortcut to forecast wet weather.
