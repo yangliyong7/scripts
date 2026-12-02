@@ -78,6 +78,22 @@ PY
   echo "[deploy] 已部署 $src -> $dest"
 done
 
+# 3.5) 同步配图：vocab/images/*.webp -> /var/www/vocab/images/
+#     缺图不会让页面报错，但图片会变空白；这里做增量同步（只复制缺失或更新的）
+if [ -d vocab/images ]; then
+  n=0
+  for img in vocab/images/*; do
+    [ -f "$img" ] || continue
+    base=$(basename "$img")
+    dst="$DEST/images/$base"
+    if [ ! -f "$dst" ] || ! cmp -s "$img" "$dst"; then
+      install -o www-data -g www-data -m 644 "$img" "$dst"
+      n=$((n + 1))
+    fi
+  done
+  echo "[deploy] 配图同步完成，新增/更新 $n 个"
+fi
+
 # 4) 校验公开访问
 if command -v curl >/dev/null 2>&1; then
   for u in / /vocab/spelling-trainer.html; do
