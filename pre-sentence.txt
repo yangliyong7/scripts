@@ -123,6 +123,7 @@ aim: The new curriculum aims to improve students' critical thinking skills.
 aircraft: Modern aircraft are designed to burn less fuel and cut carbon emissions.
 airdrop: Relief agencies airdropped food and water to villages cut off by the flood.
 airtight: Store the coffee beans in an airtight container to keep them fresh.
+ajar: She left the garden gate ajar so the dog could slip out at dawn.
 akin: His management style is akin to that of a coach rather than a boss.
 alchemist: Medieval alchemists dreamed of turning ordinary metals into gold.
 alcohol: Excessive alcohol consumption is a leading cause of liver disease.
@@ -152,6 +153,7 @@ alphabet: Children learn the alphabet through songs long before they can read wh
 alpine: Alpine flowers bloom briefly in summer before the snow returns.
 altercation: A minor altercation in the queue escalated into a serious fight.
 altitude: At high altitudes, the air is thin and oxygen levels drop sharply.
+altogether: Altogether, the renovation cost far more than the couple had quietly budgeted for.
 altruism: Donating blood with no expectation of reward is a simple form of altruism.
 altruistic: Volunteering at shelters is an altruistic act that benefits the whole community.
 aluminum: Aluminum cans are widely recycled because the metal can be remelted cheaply.
@@ -489,6 +491,7 @@ buffalo: Water buffalo are still used to plough rice paddies in parts of Asia.
 bum: He spent the summer as a beach bum, working just enough to pay rent.
 bumblebee: Bumblebee populations have declined as wildflower meadows disappear from the countryside.
 bumpy: The bus ride over the gravel road was long and bumpy.
+bund: A low concrete bund keeps seawater from flooding the harbour warehouses.
 bungalow: They retired to a single-storey bungalow by the coast.
 bungee: Bungee jumping off the bridge was the highlight of the trip.
 bungle: The agency bungled the vaccine rollout, delaying deliveries for weeks.
@@ -710,6 +713,7 @@ colonel: The colonel addressed his troops before the parade.
 colonoscopy: Doctors recommend a colonoscopy every few years after the age of fifty.
 coloration: The frog's bright coloration warns predators that its skin is toxic.
 colossus: The bronze colossus once towered over the harbour entrance, guiding sailors.
+column: Rain stained the limestone column at the entrance of the old courthouse.
 comatose: After the accident he lay comatose for two weeks before regaining consciousness.
 comb: She ran a comb through her wet hair before the interview.
 combatant: Both combatants were ordered to disarm under the peace treaty.
@@ -1139,6 +1143,7 @@ disdain: He viewed reality TV with barely hidden disdain.
 disdainful: Her disdainful glance silenced the interns.
 disempower: Overly rigid rules disempower teachers from adapting lessons.
 disenchant: Repeated scandals disenchanted many loyal party members.
+disengage: The driver struggled to disengage the clutch on the steep hill in traffic.
 disentangle: Auditors spent months disentangling the subsidiary's accounts from the parent company's.
 disfigure: The fire disfigured the building's once elegant facade.
 disgrace: The bribery scandal brought disgrace on the whole committee.
@@ -2036,6 +2041,7 @@ insulin: Insulin injections let diabetics manage blood sugar daily.
 intact: The medieval gate remains intact despite two wars.
 intangible: Trust is an intangible asset that builds slowly.
 integral: Regular feedback is integral to the coaching process.
+integrity: Engineers checked the bridge's structural integrity before reopening it to trucks.
 intelligible: The guide translated the jargon into intelligible plain English.
 intensified: Security intensified around the summit venue.
 intensity: The workout's intensity increases week by week.
@@ -3372,6 +3378,7 @@ shimmer: Heat shimmer lifts off the asphalt by noon.
 shin: The footballer's shin guard took the worst of the tackle.
 shipment: The next shipment arrives Thursday by sea.
 shirk: Colleagues notice quickly who shirks the unpopular rota slots.
+shoal: A shoal of silver fish darted away as the diver crossed the sandbank.
 shoddy: Shoddy wiring caused the short circuit.
 shoelace: Tie your shoelace before the treadmill starts.
 shortage: A shortage of drivers pushed freight prices up.
@@ -3609,6 +3616,7 @@ subpar: The subpar pitch cost the agency the account.
 subservient: A free press should never be subservient to power.
 subside: The flood waters subsided within a week.
 subsidiary: The bank operates a subsidiary in each market.
+subsidy: The government cut the fuel subsidy, and bus fares rose overnight.
 subsist: The family subsisted on one harvest a year.
 subsistence: Subsistence farming leaves no buffer for bad seasons.
 substantiate: Whistleblowers must substantiate claims with documents.
@@ -3747,6 +3755,7 @@ theatre: The fringe theatre seats barely fifty.
 theological: The theological debate split the university in 1619.
 theorem: Pythagoras' theorem links the sides of every right triangle.
 therapeutic: Gardening proves therapeutic for long-term patients.
+thermos: He poured coffee from a dented thermos during the long winter hike.
 thermostat: The thermostat drops to sixteen degrees overnight.
 thesis: Her thesis argues urban parks cut crime.
 thong: Beach thongs and flip-flops litter the boardwalk each summer.
@@ -3795,6 +3804,7 @@ trailblazer: The clinic is a trailblazer in telemedicine.
 trailer: The film's trailer promised more than the movie delivered.
 tramp: A tramp once slept in the station's waiting room.
 trance: The drumming put some of the dancers into a light trance.
+tranquil: The canal was tranquil at sunrise, its surface barely touched by a heron.
 tranquility: The lake offers tranquility far from the city's noise.
 transgress: Drivers who transgress the new zone rules face fines.
 transient: Transient workers follow the harvest south each autumn.
