@@ -53,8 +53,15 @@ for f in $FILES; do
       python3 - "$src" "$tmp" <<'PY'
 import re, sys
 html = open(sys.argv[1], encoding="utf-8").read()
-blocks = re.findall(r"<script[^>]*>(.*?)</script>", html, re.S)
-open(sys.argv[2], "w", encoding="utf-8").write("\n".join(blocks))
+blocks = re.findall(r"<script([^>]*)>(.*?)</script>", html, re.S)
+js = []
+for attrs, body in blocks:
+    m = re.search(r'type\s*=\s*["\']([^"\']+)["\']', attrs, re.I)
+    t = (m.group(1).strip().lower() if m else "")
+    # 只检查可执行 JS；跳过 application/json / text/template 等数据块
+    if t in ("", "text/javascript", "application/javascript", "module"):
+        js.append(body)
+open(sys.argv[2], "w", encoding="utf-8").write("\n".join(js))
 PY
       if command -v node >/dev/null 2>&1; then
         if ! node --check "$tmp" 2>/dev/null; then
