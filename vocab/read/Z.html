@@ -74,6 +74,16 @@
 .pager .dis{opacity:.35;pointer-events:none;border-style:dashed}
 .pager .idx{font-size:12px;color:var(--muted);font-weight:500;border:none;background:transparent;padding:0}
 @media(max-width:640px){.pager a,.pager span{padding:10px 15px;font-size:12.5px}.pager .idx{display:none}}
+
+/* 朗读原文按钮 */
+.speak-btn{display:inline-flex;align-items:center;gap:8px;margin:22px 0 0;margin-right:10px;background:transparent;border:1px solid var(--line);border-radius:24px;color:var(--ink);padding:9px 18px;font-size:12.5px;font-weight:600;font-family:var(--sans);cursor:pointer;transition:.18s}
+.speak-btn:hover{border-color:var(--orange);color:var(--orange)}
+.speak-btn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.speak-btn .ic-pause{display:none}
+.speak-btn.on{border-color:var(--orange);color:var(--orange);background:#fff8f5}
+.speak-btn.on .ic-play{display:none}
+.speak-btn.on .ic-pause{display:block}
+@media(max-width:640px){.speak-btn{padding:8px 15px;font-size:12px}}
 </style>
 </head>
 <body>
@@ -95,7 +105,7 @@
 <main class="container">
   
 <main class="container">
-  <section class="passage" id="sec-Z"><div class="p-head"><span class="p-letter">Z</span><span class="p-cap">Passage Z</span></div><p class="p-body">At the open <a class="vw" tabindex="0" data-word="safari">safari</a> park a dazzle of <a class="vw" tabindex="0" data-word="zebra">zebra</a> grazed by the waterhole while the photographer tried to <a class="vw" tabindex="0" data-word="zoom">zoom</a> in for a close-up; a <a class="vw" tabindex="0" data-word="zorilla">zorilla</a> suddenly stamped its paws and lifted its striped tail in warning, so the ranger gave the electric gate a quick <a class="vw" tabindex="0" data-word="zap">zap</a> to <a class="vw" tabindex="0" data-word="shut">shut</a> it; as the jeep began to zig and <a class="vw" tabindex="0" data-word="zag">zag</a> down the <a class="vw" tabindex="0" data-word="dusty">dusty</a> <a class="vw" tabindex="0" data-word="ridge">ridge</a>, one sleepy visitor shuffled along like a <a class="vw" tabindex="0" data-word="zombie">zombie</a>; at lunch the lemon dressing gave the fish such <a class="vw" tabindex="0" data-word="zestiness">zestiness</a> that everyone asked for more, and a boy fussed with a jammed <a class="vw" tabindex="0" data-word="zipper">zipper</a> on his <a class="vw" tabindex="0" data-word="windbreaker">windbreaker</a> just as the safety briefing began.<span class="fig fig-right" style="transform:rotate(-4.5deg);margin-top:36px;margin-bottom:17px"><img loading="lazy" src="../images/zebra.webp" alt="zebra"><b>zebra</b></span><span class="fig fig-right" style="transform:rotate(1.2deg);margin-top:31px;margin-bottom:20px"><img loading="lazy" src="../images/safari.webp" alt="safari"><b>safari</b></span><span class="fig fig-right" style="transform:rotate(-5.7deg);margin-top:45px;margin-bottom:21px"><img loading="lazy" src="../images/windbreaker.webp" alt="windbreaker"><b>windbreaker</b></span></p><button class="trans-btn" type="button" aria-expanded="false" aria-controls="tr-Z"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tt">显示译文</span></button><div class="trans hidden" id="tr-Z"><p class="trans-body">在一座开放式的野生动物园里，一群斑马在水塘边悠然吃草，而摄影师则忙着拉近镜头，想拍一张特写；一只条纹香鼬（zorilla）突然跺起爪子，竖起它那长着条纹的尾巴以示警告，于是管理员赶紧给电动门通了一下电，把它关上；当吉普车开始沿着尘土飞扬的山脊左拐右拐地往下驶时，一位昏昏欲睡的访客像僵尸似的拖着步子往前走；午餐时，柠檬调味汁给那道鱼增添了十足的鲜爽滋味，大家都争着要再添一些；而就在安全讲解即将开始的那一刻，一个小男孩正手忙脚乱地摆弄着他防风夹克上卡住的拉链。</p></div></section>
+  <section class="passage" id="sec-Z"><div class="p-head"><span class="p-letter">Z</span><span class="p-cap">Passage Z</span></div><p class="p-body">At the open <a class="vw" tabindex="0" data-word="safari">safari</a> park a dazzle of <a class="vw" tabindex="0" data-word="zebra">zebra</a> grazed by the waterhole while the photographer tried to <a class="vw" tabindex="0" data-word="zoom">zoom</a> in for a close-up; a <a class="vw" tabindex="0" data-word="zorilla">zorilla</a> suddenly stamped its paws and lifted its striped tail in warning, so the ranger gave the electric gate a quick <a class="vw" tabindex="0" data-word="zap">zap</a> to <a class="vw" tabindex="0" data-word="shut">shut</a> it; as the jeep began to zig and <a class="vw" tabindex="0" data-word="zag">zag</a> down the <a class="vw" tabindex="0" data-word="dusty">dusty</a> <a class="vw" tabindex="0" data-word="ridge">ridge</a>, one sleepy visitor shuffled along like a <a class="vw" tabindex="0" data-word="zombie">zombie</a>; at lunch the lemon dressing gave the fish such <a class="vw" tabindex="0" data-word="zestiness">zestiness</a> that everyone asked for more, and a boy fussed with a jammed <a class="vw" tabindex="0" data-word="zipper">zipper</a> on his <a class="vw" tabindex="0" data-word="windbreaker">windbreaker</a> just as the safety briefing began.<span class="fig fig-right" style="transform:rotate(-4.5deg);margin-top:36px;margin-bottom:17px"><img loading="lazy" src="../images/zebra.webp" alt="zebra"><b>zebra</b></span><span class="fig fig-right" style="transform:rotate(1.2deg);margin-top:31px;margin-bottom:20px"><img loading="lazy" src="../images/safari.webp" alt="safari"><b>safari</b></span><span class="fig fig-right" style="transform:rotate(-5.7deg);margin-top:45px;margin-bottom:21px"><img loading="lazy" src="../images/windbreaker.webp" alt="windbreaker"><b>windbreaker</b></span></p><button class="speak-btn" type="button" data-speak="1"><svg class="ic-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14"/></svg><span class="st">朗读原文</span></button><button class="trans-btn" type="button" aria-expanded="false" aria-controls="tr-Z"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tt">显示译文</span></button><div class="trans hidden" id="tr-Z"><p class="trans-body">在一座开放式的野生动物园里，一群斑马在水塘边悠然吃草，而摄影师则忙着拉近镜头，想拍一张特写；一只条纹香鼬（zorilla）突然跺起爪子，竖起它那长着条纹的尾巴以示警告，于是管理员赶紧给电动门通了一下电，把它关上；当吉普车开始沿着尘土飞扬的山脊左拐右拐地往下驶时，一位昏昏欲睡的访客像僵尸似的拖着步子往前走；午餐时，柠檬调味汁给那道鱼增添了十足的鲜爽滋味，大家都争着要再添一些；而就在安全讲解即将开始的那一刻，一个小男孩正手忙脚乱地摆弄着他防风夹克上卡住的拉链。</p></div></section>
 <nav class="pager" aria-label="课文翻页">
   <a href="Y.html" rel="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>上一篇 · Y</span></a>
   <span class="idx">26 / 26</span>
@@ -171,6 +181,140 @@
     btn.setAttribute('aria-expanded',open?'true':'false');
     btn.querySelector('.tt').textContent=open?'收起译文':'显示译文';
   });
+})();
+</script>
+
+<script>
+/* 朗读原文：Web Speech API，整篇英文正文连续朗读 */
+(function(){
+  if(!('speechSynthesis' in window)) return;
+
+  function supported(){ return 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window; }
+  var voicesReady=false;
+  function primeVoices(){ try{ window.speechSynthesis.getVoices(); voicesReady=true; }catch(e){} }
+  primeVoices();
+  if('onvoiceschanged' in window.speechSynthesis){ window.speechSynthesis.onvoiceschanged=primeVoices; }
+
+  function pickEnglishVoice(){
+    try{
+      var vs=window.speechSynthesis.getVoices()||[];
+      if(!vs.length) return null;
+      var prefer=['Samantha','Ava','Allison','Serena','Daniel','Karen','Moira','Tessa','Alex',
+                  'Google US English','Google UK English Female','Microsoft Aria','Microsoft Jenny','Microsoft Zira'];
+      for(var p=0;p<prefer.length;p++){
+        for(var i=0;i<vs.length;i++){
+          if(vs[i].name && vs[i].name.indexOf(prefer[p])!==-1) return vs[i];
+        }
+      }
+      for(var i=0;i<vs.length;i++){ if((vs[i].lang||'').toLowerCase().indexOf('en-us')===0) return vs[i]; }
+      for(var i=0;i<vs.length;i++){ if((vs[i].lang||'').toLowerCase().indexOf('en')===0) return vs[i]; }
+    }catch(e){}
+    return null;
+  }
+
+  /* 取该篇正文纯文本，去掉图片说明等 */
+  function passageText(sec){
+    var p=sec.querySelector('.p-body');
+    if(!p) return '';
+    var c=p.cloneNode(true);
+    /* 移除装饰性配图块（含单词标注） */
+    c.querySelectorAll('.fig').forEach(function(n){ n.remove(); });
+    var t=(c.textContent||'').replace(/\s+/g,' ').trim();
+    return t;
+  }
+
+  /* 按句子切分，长句再按长度二次切，避免单条过长被浏览器截断 */
+  function chunk(text){
+    var parts=text.match(/[^.!?;]+[.!?;]+["')\]]*|\S[^.!?;]*$/g)||[text];
+    var out=[], buf='';
+    for(var i=0;i<parts.length;i++){
+      var s=parts[i].trim();
+      if(!s) continue;
+      if(s.length>220){
+        /* 超长句再按逗号切 */
+        var subs=s.split(/,\s*/);
+        for(var k=0;k<subs.length;k++){
+          if(!subs[k]) continue;
+          if(buf && (buf+' '+subs[k]).length>220){ out.push(buf); buf=subs[k]; }
+          else buf = buf ? buf+', '+subs[k] : subs[k];
+        }
+        continue;
+      }
+      if(buf && (buf+' '+s).length>260){ out.push(buf); buf=s; }
+      else buf = buf ? buf+' '+s : s;
+    }
+    if(buf) out.push(buf);
+    return out;
+  }
+
+  var curBtn=null, curSec=null, queue=[], qi=0, token=0, stopped=true;
+
+  function reset(btn){
+    stopped=true; token++;
+    queue=[]; qi=0;
+    try{ window.speechSynthesis.cancel(); }catch(e){}
+    if(btn){
+      btn.classList.remove('on');
+      var s=btn.querySelector('.st'); if(s) s.textContent='朗读原文';
+    }
+    curBtn=null; curSec=null;
+  }
+
+  function makeUtt(text){
+    var u=new SpeechSynthesisUtterance(text);
+    u.lang='en-US'; u.rate=0.95; u.pitch=1; u.volume=1;
+    var v=pickEnglishVoice();
+    if(v){ u.voice=v; u.lang=v.lang||'en-US'; }
+    return u;
+  }
+
+  function step(tk){
+    if(stopped || tk!==token) return;
+    if(qi>=queue.length){ reset(curBtn); return; }
+    var u=makeUtt(queue[qi]);
+    u.onend=function(){
+      if(stopped || tk!==token) return;
+      qi++;
+      /* 句间小停顿，听感更自然 */
+      setTimeout(function(){ step(tk); }, 120);
+    };
+    u.onerror=function(ev){
+      if(stopped || tk!==token) return;
+      /* interrupted/canceled 属于用户主动停止，不报错 */
+      if(ev && (ev.error==='interrupted'||ev.error==='canceled')) return;
+      /* 单句失败就跳过，避免整篇卡死 */
+      qi++;
+      setTimeout(function(){ step(tk); }, 120);
+    };
+    try{ window.speechSynthesis.speak(u); }
+    catch(e){ reset(curBtn); }
+  }
+
+  function start(btn){
+    var sec=btn.closest('.passage'); if(!sec) return;
+    var text=passageText(sec);
+    if(!text){ return; }
+    reset(null);
+    stopped=false; token++;
+    queue=chunk(text); qi=0;
+    curBtn=btn; curSec=sec;
+    btn.classList.add('on');
+    var s=btn.querySelector('.st'); if(s) s.textContent='停止朗读';
+    primeVoices();
+    step(token);
+  }
+
+  document.addEventListener('click', function(e){
+    var btn=e.target.closest && e.target.closest('.speak-btn');
+    if(!btn) return;
+    e.preventDefault();
+    if(btn.classList.contains('on')){ reset(btn); }
+    else { start(btn); }
+  });
+
+  /* 离开页面 / 切换链接时停止，避免声音残留 */
+  window.addEventListener('pagehide', function(){ try{ window.speechSynthesis.cancel(); }catch(e){} });
+  window.addEventListener('beforeunload', function(){ try{ window.speechSynthesis.cancel(); }catch(e){} });
 })();
 </script>
 </body>
