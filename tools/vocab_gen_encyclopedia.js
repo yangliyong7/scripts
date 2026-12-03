@@ -5,7 +5,7 @@ const DIR = 'C:/Users/ICN00069/Downloads/scripts/vocab';
 const DO = 'C:/Users/ICN00069/.qoderwork/workspace/mx6xms4ngwsdm717';
 
 const RENDER = [
-  '<script src="data.js"></script>',
+  '<script src="js/data.js"></script>',
   '<script>',
   '(function(){',
   "  'use strict';",
@@ -62,5 +62,5 @@ if (write) {
 }
 console.log('static sections now:', (out.match(/<section class="category"/g) || []).length);
 console.log('static articles now:', (out.match(/<article class="entry"/g) || []).length);
-console.log('data.js script tag present:', /<script src="data\.js"><\/script>/.test(out));
+console.log('data.js script tag present:', /<script src="js\/data\.js"><\/script>/.test(out));
 console.log('renderer fn present:', out.includes("lib.insertAdjacentHTML('beforeend', html);"));

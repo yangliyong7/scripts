@@ -1,5 +1,5 @@
 #!/bin/sh
-# 每次更新代码时自动把 sentence.txt 的例句同步进 vocab/data.js（唯一数据源）
+# 每次更新代码时自动把 sentence.txt 的例句同步进 vocab/js/data.js（唯一数据源）
 #
 # data.js 是词汇唯一数据源：encyclopedia.html 运行时从 data.js 渲染词条，
 # spelling-trainer.html 读 data.js 的 VOCAB_SENTENCES。例句只需同步到 data.js，
@@ -17,7 +17,7 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$ROOT" || exit 0
 
 [ -f sentence.txt ] || exit 0
-[ -f vocab/data.js ] || exit 0
+[ -f vocab/js/data.js ] || exit 0
 
 python3 tools/sync_sentences.py 2>&1 || \
   echo >&2 "[sync-sentences] 警告: 例句同步失败，已跳过（不影响本次 git 操作）"

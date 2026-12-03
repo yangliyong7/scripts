@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把词条在一级分类之间移动 —— 直接编辑唯一数据源 vocab/data.js。
+"""把词条在一级分类之间移动 —— 直接编辑唯一数据源 vocab/js/data.js。
 
 架构说明：
 - data.js 是词汇唯一数据源；encyclopedia.html 运行时从 data.js 渲染。
@@ -24,7 +24,7 @@ except Exception:
     pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATAJS = os.path.join(ROOT, "vocab", "data.js")
+DATAJS = os.path.join(ROOT, "vocab", "js", "data.js")
 
 
 def extract_array(text, marker):

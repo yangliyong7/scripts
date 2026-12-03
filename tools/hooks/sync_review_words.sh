@@ -13,7 +13,7 @@
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$ROOT" || exit 0
 
-[ -f vocab/review.xlsx ] || exit 0
+[ -f vocab/file/review.xlsx ] || exit 0
 [ -f vocab/spelling-trainer.html ] || exit 0
 
 python3 tools/sync_review_words.py 2>&1 || \

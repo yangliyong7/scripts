@@ -39,7 +39,7 @@ for(const row of dataArr){
 console.log('spelling words:', dataArr.length);
 
 // ---- 2. current data.js: word -> sentence (fallback) ----
-const dj = read('data.js');
+const dj = read('js/data.js');
 const sentArr = JSON.parse(extractArray(dj, dj.indexOf('window.VOCAB_SENTENCES')));
 const sentMap = Object.create(null);
 for(const o of sentArr){ if(o.word) sentMap[String(o.word).toLowerCase()]=String(o.sentence||''); }
@@ -153,7 +153,7 @@ const out = []
   .concat('// backward compat for spelling-trainer')
   .concat('window.VOCAB_SENTENCES=window.VOCAB.filter(function(v){return v.word&&v.sentence;}).map(function(v){return {word:v.word,sentence:v.sentence};});')
   .join('\n');
-fs.writeFileSync(path.join(DIR,'data.js'), out, 'utf8');
+fs.writeFileSync(path.join(DIR,'js','data.js'), out, 'utf8');
 console.log('written data.js bytes:', out.length);
 // dump cats for inspection
 fs.writeFileSync('C:/Users/ICN00069/.qoderwork/workspace/mx6xms4ngwsdm717/cats.json', JSON.stringify(CATS,null,2),'utf8');

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 sentence.txt 的例句同步进 vocab/data.js（window.VOCAB）。
+"""把 sentence.txt 的例句同步进 vocab/js/data.js（window.VOCAB）。
 
 架构变更说明：
 - data.js 现在是词汇的唯一数据源；encyclopedia.html 与 spelling-trainer.html
@@ -32,7 +32,7 @@ except Exception:
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SENTENCE = os.path.join(BASE, "sentence.txt")
-DATAJS = os.path.join(BASE, "vocab", "data.js")
+DATAJS = os.path.join(BASE, "vocab", "js", "data.js")
 
 
 def norm_ws(s):
