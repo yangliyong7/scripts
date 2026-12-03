@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="词画记忆·课文阅读：26 篇按字母编排的记忆课文，鼠标悬停任意单词即可看到该词的图片、音标与释义，把单词读成画面。">
+<meta name="theme-color" content="#f7f5ee">
+<title>Passage Q · 词画记忆 · 课文阅读｜看图记单词的 26 篇记忆课文</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d74929'/%3E%3Cpath d='M7 9v14l9-5 9 5V9l-9 5-9-5Z' fill='none' stroke='%23fffef9' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
+:root{--paper:#f7f5ee;--ink:#203a31;--muted:#64736a;--orange:#d74929;--line:#dcded2;--green:#203a31;--lime:#d8e9af;--white:#fffef9;--serif:Georgia,'Noto Serif SC','SimSun',serif;--sans:'DM Sans','Noto Sans SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}::selection{background:var(--lime);color:var(--ink)}:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.container{width:min(880px,calc(100% - 44px));margin:auto}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,245,238,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:36px;height:39px;display:grid;place-items:center;background:var(--orange);border-radius:3px 11px 3px 3px;color:var(--white);transform:rotate(-5deg)}
+.brand-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.brand-name{display:block;font-size:20px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.brand-sub{display:block;font-size:9px;letter-spacing:2.2px;color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:12.5px;color:var(--muted)}
+.nav-links a{transition:color .2s}.nav-links a:hover{color:var(--orange)}
+.nav-links .cur{color:var(--ink);font-weight:600}
+.intro{padding:46px 0 8px;text-align:center}
+.intro .kicker{color:var(--orange);font-size:10px;letter-spacing:2px;font-weight:700}
+.intro h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.32;letter-spacing:-1.4px;margin:14px 0 12px}
+.intro p{max-width:560px;margin:0 auto;color:var(--muted);font-size:13.5px;line-height:1.9}
+.intro .hint{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--ink);background:var(--lime);padding:7px 15px;border-radius:24px}
+.intro .hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
+.passages{padding:26px 0 60px}
+.passage{padding:34px 0 30px;border-bottom:1px solid var(--line);overflow:hidden}
+.passage:last-child{border-bottom:0}
+.p-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.p-letter{width:56px;height:56px;flex:none;display:grid;place-items:center;background:var(--green);color:var(--lime);font-family:var(--serif);font-size:30px;font-weight:500;border-radius:4px 16px 4px 4px;transform:rotate(-4deg)}
+.p-cap{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted)}
+.p-body{font-family:var(--serif);font-size:19px;line-height:2.05;letter-spacing:.1px;color:#243d33;margin:0}
+.fig{position:relative;width:170px;margin:8px 0 16px;padding:8px 8px 5px;background:var(--white);border:1px solid #dfded4;box-shadow:0 14px 30px #203a3118;border-radius:3px;transition:transform .2s}
+.fig-left{float:left;margin-right:26px}
+.fig-right{float:right;margin-left:26px}
+.fig:hover{transform:rotate(0) translateY(-4px)!important;z-index:5}
+.fig img{width:154px;height:154px;object-fit:cover;border-radius:2px;display:block;background:#e8ecdf}
+.fig b{display:block;font-family:var(--serif);font-weight:500;font-size:13px;letter-spacing:-.2px;text-align:center;margin:7px 0 2px;color:var(--ink)}
+.vw{position:relative;color:var(--ink);cursor:pointer;text-decoration:none;background:linear-gradient(transparent 62%,#f2d3c4 62%);border-radius:2px;padding:0 1px;transition:background .18s,color .18s}
+.vw:hover,.vw:focus{background:var(--orange);color:var(--white);outline:none}
+.pop{position:absolute;z-index:80;width:270px;max-width:calc(100vw - 30px);background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 46px #203a3126;padding:0;overflow:hidden;opacity:0;transform:translateY(6px) scale(.98);pointer-events:none;transition:opacity .16s,transform .16s}
+.pop.on{opacity:1;transform:translateY(0) scale(1)}
+.pop-img{width:100%;height:176px;background:#e8ecdf;position:relative}
+.pop-img img{width:100%;height:100%;object-fit:cover}
+.pop-img .ph{position:absolute;inset:0;display:none;place-items:center;color:var(--muted);font-size:11px;letter-spacing:1px}
+.pop-img.no img{display:none}.pop-img.no .ph{display:grid}
+.pop-body{padding:14px 16px 16px}
+.pop-word{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.4px;line-height:1.15}
+.pop-phon{font-size:12px;color:var(--muted);margin-top:3px}
+.pop-mean{font-size:12.5px;color:#37483c;line-height:1.75;margin-top:9px;font-family:var(--sans)}
+.pop-cat{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.pop-cat i{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
+.foot{border-top:1px solid var(--line);padding:34px 0 60px;text-align:center;color:var(--muted);font-size:11.5px}
+.foot a{color:var(--orange)}
+.trans-btn{display:inline-flex;align-items:center;gap:8px;margin:22px 0 0;background:transparent;border:1px solid var(--line);border-radius:24px;color:var(--ink);padding:9px 18px;font-size:12.5px;font-weight:600;font-family:var(--sans);cursor:pointer;transition:.18s}
+.trans-btn:hover{border-color:var(--orange);color:var(--orange)}
+.trans-btn .ti{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:transform .25s}
+.trans-btn[aria-expanded=true] .ti{transform:rotate(135deg)}
+.trans{margin-top:18px;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:4px;padding:20px 24px}
+.trans-body{margin:0;font-family:var(--sans);font-size:14.5px;line-height:2;color:#3a4c42}
+@media(max-width:640px){.nav-links a:not(.cur){display:none}.p-body{font-size:17px;line-height:1.95}.brand-sub{display:none}.fig{float:none!important;width:150px;margin:14px auto;display:block}.fig img{width:134px;height:134px}}
+
+/* pager: 上/下一篇 */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:30px 0 8px;border-top:1px solid var(--line);margin-top:8px}
+.pager a,.pager span{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-family:var(--sans);font-size:13.5px;font-weight:600;transition:.18s;text-decoration:none}
+.pager a:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-1px)}
+.pager svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pager .dis{opacity:.35;pointer-events:none;border-style:dashed}
+.pager .idx{font-size:12px;color:var(--muted);font-weight:500;border:none;background:transparent;padding:0}
+@media(max-width:640px){.pager a,.pager span{padding:10px 15px;font-size:12.5px}.pager .idx{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M7 9v14l9-5 9 5V9l-9 5-9-5Z"/></svg></span>
+      <span><span class="brand-name">词画记忆</span><span class="brand-sub">WORDSCENE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="../index.html">首页</a>
+      <a href="encyclopedia.html">词汇百科</a>
+      <a href="spelling-trainer.html">拼写训练</a>
+      <a class="cur" href="reading.html">课文阅读</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  
+<main class="container">
+  <section class="passage" id="sec-Q"><div class="p-head"><span class="p-letter">Q</span><span class="p-cap">Passage Q</span></div><p class="p-body">Late in the quaint <a class="vw" tabindex="0" data-word="quarter">quarter</a> of the old town, a <a class="vw" tabindex="0" data-word="quack">quack</a> who swore he could <a class="vw" tabindex="0" data-word="cure">cure</a> the flu with <a class="vw" tabindex="0" data-word="quail">quail</a> <a class="vw" tabindex="0" data-word="broth">broth</a> was put in <a class="vw" tabindex="0" data-word="quarantine">quarantine</a>, and the crowd began to <a class="vw" tabindex="0" data-word="quail">quail</a>; four officers moved to <a class="vw" tabindex="0" data-word="quadruple">quadruple</a> the <a class="vw" tabindex="0" data-word="guard">guard</a> and <a class="vw" tabindex="0" data-word="quell">quell</a> the commotion before it got out of hand, while in the corner a <a class="vw" tabindex="0" data-word="widow">widow</a> stitched a warm patchwork <a class="vw" tabindex="0" data-word="quilt">quilt</a> beside a <a class="vw" tabindex="0" data-word="quadrate">quadrate</a> wooden box, and a passer-by joked that this was the <a class="vw" tabindex="0" data-word="quintessential">quintessential</a> picture of small-city life, down to the last <a class="vw" tabindex="0" data-word="quarter">quarter</a> of the story.<span class="fig fig-left" style="transform:rotate(-5.9deg);margin-top:6px;margin-bottom:12px"><img loading="lazy" src="../images/quilt.webp" alt="quilt"><b>quilt</b></span><span class="fig fig-left" style="transform:rotate(-2.5deg);margin-top:1px;margin-bottom:21px"><img loading="lazy" src="../images/quail.webp" alt="quail"><b>quail</b></span><span class="fig fig-right" style="transform:rotate(0.4deg);margin-top:37px;margin-bottom:10px"><img loading="lazy" src="../images/broth.webp" alt="broth"><b>broth</b></span></p><button class="trans-btn" type="button" aria-expanded="false" aria-controls="tr-Q"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tt">显示译文</span></button><div class="trans hidden" id="tr-Q"><p class="trans-body">在老城那古雅别致的街区深处，有个满口吹嘘能用鹌鹑汤治好流感的江湖郎中被隔离了起来，围观的人群便开始畏缩不敢作声；四名警官出动，打算把警卫的数目增加到原来的四倍，趁乱子尚未失控之前将它平息下去；与此同时，在街角处，一位寡妇正坐在一个方形木箱旁，缝着一床温暖的拼布被子，一个路人打趣说，这可就是小城生活最典型的写照了，直说到这故事的最后一幕。</p></div></section>
+<nav class="pager" aria-label="课文翻页">
+  <a href="P.html" rel="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>上一篇 · P</span></a>
+  <span class="idx">17 / 26</span>
+  <a href="R.html" rel="next"><span>下一篇 · R</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="container">词画记忆 WordScene · 课文阅读 &nbsp;|&nbsp; 想看全部词条请前往 <a href="encyclopedia.html">词汇百科</a></div>
+</footer>
+
+
+
+<div class="pop" id="pop" role="dialog" aria-label="word preview"></div>
+
+<script src="../js/data.js"></script>
+<script>
+(function(){
+  var VOCAB = window.VOCAB || [];
+  var IDX = {}; for(var i=0;i<VOCAB.length;i++){ IDX[VOCAB[i].word]=VOCAB[i]; }
+  var pop = document.getElementById('pop');
+  var hideTimer=null, cur=null;
+
+  function card(word){
+    var o = IDX[word]||{};
+    var img = '../images/'+encodeURIComponent(word)+'.webp';
+    var phon = o.phonetic ? '<div class="pop-phon">'+esc(o.phonetic)+'</div>' : '';
+    var cat = '';
+    if(o.catLabel){ var col=o.c||'#d74929'; cat='<span class="pop-cat"><i style="background:'+col+'"></i>'+esc(o.catLabel)+(o.subLabel?' · '+esc(o.subLabel):'')+'</span>'; }
+    var mean = o.meaning ? '<div class="pop-mean">'+esc(o.meaning)+'</div>' : '';
+    pop.innerHTML =
+      '<div class="pop-img" id="popimg"><img alt="'+esc(word)+'" src="'+img+'" onerror="this.parentNode.classList.add(\'no\')"><span class="ph">图片加载中 / 暂无</span></div>'+
+      '<div class="pop-body"><div class="pop-word">'+esc(word)+'</div>'+phon+mean+cat+'</div>';
+    if(o.c){ pop.querySelector('.pop-word').style.color=o.c; }
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function place(el){
+    var r = el.getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var top = r.bottom + window.scrollY + 10;
+    if(r.bottom + 10 + ph > window.innerHeight && r.top - 10 - ph > 0){
+      top = r.top + window.scrollY - ph - 10;
+    }
+    var left = r.left + window.scrollX + r.width/2 - pw/2;
+    var min = window.scrollX + 12, max = window.scrollX + window.innerWidth - pw - 12;
+    if(left<min)left=min; if(left>max)left=max;
+    pop.style.top=top+'px'; pop.style.left=left+'px';
+  }
+  function show(el){
+    clearTimeout(hideTimer);
+    if(cur===el && pop.classList.contains('on')){return;}
+    cur=el; card(el.getAttribute('data-word')); pop.classList.add('on'); place(el);
+  }
+  function hide(){ hideTimer=setTimeout(function(){pop.classList.remove('on');cur=null;},160); }
+  pop.addEventListener('mouseenter',function(){clearTimeout(hideTimer);});
+  pop.addEventListener('mouseleave',hide);
+  var doc=document.documentElement;
+  doc.addEventListener('mouseover',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} },true);
+  doc.addEventListener('mouseout',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){hide();} },true);
+  doc.addEventListener('focusin',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} });
+  doc.addEventListener('focusout',hide);
+  doc.addEventListener('click',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){e.preventDefault();show(a);} },true);
+  window.addEventListener('scroll',function(){ if(cur){place(cur);} },true);
+  window.addEventListener('resize',function(){ if(cur){place(cur);} });
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest && e.target.closest('.trans-btn'); if(!btn) return;
+    var box=document.getElementById(btn.getAttribute('aria-controls')); if(!box) return;
+    var open=box.classList.toggle('hidden')===false;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.querySelector('.tt').textContent=open?'收起译文':'显示译文';
+  });
+})();
+</script>
+</body>
+</html>

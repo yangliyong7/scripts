@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="词画记忆·课文阅读：26 篇按字母编排的记忆课文，鼠标悬停任意单词即可看到该词的图片、音标与释义，把单词读成画面。">
+<meta name="theme-color" content="#f7f5ee">
+<title>Passage W · 词画记忆 · 课文阅读｜看图记单词的 26 篇记忆课文</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d74929'/%3E%3Cpath d='M7 9v14l9-5 9 5V9l-9 5-9-5Z' fill='none' stroke='%23fffef9' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
+:root{--paper:#f7f5ee;--ink:#203a31;--muted:#64736a;--orange:#d74929;--line:#dcded2;--green:#203a31;--lime:#d8e9af;--white:#fffef9;--serif:Georgia,'Noto Serif SC','SimSun',serif;--sans:'DM Sans','Noto Sans SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}::selection{background:var(--lime);color:var(--ink)}:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.container{width:min(880px,calc(100% - 44px));margin:auto}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,245,238,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:36px;height:39px;display:grid;place-items:center;background:var(--orange);border-radius:3px 11px 3px 3px;color:var(--white);transform:rotate(-5deg)}
+.brand-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.brand-name{display:block;font-size:20px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.brand-sub{display:block;font-size:9px;letter-spacing:2.2px;color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:12.5px;color:var(--muted)}
+.nav-links a{transition:color .2s}.nav-links a:hover{color:var(--orange)}
+.nav-links .cur{color:var(--ink);font-weight:600}
+.intro{padding:46px 0 8px;text-align:center}
+.intro .kicker{color:var(--orange);font-size:10px;letter-spacing:2px;font-weight:700}
+.intro h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.32;letter-spacing:-1.4px;margin:14px 0 12px}
+.intro p{max-width:560px;margin:0 auto;color:var(--muted);font-size:13.5px;line-height:1.9}
+.intro .hint{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--ink);background:var(--lime);padding:7px 15px;border-radius:24px}
+.intro .hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
+.passages{padding:26px 0 60px}
+.passage{padding:34px 0 30px;border-bottom:1px solid var(--line);overflow:hidden}
+.passage:last-child{border-bottom:0}
+.p-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.p-letter{width:56px;height:56px;flex:none;display:grid;place-items:center;background:var(--green);color:var(--lime);font-family:var(--serif);font-size:30px;font-weight:500;border-radius:4px 16px 4px 4px;transform:rotate(-4deg)}
+.p-cap{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted)}
+.p-body{font-family:var(--serif);font-size:19px;line-height:2.05;letter-spacing:.1px;color:#243d33;margin:0}
+.fig{position:relative;width:170px;margin:8px 0 16px;padding:8px 8px 5px;background:var(--white);border:1px solid #dfded4;box-shadow:0 14px 30px #203a3118;border-radius:3px;transition:transform .2s}
+.fig-left{float:left;margin-right:26px}
+.fig-right{float:right;margin-left:26px}
+.fig:hover{transform:rotate(0) translateY(-4px)!important;z-index:5}
+.fig img{width:154px;height:154px;object-fit:cover;border-radius:2px;display:block;background:#e8ecdf}
+.fig b{display:block;font-family:var(--serif);font-weight:500;font-size:13px;letter-spacing:-.2px;text-align:center;margin:7px 0 2px;color:var(--ink)}
+.vw{position:relative;color:var(--ink);cursor:pointer;text-decoration:none;background:linear-gradient(transparent 62%,#f2d3c4 62%);border-radius:2px;padding:0 1px;transition:background .18s,color .18s}
+.vw:hover,.vw:focus{background:var(--orange);color:var(--white);outline:none}
+.pop{position:absolute;z-index:80;width:270px;max-width:calc(100vw - 30px);background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 46px #203a3126;padding:0;overflow:hidden;opacity:0;transform:translateY(6px) scale(.98);pointer-events:none;transition:opacity .16s,transform .16s}
+.pop.on{opacity:1;transform:translateY(0) scale(1)}
+.pop-img{width:100%;height:176px;background:#e8ecdf;position:relative}
+.pop-img img{width:100%;height:100%;object-fit:cover}
+.pop-img .ph{position:absolute;inset:0;display:none;place-items:center;color:var(--muted);font-size:11px;letter-spacing:1px}
+.pop-img.no img{display:none}.pop-img.no .ph{display:grid}
+.pop-body{padding:14px 16px 16px}
+.pop-word{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.4px;line-height:1.15}
+.pop-phon{font-size:12px;color:var(--muted);margin-top:3px}
+.pop-mean{font-size:12.5px;color:#37483c;line-height:1.75;margin-top:9px;font-family:var(--sans)}
+.pop-cat{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.pop-cat i{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
+.foot{border-top:1px solid var(--line);padding:34px 0 60px;text-align:center;color:var(--muted);font-size:11.5px}
+.foot a{color:var(--orange)}
+.trans-btn{display:inline-flex;align-items:center;gap:8px;margin:22px 0 0;background:transparent;border:1px solid var(--line);border-radius:24px;color:var(--ink);padding:9px 18px;font-size:12.5px;font-weight:600;font-family:var(--sans);cursor:pointer;transition:.18s}
+.trans-btn:hover{border-color:var(--orange);color:var(--orange)}
+.trans-btn .ti{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:transform .25s}
+.trans-btn[aria-expanded=true] .ti{transform:rotate(135deg)}
+.trans{margin-top:18px;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:4px;padding:20px 24px}
+.trans-body{margin:0;font-family:var(--sans);font-size:14.5px;line-height:2;color:#3a4c42}
+@media(max-width:640px){.nav-links a:not(.cur){display:none}.p-body{font-size:17px;line-height:1.95}.brand-sub{display:none}.fig{float:none!important;width:150px;margin:14px auto;display:block}.fig img{width:134px;height:134px}}
+
+/* pager: 上/下一篇 */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:30px 0 8px;border-top:1px solid var(--line);margin-top:8px}
+.pager a,.pager span{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-family:var(--sans);font-size:13.5px;font-weight:600;transition:.18s;text-decoration:none}
+.pager a:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-1px)}
+.pager svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pager .dis{opacity:.35;pointer-events:none;border-style:dashed}
+.pager .idx{font-size:12px;color:var(--muted);font-weight:500;border:none;background:transparent;padding:0}
+@media(max-width:640px){.pager a,.pager span{padding:10px 15px;font-size:12.5px}.pager .idx{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M7 9v14l9-5 9 5V9l-9 5-9-5Z"/></svg></span>
+      <span><span class="brand-name">词画记忆</span><span class="brand-sub">WORDSCENE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="../index.html">首页</a>
+      <a href="encyclopedia.html">词汇百科</a>
+      <a href="spelling-trainer.html">拼写训练</a>
+      <a class="cur" href="reading.html">课文阅读</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  
+<main class="container">
+  <section class="passage" id="sec-W"><div class="p-head"><span class="p-letter">W</span><span class="p-cap">Passage W</span></div><p class="p-body">My grandfather, his <a class="vw" tabindex="0" data-word="wrinkly">wrinkly</a> face half lost behind a <a class="vw" tabindex="0" data-word="walrus">walrus</a> <a class="vw" tabindex="0" data-word="mustache">mustache</a>, preached that true <a class="vw" tabindex="0" data-word="wellness">wellness</a> came <a class="vw" tabindex="0" data-word="wholistically">wholistically</a> — lungs, legs, and laughter — so at the <a class="vw" tabindex="0" data-word="wee">wee</a> hour of a <a class="vw" tabindex="0" data-word="savage">savage</a> morning I zipped my <a class="vw" tabindex="0" data-word="windbreaker">windbreaker</a> under my <a class="vw" tabindex="0" data-word="waterproof">waterproof</a> jacket, cinched my <a class="vw" tabindex="0" data-word="belt">belt</a> at my <a class="vw" tabindex="0" data-word="waist">waist</a>, tucked a <a class="vw" tabindex="0" data-word="strip">strip</a> of soft <a class="vw" tabindex="0" data-word="wadding">wadding</a> into my <a class="vw" tabindex="0" data-word="waistband">waistband</a> where the <a class="vw" tabindex="0" data-word="collar">collar</a> chafed, packed a <a class="vw" tabindex="0" data-word="wicker">wicker</a> basket with a <a class="vw" tabindex="0" data-word="wool">wool</a> <a class="vw" tabindex="0" data-word="scarf">scarf</a>, a <a class="vw" tabindex="0" data-word="woolly">woolly</a> hat, and a <a class="vw" tabindex="0" data-word="wedge">wedge</a> of cheese, and stepped out into the white <a class="vw" tabindex="0" data-word="wilderness">wilderness</a>. The tractor's <a class="vw" tabindex="0" data-word="windshield">windshield</a> blazed with <a class="vw" tabindex="0" data-word="frost">frost</a>, the old <a class="vw" tabindex="0" data-word="wagon">wagon</a> sagged by the <a class="vw" tabindex="0" data-word="barn">barn</a>, and the harvested <a class="vw" tabindex="0" data-word="wheat">wheat</a> field <a class="vw" tabindex="0" data-word="lay">lay</a> as <a class="vw" tabindex="0" data-word="flat">flat</a> and empty as a <a class="vw" tabindex="0" data-word="wasteland">wasteland</a>. <span class="fig fig-right" style="transform:rotate(-4.6deg);margin-top:21px;margin-bottom:15px"><img loading="lazy" src="../images/wasteland.webp" alt="wasteland"><b>wasteland</b></span>I set out to <a class="vw" tabindex="0" data-word="wander">wander</a> down the <a class="vw" tabindex="0" data-word="winding">winding</a> path, where in summer I love to <a class="vw" tabindex="0" data-word="weave">weave</a> between the now-bare birches, their winter <a class="vw" tabindex="0" data-word="bark">bark</a> shining like candle <a class="vw" tabindex="0" data-word="wax">wax</a>, while the <a class="vw" tabindex="0" data-word="windmill">windmill</a> on the <a class="vw" tabindex="0" data-word="ridge">ridge</a> hung motionless in a <a class="vw" tabindex="0" data-word="weird">weird</a>, soundless sky; my dog, a mongrel who could <a class="vw" tabindex="0" data-word="wield">wield</a> a thunderous <a class="vw" tabindex="0" data-word="woof">woof</a> at any <a class="vw" tabindex="0" data-word="squirrel">squirrel</a>, padded along with a tail too <a class="vw" tabindex="0" data-word="stiff">stiff</a> to <a class="vw" tabindex="0" data-word="wag">wag</a>, froze at a line of <a class="vw" tabindex="0" data-word="wolf">wolf</a> tracks, gave a nervous <a class="vw" tabindex="0" data-word="whine">whine</a>, and then began to <a class="vw" tabindex="0" data-word="waddle">waddle</a>, because ice had welded one <a class="vw" tabindex="0" data-word="whisker">whisker</a> <a class="vw" tabindex="0" data-word="flat">flat</a> to his <a class="vw" tabindex="0" data-word="chin">chin</a>. I told him not to be such a <a class="vw" tabindex="0" data-word="wuss">wuss</a>, though my own toes <a class="vw" tabindex="0" data-word="wiggle">wiggle</a> uselessly inside my boots; the forecast had been <a class="vw" tabindex="0" data-word="wacky">wacky</a>, <a class="vw" tabindex="0" data-word="frankly">frankly</a> a <a class="vw" tabindex="0" data-word="wacko">wacko</a> <a class="vw" tabindex="0" data-word="blizzard">blizzard</a> alert, and whenever a <a class="vw" tabindex="0" data-word="gust">gust</a> would <a class="vw" tabindex="0" data-word="whip">whip</a> my <a class="vw" tabindex="0" data-word="hood">hood</a> across my face I gave the visor a quick <a class="vw" tabindex="0" data-word="wipe">wipe</a> and kept plowing through the <a class="vw" tabindex="0" data-word="whirl">whirl</a> of spindrift that <a class="vw" tabindex="0" data-word="pressed">pressed</a> every <a class="vw" tabindex="0" data-word="weed">weed</a> <a class="vw" tabindex="0" data-word="flat">flat</a> to the ground. Then my dog took a <a class="vw" tabindex="0" data-word="spectacular">spectacular</a> <a class="vw" tabindex="0" data-word="wipeout">wipeout</a> straight through an ice crust, crashing in with a <a class="vw" tabindex="0" data-word="whack">whack</a> that rang off the trees; the sudden jerk left me with real <a class="vw" tabindex="0" data-word="whiplash">whiplash</a>, a <a class="vw" tabindex="0" data-word="wobble">wobble</a> in my <a class="vw" tabindex="0" data-word="knee">knee</a> and a throb in my <a class="vw" tabindex="0" data-word="wrist">wrist</a>, and my eyes began to <a class="vw" tabindex="0" data-word="weep">weep</a>, not from <a class="vw" tabindex="0" data-word="woe">woe</a>, though the <a class="vw" tabindex="0" data-word="tale">tale</a> of <a class="vw" tabindex="0" data-word="woe">woe</a> was rich enough, but from <a class="vw" tabindex="0" data-word="pure">pure</a> <a class="vw" tabindex="0" data-word="shock">shock</a>. A gull, <a class="vw" tabindex="0" data-word="wounded">wounded</a> in the gale, tumbled down at my feet, so I wrapped it in the <a class="vw" tabindex="0" data-word="wool">wool</a> <a class="vw" tabindex="0" data-word="scarf">scarf</a>, settled it in the basket, and had to <a class="vw" tabindex="0" data-word="wrestle">wrestle</a> down my own fear before I could <a class="vw" tabindex="0" data-word="wriggle">wriggle</a> a <a class="vw" tabindex="0" data-word="splinter">splinter</a> of ice from its <a class="vw" tabindex="0" data-word="wing">wing</a>. <span class="fig fig-right" style="transform:rotate(-0.8deg);margin-top:25px;margin-bottom:12px"><img loading="lazy" src="../images/woodchuck.webp" alt="woodchuck"><b>woodchuck</b></span>Below me, beside the old <a class="vw" tabindex="0" data-word="wharf">wharf</a> of a once-thriving <a class="vw" tabindex="0" data-word="whaling">whaling</a> town, a museum <a class="vw" tabindex="0" data-word="warship">warship</a> strained at her moorings while a huge <a class="vw" tabindex="0" data-word="wave">wave</a> broke over the <a class="vw" tabindex="0" data-word="wreck">wreck</a> of a trawler, its <a class="vw" tabindex="0" data-word="wire">wire</a> rigging streaming like frayed thread; I could not doubt <a class="vw" tabindex="0" data-word="whatsoever">whatsoever</a> that only a foolhardy <a class="vw" tabindex="0" data-word="warrior">warrior</a> would be out here, yet the harbor <a class="vw" tabindex="0" data-word="warden">warden</a> was already at the <a class="vw" tabindex="0" data-word="dock">dock</a> — a <a class="vw" tabindex="0" data-word="barrel">barrel</a>-chested man with a white <a class="vw" tabindex="0" data-word="wig">wig</a> of hair — first trying to <a class="vw" tabindex="0" data-word="weld">weld</a> a snapped hinge, then leaning on a <a class="vw" tabindex="0" data-word="wrench">wrench</a> to free the frozen <a class="vw" tabindex="0" data-word="winch">winch</a>, while an escaped <a class="vw" tabindex="0" data-word="wallaby">wallaby</a> from the <a class="vw" tabindex="0" data-word="wildlife">wildlife</a> <a class="vw" tabindex="0" data-word="sanctuary">sanctuary</a> hopped <a class="vw" tabindex="0" data-word="confused">confused</a> circles by his <a class="vw" tabindex="0" data-word="hut">hut</a>; an old ferryman, half drunk with cold, swore he had seen a <a class="vw" tabindex="0" data-word="wolverine">wolverine</a> at dawn, fiercer than any <a class="vw" tabindex="0" data-word="weasel">weasel</a>, and muttered that the frozen <a class="vw" tabindex="0" data-word="pump">pump</a> made a man want to <a class="vw" tabindex="0" data-word="wank">wank</a> the handle just to warm his hands, until the gate finally swung open and the <a class="vw" tabindex="0" data-word="warden">warden</a> let out a great <a class="vw" tabindex="0" data-word="whoop">whoop</a>. His dry <a class="vw" tabindex="0" data-word="wit">wit</a> made me laugh <a class="vw" tabindex="0" data-word="despite">despite</a> myself; he eyed my basket, half <a class="vw" tabindex="0" data-word="accused">accused</a> me of <a class="vw" tabindex="0" data-word="wrongdoing">wrongdoing</a> — I carried nothing but a <a class="vw" tabindex="0" data-word="weeny">weeny</a> flask and a bruised apple gone <a class="vw" tabindex="0" data-word="wormy">wormy</a> at the core — and waved me on, whereupon I startled a <a class="vw" tabindex="0" data-word="weasel">weasel</a> sly as a lawyer, a <a class="vw" tabindex="0" data-word="wily">wily</a> fox, and, with a crash of brush that stopped my heart, a <a class="vw" tabindex="0" data-word="wild boar">wild boar</a> with her striped piglets, while a <a class="vw" tabindex="0" data-word="woodchuck">woodchuck</a> poured down its hole and every bird on the <a class="vw" tabindex="0" data-word="ridge">ridge</a> took <a class="vw" tabindex="0" data-word="wing">wing</a>; I witnessed it all, the <a class="vw" tabindex="0" data-word="widespread">widespread</a> ruin the storm had left, the whole <a class="vw" tabindex="0" data-word="wild">wild</a> <a class="vw" tabindex="0" data-word="detour">detour</a> burned into memory, and thought of my neighbor, the <a class="vw" tabindex="0" data-word="widow">widow</a> who runs the post office, <a class="vw" tabindex="0" data-word="sharp">sharp</a> as a <a class="vw" tabindex="0" data-word="witch">witch</a>, whose granddaughter, the bar <a class="vw" tabindex="0" data-word="wench">wench</a> at the village <a class="vw" tabindex="0" data-word="inn">inn</a>, tried later to <a class="vw" tabindex="0" data-word="woo">woo</a> the <a class="vw" tabindex="0" data-word="chill">chill</a> from my bones with a hot toddy while the day's <a class="vw" tabindex="0" data-word="workforce">workforce</a> trooped in from the fields to gawk at the rescued gull. &quot;<a class="vw" tabindex="0" data-word="whoopee">Whoopee</a>!&quot; I croaked, raising my mug; Grandpa stirred awake long enough to promise any <a class="vw" tabindex="0" data-word="reckless">reckless</a> grandson a good <a class="vw" tabindex="0" data-word="whupping">whupping</a>, then drifted off muttering about the year a <a class="vw" tabindex="0" data-word="weevil">weevil</a> <a class="vw" tabindex="0" data-word="infested">infested</a> his winter flour <a class="vw" tabindex="0" data-word="sack">sack</a>. <span class="fig fig-left" style="transform:rotate(2.1deg);margin-top:1px;margin-bottom:19px"><img loading="lazy" src="../images/frost.webp" alt="frost"><b>frost</b></span>By evening the wind had dropped to a <a class="vw" tabindex="0" data-word="whisper">whisper</a>, the kettle found its <a class="vw" tabindex="0" data-word="whistle">whistle</a>, the firelight pooled warm across the floor, and though I did not take a <a class="vw" tabindex="0" data-word="wink">wink</a> of sleep until the storm spent itself, I <a class="vw" tabindex="0" data-word="lay">lay</a> listening to my own breathing, grateful for every step, and understood at last the old man's words of <a class="vw" tabindex="0" data-word="wisdom">wisdom</a>: a winter walk lets you <a class="vw" tabindex="0" data-word="witness">witness</a> the <a class="vw" tabindex="0" data-word="wild">wild</a> heart of things and still come home to welcome.</p><button class="trans-btn" type="button" aria-expanded="false" aria-controls="tr-W"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tt">显示译文</span></button><div class="trans hidden" id="tr-W"><p class="trans-body">我的祖父，那张布满皱纹的脸大半藏在一副海象似的浓胡子后面，他常常布道说，真正的健康是全人的——肺、双腿和欢笑缺一不可——于是在一个狂暴清晨的微明时分，我把防风夹克拉好拉链、套在防水外套里面，在腰间束紧皮带，在衣领磨人的地方往腰带里塞进一条柔软的棉絮，把一条羊毛围巾、一顶毛线帽和一块楔形奶酪装进藤篮，然后迈步走进那片白茫茫的荒野。拖拉机的挡风玻璃结满亮晶晶的霜，旧运货车在谷仓旁塌垂下来，收割后的麦田平坦空荡得像一片荒地。我出发沿着那条蜿蜒的小径漫步，夏天我总爱在如今光秃秃的桦树之间穿行，它们在冬天的树皮亮得像蜡烛上的蜡，而山脊上的风车在一片古怪、寂静的天空下一动不动地悬着；我的狗是一只杂种狗，见到任何松鼠都能狂吠如雷，此刻却夹着一条僵得摇不动的尾巴轻轻迈步，在一串狼的足迹前呆住，发出一声紧张的呜咽，然后开始摇摇摆摆地走，因为冰把它的一根胡须牢牢粘平在了下巴上。我骂它别这么胆小窝囊，尽管我自己的脚趾在靴子里也一样扭动无用；天气预报本就古怪，说白了是一道疯疯癫癫的暴风雪警报，每当一阵狂风把我的兜帽猛地抽打到脸上，我就在护目檐上胡乱一擦，继续一头扎进那片飞旋的雪雾，它把每一株杂草都压得贴伏在地。接着我的狗来了一场惊天动地的摔倒，径直摔穿了冰壳，轰然砸进去，那巨响在树林间回荡；那突如其来的一拽让我真真切切地尝到了鞭打式的扭伤，膝盖打晃、手腕抽痛，我的眼睛开始流泪，不是因为悲伤——尽管这份苦水的料也够多了——而是纯粹受到惊吓。一只海鸥在狂风中受了伤，翻落在我脚边，于是我用羊毛围巾把它裹起来，安放在篮子里，先要跟自己的恐惧搏斗一番，才敢把一片冰碴从它的翅膀上剔下来。在我下方，一座曾经繁华的捕鲸小镇那古老的码头旁，一艘作为博物馆的军舰在缆绳上紧绷挣扎，而一个巨浪正拍打碎在一艘拖网渔船的残骸上，它那钢丝缆绳像磨损的线头一样飘散；我丝毫不敢怀疑，只有鲁莽的斗士才会在这种时候出海，然而港务监督已经守在了码头上——一个胸脯像酒桶般宽阔、顶着一头白色假发似的头发的人——先是想把一副断掉的合页焊好，接着又压在一把扳手上，好松开冻住的绞盘，而一只从野生动物保护区逃出来的沙袋鼠在他小屋旁晕头转向地跳着圈子；一个摆渡的老船夫，冻得半醉半醒，赌咒说他黎明时见过一只狼獾，比任何黄鼠狼都凶猛，还嘟囔着那冻住的泵让人恨不得拼命搓那把手来暖暖手，直到那扇门终于荡了开来，港务监督痛痛快快地大喊了一声。他那干巴巴的机智让我忍不住笑了出来；他打量着我的篮子，半是指责我干了什么坏事——我身上除了一只寒酸的小酒瓶和一个磕伤、果心已经生虫的苹果之外一无所有——然后挥手让我往前走，就这一走，惊起了一只像律师一样狡猾的黄鼠狼、一只狡黠的狐狸，还有，随着一阵令我心脏骤停的灌木丛哗啦巨响，一头野猪带着它那带条纹的小猪崽，与此同时一只土拨鼠一溜烟钻进洞里，山脊上每一只鸟都振翅飞起；我亲眼目睹了这一切，风暴留下的满目疮痍，这整段狂野的绕行都被烙进了记忆，我想起我的邻居——那位经营邮局的老寡妇，精明得像女巫——她的孙女是村里客栈的吧台女招待，后来试图用一杯热蛋酒把我骨头里的寒意驱走，而白天在田里干活的人们成群从田间归来，争着围观那只被救下的海鸥。“好啊！”我举起杯子，嘶哑地喊道；祖父醒转过来一阵，只来得及向任何一个莽撞的孙子许诺一顿狠狠的责打，随后又昏昏沉沉地睡了过去，嘴里念叨着那一年象鼻虫蛀了他过冬的那袋面粉。到了傍晚，风已弱成了低语，水壶吹起了哨音，炉火温暖地淌了一地，尽管直到风暴自行耗尽之前我一夜未眠，我却躺着聆听自己的呼吸，为走过的每一步心怀感激，终于领悟了老人那句智慧之言：一场冬日的漫步让你得以见证万物狂野的内心，然后仍能回到家中，受到欢迎。</p></div></section>
+<nav class="pager" aria-label="课文翻页">
+  <a href="V.html" rel="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>上一篇 · V</span></a>
+  <span class="idx">23 / 26</span>
+  <a href="X.html" rel="next"><span>下一篇 · X</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="container">词画记忆 WordScene · 课文阅读 &nbsp;|&nbsp; 想看全部词条请前往 <a href="encyclopedia.html">词汇百科</a></div>
+</footer>
+
+
+
+<div class="pop" id="pop" role="dialog" aria-label="word preview"></div>
+
+<script src="../js/data.js"></script>
+<script>
+(function(){
+  var VOCAB = window.VOCAB || [];
+  var IDX = {}; for(var i=0;i<VOCAB.length;i++){ IDX[VOCAB[i].word]=VOCAB[i]; }
+  var pop = document.getElementById('pop');
+  var hideTimer=null, cur=null;
+
+  function card(word){
+    var o = IDX[word]||{};
+    var img = '../images/'+encodeURIComponent(word)+'.webp';
+    var phon = o.phonetic ? '<div class="pop-phon">'+esc(o.phonetic)+'</div>' : '';
+    var cat = '';
+    if(o.catLabel){ var col=o.c||'#d74929'; cat='<span class="pop-cat"><i style="background:'+col+'"></i>'+esc(o.catLabel)+(o.subLabel?' · '+esc(o.subLabel):'')+'</span>'; }
+    var mean = o.meaning ? '<div class="pop-mean">'+esc(o.meaning)+'</div>' : '';
+    pop.innerHTML =
+      '<div class="pop-img" id="popimg"><img alt="'+esc(word)+'" src="'+img+'" onerror="this.parentNode.classList.add(\'no\')"><span class="ph">图片加载中 / 暂无</span></div>'+
+      '<div class="pop-body"><div class="pop-word">'+esc(word)+'</div>'+phon+mean+cat+'</div>';
+    if(o.c){ pop.querySelector('.pop-word').style.color=o.c; }
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function place(el){
+    var r = el.getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var top = r.bottom + window.scrollY + 10;
+    if(r.bottom + 10 + ph > window.innerHeight && r.top - 10 - ph > 0){
+      top = r.top + window.scrollY - ph - 10;
+    }
+    var left = r.left + window.scrollX + r.width/2 - pw/2;
+    var min = window.scrollX + 12, max = window.scrollX + window.innerWidth - pw - 12;
+    if(left<min)left=min; if(left>max)left=max;
+    pop.style.top=top+'px'; pop.style.left=left+'px';
+  }
+  function show(el){
+    clearTimeout(hideTimer);
+    if(cur===el && pop.classList.contains('on')){return;}
+    cur=el; card(el.getAttribute('data-word')); pop.classList.add('on'); place(el);
+  }
+  function hide(){ hideTimer=setTimeout(function(){pop.classList.remove('on');cur=null;},160); }
+  pop.addEventListener('mouseenter',function(){clearTimeout(hideTimer);});
+  pop.addEventListener('mouseleave',hide);
+  var doc=document.documentElement;
+  doc.addEventListener('mouseover',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} },true);
+  doc.addEventListener('mouseout',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){hide();} },true);
+  doc.addEventListener('focusin',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} });
+  doc.addEventListener('focusout',hide);
+  doc.addEventListener('click',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){e.preventDefault();show(a);} },true);
+  window.addEventListener('scroll',function(){ if(cur){place(cur);} },true);
+  window.addEventListener('resize',function(){ if(cur){place(cur);} });
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest && e.target.closest('.trans-btn'); if(!btn) return;
+    var box=document.getElementById(btn.getAttribute('aria-controls')); if(!box) return;
+    var open=box.classList.toggle('hidden')===false;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.querySelector('.tt').textContent=open?'收起译文':'显示译文';
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="词画记忆·课文阅读：26 篇按字母编排的记忆课文，鼠标悬停任意单词即可看到该词的图片、音标与释义，把单词读成画面。">
+<meta name="theme-color" content="#f7f5ee">
+<title>Passage E · 词画记忆 · 课文阅读｜看图记单词的 26 篇记忆课文</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d74929'/%3E%3Cpath d='M7 9v14l9-5 9 5V9l-9 5-9-5Z' fill='none' stroke='%23fffef9' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
+:root{--paper:#f7f5ee;--ink:#203a31;--muted:#64736a;--orange:#d74929;--line:#dcded2;--green:#203a31;--lime:#d8e9af;--white:#fffef9;--serif:Georgia,'Noto Serif SC','SimSun',serif;--sans:'DM Sans','Noto Sans SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}::selection{background:var(--lime);color:var(--ink)}:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.container{width:min(880px,calc(100% - 44px));margin:auto}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,245,238,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:36px;height:39px;display:grid;place-items:center;background:var(--orange);border-radius:3px 11px 3px 3px;color:var(--white);transform:rotate(-5deg)}
+.brand-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.brand-name{display:block;font-size:20px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.brand-sub{display:block;font-size:9px;letter-spacing:2.2px;color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:12.5px;color:var(--muted)}
+.nav-links a{transition:color .2s}.nav-links a:hover{color:var(--orange)}
+.nav-links .cur{color:var(--ink);font-weight:600}
+.intro{padding:46px 0 8px;text-align:center}
+.intro .kicker{color:var(--orange);font-size:10px;letter-spacing:2px;font-weight:700}
+.intro h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.32;letter-spacing:-1.4px;margin:14px 0 12px}
+.intro p{max-width:560px;margin:0 auto;color:var(--muted);font-size:13.5px;line-height:1.9}
+.intro .hint{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--ink);background:var(--lime);padding:7px 15px;border-radius:24px}
+.intro .hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
+.passages{padding:26px 0 60px}
+.passage{padding:34px 0 30px;border-bottom:1px solid var(--line);overflow:hidden}
+.passage:last-child{border-bottom:0}
+.p-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.p-letter{width:56px;height:56px;flex:none;display:grid;place-items:center;background:var(--green);color:var(--lime);font-family:var(--serif);font-size:30px;font-weight:500;border-radius:4px 16px 4px 4px;transform:rotate(-4deg)}
+.p-cap{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted)}
+.p-body{font-family:var(--serif);font-size:19px;line-height:2.05;letter-spacing:.1px;color:#243d33;margin:0}
+.fig{position:relative;width:170px;margin:8px 0 16px;padding:8px 8px 5px;background:var(--white);border:1px solid #dfded4;box-shadow:0 14px 30px #203a3118;border-radius:3px;transition:transform .2s}
+.fig-left{float:left;margin-right:26px}
+.fig-right{float:right;margin-left:26px}
+.fig:hover{transform:rotate(0) translateY(-4px)!important;z-index:5}
+.fig img{width:154px;height:154px;object-fit:cover;border-radius:2px;display:block;background:#e8ecdf}
+.fig b{display:block;font-family:var(--serif);font-weight:500;font-size:13px;letter-spacing:-.2px;text-align:center;margin:7px 0 2px;color:var(--ink)}
+.vw{position:relative;color:var(--ink);cursor:pointer;text-decoration:none;background:linear-gradient(transparent 62%,#f2d3c4 62%);border-radius:2px;padding:0 1px;transition:background .18s,color .18s}
+.vw:hover,.vw:focus{background:var(--orange);color:var(--white);outline:none}
+.pop{position:absolute;z-index:80;width:270px;max-width:calc(100vw - 30px);background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 46px #203a3126;padding:0;overflow:hidden;opacity:0;transform:translateY(6px) scale(.98);pointer-events:none;transition:opacity .16s,transform .16s}
+.pop.on{opacity:1;transform:translateY(0) scale(1)}
+.pop-img{width:100%;height:176px;background:#e8ecdf;position:relative}
+.pop-img img{width:100%;height:100%;object-fit:cover}
+.pop-img .ph{position:absolute;inset:0;display:none;place-items:center;color:var(--muted);font-size:11px;letter-spacing:1px}
+.pop-img.no img{display:none}.pop-img.no .ph{display:grid}
+.pop-body{padding:14px 16px 16px}
+.pop-word{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.4px;line-height:1.15}
+.pop-phon{font-size:12px;color:var(--muted);margin-top:3px}
+.pop-mean{font-size:12.5px;color:#37483c;line-height:1.75;margin-top:9px;font-family:var(--sans)}
+.pop-cat{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.pop-cat i{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
+.foot{border-top:1px solid var(--line);padding:34px 0 60px;text-align:center;color:var(--muted);font-size:11.5px}
+.foot a{color:var(--orange)}
+.trans-btn{display:inline-flex;align-items:center;gap:8px;margin:22px 0 0;background:transparent;border:1px solid var(--line);border-radius:24px;color:var(--ink);padding:9px 18px;font-size:12.5px;font-weight:600;font-family:var(--sans);cursor:pointer;transition:.18s}
+.trans-btn:hover{border-color:var(--orange);color:var(--orange)}
+.trans-btn .ti{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:transform .25s}
+.trans-btn[aria-expanded=true] .ti{transform:rotate(135deg)}
+.trans{margin-top:18px;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:4px;padding:20px 24px}
+.trans-body{margin:0;font-family:var(--sans);font-size:14.5px;line-height:2;color:#3a4c42}
+@media(max-width:640px){.nav-links a:not(.cur){display:none}.p-body{font-size:17px;line-height:1.95}.brand-sub{display:none}.fig{float:none!important;width:150px;margin:14px auto;display:block}.fig img{width:134px;height:134px}}
+
+/* pager: 上/下一篇 */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:30px 0 8px;border-top:1px solid var(--line);margin-top:8px}
+.pager a,.pager span{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-family:var(--sans);font-size:13.5px;font-weight:600;transition:.18s;text-decoration:none}
+.pager a:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-1px)}
+.pager svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pager .dis{opacity:.35;pointer-events:none;border-style:dashed}
+.pager .idx{font-size:12px;color:var(--muted);font-weight:500;border:none;background:transparent;padding:0}
+@media(max-width:640px){.pager a,.pager span{padding:10px 15px;font-size:12.5px}.pager .idx{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M7 9v14l9-5 9 5V9l-9 5-9-5Z"/></svg></span>
+      <span><span class="brand-name">词画记忆</span><span class="brand-sub">WORDSCENE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="../index.html">首页</a>
+      <a href="encyclopedia.html">词汇百科</a>
+      <a href="spelling-trainer.html">拼写训练</a>
+      <a class="cur" href="reading.html">课文阅读</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  
+<main class="container">
+  <section class="passage" id="sec-E"><div class="p-head"><span class="p-letter">E</span><span class="p-cap">Passage E</span></div><p class="p-body">It was an <a class="vw" tabindex="0" data-word="earnest">earnest</a> effort to make the <a class="vw" tabindex="0" data-word="easter">easter</a> weekend <a class="vw" tabindex="0" data-word="memorable">memorable</a>, so my <a class="vw" tabindex="0" data-word="eccentric">eccentric</a> friend, a passionate environmental <a class="vw" tabindex="0" data-word="educator">educator</a>, invited me to an <a class="vw" tabindex="0" data-word="enormous">enormous</a> exhibition that would <a class="vw" tabindex="0" data-word="elevate">elevate</a> our understanding of the natural world. We decided to <a class="vw" tabindex="0" data-word="embark">embark</a> on the <a class="vw" tabindex="0" data-word="epic">epic</a> evening with great <a class="vw" tabindex="0" data-word="expectancy">expectancy</a>, and the <a class="vw" tabindex="0" data-word="eclectic">eclectic</a> crowd began to <a class="vw" tabindex="0" data-word="emerge">emerge</a> from the <a class="vw" tabindex="0" data-word="elegant">elegant</a> <a class="vw" tabindex="0" data-word="exterior">exterior</a> into a <a class="vw" tabindex="0" data-word="vast">vast</a> hall where a life-size <a class="vw" tabindex="0" data-word="eagle">eagle</a>, part of an <a class="vw" tabindex="0" data-word="elaborate">elaborate</a> diorama, seemed to <a class="vw" tabindex="0" data-word="emit">emit</a> a silent cry from its glass <a class="vw" tabindex="0" data-word="enclosure">enclosure</a>. 'Look at that <a class="vw" tabindex="0" data-word="expanse">expanse</a> of <a class="vw" tabindex="0" data-word="wing">wing!'</a> I cried, an <a class="vw" tabindex="0" data-word="exclamation">exclamation</a> of <a class="vw" tabindex="0" data-word="pure">pure</a> <a class="vw" tabindex="0" data-word="delight">delight</a>, and my friend, an <a class="vw" tabindex="0" data-word="enthusiast">enthusiast</a> with real <a class="vw" tabindex="0" data-word="expertise">expertise</a> who was also a respected <a class="vw" tabindex="0" data-word="expert">expert</a> on wetlands, <a class="vw" tabindex="0" data-word="emphasized">emphasized</a> how each <a class="vw" tabindex="0" data-word="exhibit">exhibit</a> told the story of an <a class="vw" tabindex="0" data-word="era">era</a>, of <a class="vw" tabindex="0" data-word="extinction">extinction</a> and survival, of the <a class="vw" tabindex="0" data-word="essence">essence</a> of life itself. <span class="fig fig-right" style="transform:rotate(-5.6deg);margin-top:39px;margin-bottom:13px"><img loading="lazy" src="../images/enclosure.webp" alt="enclosure"><b>enclosure</b></span>The show featured an <a class="vw" tabindex="0" data-word="elite">elite</a> research team presenting <a class="vw" tabindex="0" data-word="empirical">empirical</a> data, and a <a class="vw" tabindex="0" data-word="glossy">glossy</a> <a class="vw" tabindex="0" data-word="encyclopedia">encyclopedia</a> of species <a class="vw" tabindex="0" data-word="lay">lay</a> open on every table, its <a class="vw" tabindex="0" data-word="exquisite">exquisite</a> craftsmanship drawing gasps from visitors. We agreed to <a class="vw" tabindex="0" data-word="eavesdrop">eavesdrop</a> on a nearby guide, an <a class="vw" tabindex="0" data-word="enlightened">enlightened</a> <a class="vw" tabindex="0" data-word="envoy">envoy</a> who would <a class="vw" tabindex="0" data-word="escort">escort</a> us through the displays, and his <a class="vw" tabindex="0" data-word="enthusiasm">enthusiasm</a> made the whole <a class="vw" tabindex="0" data-word="episode">episode</a> feel like an <a class="vw" tabindex="0" data-word="exclusive">exclusive</a> adventure. Around an <a class="vw" tabindex="0" data-word="elm">elm</a> tree they let <a class="vw" tabindex="0" data-word="encircle">encircle</a> a demonstration of <a class="vw" tabindex="0" data-word="evaporation">evaporation</a>, a stall of <a class="vw" tabindex="0" data-word="eggplant">eggplant</a> and other <a class="vw" tabindex="0" data-word="exotic">exotic</a> produce set out to <a class="vw" tabindex="0" data-word="entice">entice</a> us to sample the sustainable harvest, while near an <a class="vw" tabindex="0" data-word="edgy">edgy</a> modern <a class="vw" tabindex="0" data-word="sculpture">sculpture</a> of a drowned forest, its branches <a class="vw" tabindex="0" data-word="engorged">engorged</a> with floodwater, a child, <a class="vw" tabindex="0" data-word="egging">egging</a> on his sister, tugged at his mother's <a class="vw" tabindex="0" data-word="earlobe">earlobe</a>, where a tiny <a class="vw" tabindex="0" data-word="silver">silver</a> <a class="vw" tabindex="0" data-word="earring">earring</a> glinted like an <a class="vw" tabindex="0" data-word="elf">elf's</a> trinket, leaving her <a class="vw" tabindex="0" data-word="ecstatic">ecstatic</a> with laughter. <span class="fig fig-right" style="transform:rotate(-3.7deg);margin-top:1px;margin-bottom:18px"><img loading="lazy" src="../images/extravaganza.webp" alt="extravaganza"><b>extravaganza</b></span>I tried to <a class="vw" tabindex="0" data-word="ease">ease</a> my own <a class="vw" tabindex="0" data-word="ego">ego</a>, remembering that the show was not about one <a class="vw" tabindex="0" data-word="egomaniac">egomaniac</a> designer's <a class="vw" tabindex="0" data-word="vanity">vanity</a> but about our shared <a class="vw" tabindex="0" data-word="ethic">ethic</a>; the <a class="vw" tabindex="0" data-word="curator">curator</a>, far from promoting <a class="vw" tabindex="0" data-word="elitism">elitism</a>, worked to <a class="vw" tabindex="0" data-word="endear">endear</a> the science to every <a class="vw" tabindex="0" data-word="eligible">eligible</a> citizen and to <a class="vw" tabindex="0" data-word="eliminate">eliminate</a> the <a class="vw" tabindex="0" data-word="excuse">excuse</a> that nature is remote. An <a class="vw" tabindex="0" data-word="executive">executive</a> sponsor, eager to <a class="vw" tabindex="0" data-word="expedite">expedite</a> funding and <a class="vw" tabindex="0" data-word="enforce">enforce</a> strict <a class="vw" tabindex="0" data-word="enforcement">enforcement</a> of green rules, stressed that it was <a class="vw" tabindex="0" data-word="essential">essential</a> to <a class="vw" tabindex="0" data-word="engage">engage</a> the public and <a class="vw" tabindex="0" data-word="embrace">embrace</a> the <a class="vw" tabindex="0" data-word="evidence">evidence</a> that <a class="vw" tabindex="0" data-word="excessive">excessive</a> emissions, <a class="vw" tabindex="0" data-word="excess">excess</a> waste, and the will to <a class="vw" tabindex="0" data-word="exploit">exploit</a> natural resources could <a class="vw" tabindex="0" data-word="exhaust">exhaust</a> even the hardiest ecosystem; a frank health <a class="vw" tabindex="0" data-word="panel">panel</a> even linked chemical runoff to <a class="vw" tabindex="0" data-word="erectile">erectile</a> dysfunction, and to <a class="vw" tabindex="0" data-word="entertain">entertain</a> the children the <a class="vw" tabindex="0" data-word="staff">staff</a> set up a puppet theatre, though to <a class="vw" tabindex="0" data-word="erect">erect</a> a proper <a class="vw" tabindex="0" data-word="stage">stage</a> they first had to clear out the old one. The <a class="vw" tabindex="0" data-word="extensive">extensive</a> exhibits ranged from everyday <a class="vw" tabindex="0" data-word="epidermal">epidermal</a> care, teaching how to <a class="vw" tabindex="0" data-word="exfoliate">exfoliate</a> <a class="vw" tabindex="0" data-word="gently">gently</a>, to the sad <a class="vw" tabindex="0" data-word="tale">tale</a> of an <a class="vw" tabindex="0" data-word="emerald">emerald</a> frog now <a class="vw" tabindex="0" data-word="extinct">extinct</a>, and a reconstructed <a class="vw" tabindex="0" data-word="homo">Homo</a> <a class="vw" tabindex="0" data-word="erectus">erectus</a> <a class="vw" tabindex="0" data-word="skeleton">skeleton</a> stood raised on a plinth to show how humanity reached its present <a class="vw" tabindex="0" data-word="elevation">elevation</a>. There was an <a class="vw" tabindex="0" data-word="erotic">erotic</a> pull to the <a class="vw" tabindex="0" data-word="lush">lush</a> <a class="vw" tabindex="0" data-word="emerald">emerald</a> murals, an allure that could make one <a class="vw" tabindex="0" data-word="elope">elope</a> into <a class="vw" tabindex="0" data-word="pure">pure</a> <a class="vw" tabindex="0" data-word="fantasy">fantasy</a>, yet the real <a class="vw" tabindex="0" data-word="evil">evil</a> we faced was the <a class="vw" tabindex="0" data-word="evasive">evasive</a> politician who tried to <a class="vw" tabindex="0" data-word="evade">evade</a> responsibility, offering only a <a class="vw" tabindex="0" data-word="euphemism">euphemism</a> for catastrophe; <a class="vw" tabindex="0" data-word="evidently">evidently</a> his <a class="vw" tabindex="0" data-word="evasive">evasive</a> answers provoked a sensation, a near <a class="vw" tabindex="0" data-word="evacuation">evacuation</a> of one <a class="vw" tabindex="0" data-word="booth">booth</a>, when a volunteer, strained to the <a class="vw" tabindex="0" data-word="extreme">extreme</a>, suffered what looked like an <a class="vw" tabindex="0" data-word="embolism">embolism</a> and had to be carried off, her <a class="vw" tabindex="0" data-word="eyeball">eyeball</a> rolling, her <a class="vw" tabindex="0" data-word="eyebrow">eyebrow</a> twitching, an <a class="vw" tabindex="0" data-word="eyelash">eyelash</a> trembling, her <a class="vw" tabindex="0" data-word="eyesight">eyesight</a> blurred, one <a class="vw" tabindex="0" data-word="extremity">extremity</a> limp as an <a class="vw" tabindex="0" data-word="elastic">elastic</a> <a class="vw" tabindex="0" data-word="bandage">bandage</a> slipped from her <a class="vw" tabindex="0" data-word="elbow">elbow</a>. 'What a strange event!' I said, <a class="vw" tabindex="0" data-word="enviously">enviously</a> admiring the <a class="vw" tabindex="0" data-word="ensemble">ensemble</a> of calm rescuers; it was <a class="vw" tabindex="0" data-word="embarrassing">embarrassing</a>, an <a class="vw" tabindex="0" data-word="embarrassment">embarrassment</a> for the organizers, who <a class="vw" tabindex="0" data-word="eventually">eventually</a> erected a privacy screen and, with dark humor, parked an <a class="vw" tabindex="0" data-word="exterminator">exterminator's</a> <a class="vw" tabindex="0" data-word="van">van</a> outside, since some jokester had phoned in a pest scare, while the <a class="vw" tabindex="0" data-word="crew">crew</a> joked about a <a class="vw" tabindex="0" data-word="fad">fad</a> <a class="vw" tabindex="0" data-word="enema">enema</a> <a class="vw" tabindex="0" data-word="detox">detox</a> the <a class="vw" tabindex="0" data-word="exhibit">exhibit</a> was there to debunk. Yet the <a class="vw" tabindex="0" data-word="extraordinary">extraordinary</a> show still had the power to <a class="vw" tabindex="0" data-word="evoke">evoke</a> emotion and to <a class="vw" tabindex="0" data-word="embody">embody</a> hope, and I came to endorse the notion that <a class="vw" tabindex="0" data-word="ethical">ethical</a> living, from the grandest <a class="vw" tabindex="0" data-word="estate">estate</a> to the humblest home, must <a class="vw" tabindex="0" data-word="endure">endure</a> and evolve. <span class="fig fig-right" style="transform:rotate(-4.1deg);margin-top:27px;margin-bottom:18px"><img loading="lazy" src="../images/extinct.webp" alt="extinct"><b>extinct</b></span>As we left, an <a class="vw" tabindex="0" data-word="enormous">enormous</a> <a class="vw" tabindex="0" data-word="envelope">envelope</a> of <a class="vw" tabindex="0" data-word="glossy">glossy</a> brochures they chose to <a class="vw" tabindex="0" data-word="entrust">entrust</a> to each guest came with a map showing the <a class="vw" tabindex="0" data-word="extent">extent</a> and cost, with every <a class="vw" tabindex="0" data-word="expense">expense</a> they struggled to <a class="vw" tabindex="0" data-word="estimate">estimate</a>, of restoring the wetlands, <a class="vw" tabindex="0" data-word="etcetera">etcetera</a>; we let out a slow <a class="vw" tabindex="0" data-word="exhale">exhale</a>, and a lasting <a class="vw" tabindex="0" data-word="ease">ease</a> settled over us. 'Will you <a class="vw" tabindex="0" data-word="elect">elect</a> to return next year?' my friend asked, and my answer came as an unhesitating yes, for it was the most <a class="vw" tabindex="0" data-word="elegant">elegant</a>, <a class="vw" tabindex="0" data-word="extravagant">extravagant</a> <a class="vw" tabindex="0" data-word="extravaganza">extravaganza</a> of ideas I had ever attended, a true antidote to the excesses of our age, one that no <a class="vw" tabindex="0" data-word="exile">exile</a> or hardship could make me <a class="vw" tabindex="0" data-word="regret">regret</a>. It was, in short, an enlightening, exhilarating evening, an <a class="vw" tabindex="0" data-word="era">era</a>-defining adventure whose <a class="vw" tabindex="0" data-word="echo">echo</a>, like the brush of that <a class="vw" tabindex="0" data-word="eagle">eagle's</a> wings, stayed with me like a gift from another <a class="vw" tabindex="0" data-word="eon">eon</a>, reminding us that we must not <a class="vw" tabindex="0" data-word="entomb">entomb</a> our future in indifference but must <a class="vw" tabindex="0" data-word="exert">exert</a> ourselves, even at the very edge of effort, to keep this earth <a class="vw" tabindex="0" data-word="eternal">eternal</a>.</p><button class="trans-btn" type="button" aria-expanded="false" aria-controls="tr-E"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tt">显示译文</span></button><div class="trans hidden" id="tr-E"><p class="trans-body">那是一次真挚的努力，只为让复活节周末变得令人难忘，所以我那位古怪的朋友——一位满怀热忱的环保教育者——邀请我去参观一场规模宏大的展览，好提升我们对自然世界的理解。我们决定满怀着殷切的期待开启这个史诗般的夜晚，而那批品味各异的人群开始从优雅的外墙之外涌出，走进一座巨大的展厅；厅里有一只真人大小的雄鹰，是一座精雕细琢的立体景观的一部分，仿佛正从它的玻璃围栏里发出一声无声的嘶鸣。&quot;看那舒展的双翼！&quot;我喊道，一声纯粹喜悦的惊叹；而我那位朋友——一个拥有真才实学的热忱者，同时也是一位备受尊敬的湿地专家——着重讲述每一件展品如何诉说着一个时代的故事，诉说着灭绝与生存，诉说着生命本身的精髓。这场展览汇集了一支精英研究团队，展示着经验数据，每张桌子上都摊开着一部光鲜亮丽的物种百科全书，它那精妙的装帧工艺引得参观者连连惊叹。我们商量好去偷听旁边一位导游的讲解——一位开明的使者，他将护送我们逐一参观这些陈列——而他的热情让整个经历感觉像一场独家的冒险。他们在一棵榆树旁布置了一场蒸发的演示，让树木环绕其间；一个摆着茄子和其他异域农产品的摊位，想方设法引诱我们去品尝那些可持续的收成；而在一件前卫的现代雕塑旁——那雕塑是一片被淹死的森林，枝头吸饱了洪水——一个孩子怂恿着他的妹妹，扯着母亲的耳垂，耳垂上一只小小的银耳环像精灵的饰物般闪烁，让她笑得如痴如醉。我试着放下自己的自负，记起这场展览并非关乎某个自我膨胀的设计师的虚荣，而是关乎我们共同的伦理；那位策展人非但没有推崇精英主义，反而努力让科学去亲近每一位符合条件的公民，并消除&quot;自然遥不可及&quot;这个借口。一位高管赞助人急于加快拨款、严格执行绿色环保规定，他强调，务必让公众参与进来、接受这样的证据：过量的排放、过剩的废弃物，以及掠夺自然资源的贪欲，可能耗尽哪怕最顽强的生态系统；一场坦率的健康座谈会甚至把化学径流与勃起功能障碍联系了起来；为了让孩子们尽兴，工作人员搭起一座木偶剧院，不过要竖起一个像样的舞台，他们先得把旧的清理掉。门类繁多的展品从日常的皮肤护理——教你如何去角质而动作轻柔——一直扩展到一种现已灭绝的翠绿色青蛙的悲惨故事；一具复原的直立人（Homo erectus）骨架被高高架在基座上，以展示人类如何攀升到它今日的高度。那郁郁葱葱的翠绿壁画带着一种情欲般的吸引，一种能让人私奔般逃进纯粹幻想的魅力；然而我们真正面对的那种邪恶，是那个闪烁其词、试图逃避责任的政客，对于灾难，他只给出一个婉辞；显然，他那躲闪的答问激起了一阵轰动，几乎导致一个展位疏散——当时一位志愿者被压榨到了极限，出现了疑似栓塞的症状，不得不被人抬走，她眼球翻动，眉毛抽搐，一根睫毛颤抖，视线模糊，一只肢体软塌塌的，一条弹性绷带从她的肘部滑落。&quot;多么古怪的一件事！&quot;我说道，一边羡慕地欣赏着那一队镇定自若的救援者；这令人尴尬，对主办方是一桩难堪，他们最终竖起一道隐私屏风，还带着黑色幽默地把一辆灭虫公司的面包车停在门外，因为有个爱开玩笑的家伙打电话谎报了一场虫患，而工作人员则拿一场展览本要揭穿的灌肠排毒风潮开着玩笑。然而这场非凡的展览仍有唤起情感、寄托希望的力量，我也渐渐认可了这样一个理念：有道德的生活，从最宏伟的庄园到最卑微的居所，都必须坚韧持久、不断进化。临离开时，一个装满光鲜宣传册的巨大信封——他们决定把它交付给每位客人——附带一张地图，标示着修复湿地的范围与花费，还有他们费力求估的每一项开支，等等；我们缓缓吐出一口气，一种持久的松弛笼罩了我们。&quot;明年你会选择再来吗？&quot;我朋友问，而我的回答是不假思索的一个&quot;好&quot;，因为这是我所参加过最优雅、最铺张的思想盛宴，是我们这个时代种种过度之风的一剂真正的解药，是一场无论流放还是困苦都无法让我后悔的经历。简而言之，那是一个既启智又令人振奋的夜晚，一场定义时代的冒险，它的回声，如同那雄鹰翅膀的轻拂，像来自另一个纪元的一份礼物般留在我心里，提醒着我们：切莫把我们的未来埋葬在冷漠之中，而必须竭尽全力，哪怕拼到用力的极限，好让这颗大地永恒。</p></div></section>
+<nav class="pager" aria-label="课文翻页">
+  <a href="D.html" rel="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>上一篇 · D</span></a>
+  <span class="idx">5 / 26</span>
+  <a href="F.html" rel="next"><span>下一篇 · F</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="container">词画记忆 WordScene · 课文阅读 &nbsp;|&nbsp; 想看全部词条请前往 <a href="encyclopedia.html">词汇百科</a></div>
+</footer>
+
+
+
+<div class="pop" id="pop" role="dialog" aria-label="word preview"></div>
+
+<script src="../js/data.js"></script>
+<script>
+(function(){
+  var VOCAB = window.VOCAB || [];
+  var IDX = {}; for(var i=0;i<VOCAB.length;i++){ IDX[VOCAB[i].word]=VOCAB[i]; }
+  var pop = document.getElementById('pop');
+  var hideTimer=null, cur=null;
+
+  function card(word){
+    var o = IDX[word]||{};
+    var img = '../images/'+encodeURIComponent(word)+'.webp';
+    var phon = o.phonetic ? '<div class="pop-phon">'+esc(o.phonetic)+'</div>' : '';
+    var cat = '';
+    if(o.catLabel){ var col=o.c||'#d74929'; cat='<span class="pop-cat"><i style="background:'+col+'"></i>'+esc(o.catLabel)+(o.subLabel?' · '+esc(o.subLabel):'')+'</span>'; }
+    var mean = o.meaning ? '<div class="pop-mean">'+esc(o.meaning)+'</div>' : '';
+    pop.innerHTML =
+      '<div class="pop-img" id="popimg"><img alt="'+esc(word)+'" src="'+img+'" onerror="this.parentNode.classList.add(\'no\')"><span class="ph">图片加载中 / 暂无</span></div>'+
+      '<div class="pop-body"><div class="pop-word">'+esc(word)+'</div>'+phon+mean+cat+'</div>';
+    if(o.c){ pop.querySelector('.pop-word').style.color=o.c; }
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function place(el){
+    var r = el.getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var top = r.bottom + window.scrollY + 10;
+    if(r.bottom + 10 + ph > window.innerHeight && r.top - 10 - ph > 0){
+      top = r.top + window.scrollY - ph - 10;
+    }
+    var left = r.left + window.scrollX + r.width/2 - pw/2;
+    var min = window.scrollX + 12, max = window.scrollX + window.innerWidth - pw - 12;
+    if(left<min)left=min; if(left>max)left=max;
+    pop.style.top=top+'px'; pop.style.left=left+'px';
+  }
+  function show(el){
+    clearTimeout(hideTimer);
+    if(cur===el && pop.classList.contains('on')){return;}
+    cur=el; card(el.getAttribute('data-word')); pop.classList.add('on'); place(el);
+  }
+  function hide(){ hideTimer=setTimeout(function(){pop.classList.remove('on');cur=null;},160); }
+  pop.addEventListener('mouseenter',function(){clearTimeout(hideTimer);});
+  pop.addEventListener('mouseleave',hide);
+  var doc=document.documentElement;
+  doc.addEventListener('mouseover',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} },true);
+  doc.addEventListener('mouseout',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){hide();} },true);
+  doc.addEventListener('focusin',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} });
+  doc.addEventListener('focusout',hide);
+  doc.addEventListener('click',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){e.preventDefault();show(a);} },true);
+  window.addEventListener('scroll',function(){ if(cur){place(cur);} },true);
+  window.addEventListener('resize',function(){ if(cur){place(cur);} });
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest && e.target.closest('.trans-btn'); if(!btn) return;
+    var box=document.getElementById(btn.getAttribute('aria-controls')); if(!box) return;
+    var open=box.classList.toggle('hidden')===false;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.querySelector('.tt').textContent=open?'收起译文':'显示译文';
+  });
+})();
+</script>
+</body>
+</html>

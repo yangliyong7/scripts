@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="词画记忆·课文阅读：26 篇按字母编排的记忆课文，鼠标悬停任意单词即可看到该词的图片、音标与释义，把单词读成画面。">
+<meta name="theme-color" content="#f7f5ee">
+<title>Passage H · 词画记忆 · 课文阅读｜看图记单词的 26 篇记忆课文</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d74929'/%3E%3Cpath d='M7 9v14l9-5 9 5V9l-9 5-9-5Z' fill='none' stroke='%23fffef9' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
+:root{--paper:#f7f5ee;--ink:#203a31;--muted:#64736a;--orange:#d74929;--line:#dcded2;--green:#203a31;--lime:#d8e9af;--white:#fffef9;--serif:Georgia,'Noto Serif SC','SimSun',serif;--sans:'DM Sans','Noto Sans SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}::selection{background:var(--lime);color:var(--ink)}:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.container{width:min(880px,calc(100% - 44px));margin:auto}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,245,238,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:36px;height:39px;display:grid;place-items:center;background:var(--orange);border-radius:3px 11px 3px 3px;color:var(--white);transform:rotate(-5deg)}
+.brand-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.brand-name{display:block;font-size:20px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.brand-sub{display:block;font-size:9px;letter-spacing:2.2px;color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:12.5px;color:var(--muted)}
+.nav-links a{transition:color .2s}.nav-links a:hover{color:var(--orange)}
+.nav-links .cur{color:var(--ink);font-weight:600}
+.intro{padding:46px 0 8px;text-align:center}
+.intro .kicker{color:var(--orange);font-size:10px;letter-spacing:2px;font-weight:700}
+.intro h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.32;letter-spacing:-1.4px;margin:14px 0 12px}
+.intro p{max-width:560px;margin:0 auto;color:var(--muted);font-size:13.5px;line-height:1.9}
+.intro .hint{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--ink);background:var(--lime);padding:7px 15px;border-radius:24px}
+.intro .hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
+.passages{padding:26px 0 60px}
+.passage{padding:34px 0 30px;border-bottom:1px solid var(--line);overflow:hidden}
+.passage:last-child{border-bottom:0}
+.p-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.p-letter{width:56px;height:56px;flex:none;display:grid;place-items:center;background:var(--green);color:var(--lime);font-family:var(--serif);font-size:30px;font-weight:500;border-radius:4px 16px 4px 4px;transform:rotate(-4deg)}
+.p-cap{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted)}
+.p-body{font-family:var(--serif);font-size:19px;line-height:2.05;letter-spacing:.1px;color:#243d33;margin:0}
+.fig{position:relative;width:170px;margin:8px 0 16px;padding:8px 8px 5px;background:var(--white);border:1px solid #dfded4;box-shadow:0 14px 30px #203a3118;border-radius:3px;transition:transform .2s}
+.fig-left{float:left;margin-right:26px}
+.fig-right{float:right;margin-left:26px}
+.fig:hover{transform:rotate(0) translateY(-4px)!important;z-index:5}
+.fig img{width:154px;height:154px;object-fit:cover;border-radius:2px;display:block;background:#e8ecdf}
+.fig b{display:block;font-family:var(--serif);font-weight:500;font-size:13px;letter-spacing:-.2px;text-align:center;margin:7px 0 2px;color:var(--ink)}
+.vw{position:relative;color:var(--ink);cursor:pointer;text-decoration:none;background:linear-gradient(transparent 62%,#f2d3c4 62%);border-radius:2px;padding:0 1px;transition:background .18s,color .18s}
+.vw:hover,.vw:focus{background:var(--orange);color:var(--white);outline:none}
+.pop{position:absolute;z-index:80;width:270px;max-width:calc(100vw - 30px);background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 46px #203a3126;padding:0;overflow:hidden;opacity:0;transform:translateY(6px) scale(.98);pointer-events:none;transition:opacity .16s,transform .16s}
+.pop.on{opacity:1;transform:translateY(0) scale(1)}
+.pop-img{width:100%;height:176px;background:#e8ecdf;position:relative}
+.pop-img img{width:100%;height:100%;object-fit:cover}
+.pop-img .ph{position:absolute;inset:0;display:none;place-items:center;color:var(--muted);font-size:11px;letter-spacing:1px}
+.pop-img.no img{display:none}.pop-img.no .ph{display:grid}
+.pop-body{padding:14px 16px 16px}
+.pop-word{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.4px;line-height:1.15}
+.pop-phon{font-size:12px;color:var(--muted);margin-top:3px}
+.pop-mean{font-size:12.5px;color:#37483c;line-height:1.75;margin-top:9px;font-family:var(--sans)}
+.pop-cat{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.pop-cat i{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
+.foot{border-top:1px solid var(--line);padding:34px 0 60px;text-align:center;color:var(--muted);font-size:11.5px}
+.foot a{color:var(--orange)}
+.trans-btn{display:inline-flex;align-items:center;gap:8px;margin:22px 0 0;background:transparent;border:1px solid var(--line);border-radius:24px;color:var(--ink);padding:9px 18px;font-size:12.5px;font-weight:600;font-family:var(--sans);cursor:pointer;transition:.18s}
+.trans-btn:hover{border-color:var(--orange);color:var(--orange)}
+.trans-btn .ti{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:transform .25s}
+.trans-btn[aria-expanded=true] .ti{transform:rotate(135deg)}
+.trans{margin-top:18px;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:4px;padding:20px 24px}
+.trans-body{margin:0;font-family:var(--sans);font-size:14.5px;line-height:2;color:#3a4c42}
+@media(max-width:640px){.nav-links a:not(.cur){display:none}.p-body{font-size:17px;line-height:1.95}.brand-sub{display:none}.fig{float:none!important;width:150px;margin:14px auto;display:block}.fig img{width:134px;height:134px}}
+
+/* pager: 上/下一篇 */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:30px 0 8px;border-top:1px solid var(--line);margin-top:8px}
+.pager a,.pager span{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-family:var(--sans);font-size:13.5px;font-weight:600;transition:.18s;text-decoration:none}
+.pager a:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-1px)}
+.pager svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pager .dis{opacity:.35;pointer-events:none;border-style:dashed}
+.pager .idx{font-size:12px;color:var(--muted);font-weight:500;border:none;background:transparent;padding:0}
+@media(max-width:640px){.pager a,.pager span{padding:10px 15px;font-size:12.5px}.pager .idx{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M7 9v14l9-5 9 5V9l-9 5-9-5Z"/></svg></span>
+      <span><span class="brand-name">词画记忆</span><span class="brand-sub">WORDSCENE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="../index.html">首页</a>
+      <a href="encyclopedia.html">词汇百科</a>
+      <a href="spelling-trainer.html">拼写训练</a>
+      <a class="cur" href="reading.html">课文阅读</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  
+<main class="container">
+  <section class="passage" id="sec-H"><div class="p-head"><span class="p-letter">H</span><span class="p-cap">Passage H</span></div><p class="p-body">The last week of August the <a class="vw" tabindex="0" data-word="heat">heat</a> was a <a class="vw" tabindex="0" data-word="plain">plain</a> <a class="vw" tabindex="0" data-word="hell">hell</a>; the <a class="vw" tabindex="0" data-word="corn">corn</a> bowed, the well coughed, and a faint <a class="vw" tabindex="0" data-word="hiss">hiss</a> <a class="vw" tabindex="0" data-word="rose">rose</a> from the <a class="vw" tabindex="0" data-word="porch">porch</a> boards, while in the <a class="vw" tabindex="0" data-word="hallway">hallway</a> Grandpa Jed stacked jars by the light of a swaying <a class="vw" tabindex="0" data-word="bulb">bulb</a>. Grandma <a class="vw" tabindex="0" data-word="rose">Rose</a> pinned her Sunday <a class="vw" tabindex="0" data-word="hairdo">hairdo</a> <a class="vw" tabindex="0" data-word="beneath">beneath</a> a <a class="vw" tabindex="0" data-word="lace">lace</a> <a class="vw" tabindex="0" data-word="hairpiece">hairpiece</a> her mother had sewn, kept a <a class="vw" tabindex="0" data-word="hygeian">hygeian</a> house the neighbors called <a class="vw" tabindex="0" data-word="extreme">extreme</a> — <a class="vw" tabindex="0" data-word="hygiene">hygiene</a> first, every <a class="vw" tabindex="0" data-word="lid">lid</a> <a class="vw" tabindex="0" data-word="hygienic">hygienic</a>, every <a class="vw" tabindex="0" data-word="rag">rag</a> boiled — and fought her <a class="vw" tabindex="0" data-word="hypertension">hypertension</a> with an <a class="vw" tabindex="0" data-word="herbal">herbal</a> <a class="vw" tabindex="0" data-word="broth">broth</a> drawn from the <a class="vw" tabindex="0" data-word="herb">herb</a> beds out back. I <a class="vw" tabindex="0" data-word="tip">tip</a> my <a class="vw" tabindex="0" data-word="hat off">hat off</a> to that woman. The farm was her <a class="vw" tabindex="0" data-word="heritage">heritage</a>: sixty springs before, she and Jed helped <a class="vw" tabindex="0" data-word="hew">hew</a> the beams of the house themselves, braided fences from <a class="vw" tabindex="0" data-word="hemp">hemp</a>, sowed <a class="vw" tabindex="0" data-word="hay">hay</a> and a row of <a class="vw" tabindex="0" data-word="hop">hop</a> vines, and made this dry <a class="vw" tabindex="0" data-word="hollow">hollow</a> a <a class="vw" tabindex="0" data-word="habitat">habitat</a> of full shelves and warm rooms; the county called them its <a class="vw" tabindex="0" data-word="honcho">honcho</a> and its helpmate, <a class="vw" tabindex="0" data-word="hardcore">hardcore</a> about preparation, <a class="vw" tabindex="0" data-word="handy">handy</a> with <a class="vw" tabindex="0" data-word="hammer">hammer</a>, <a class="vw" tabindex="0" data-word="harness">harness</a>, and horse, too <a class="vw" tabindex="0" data-word="stubborn">stubborn</a> to <a class="vw" tabindex="0" data-word="halt">halt</a> for anything short of a <a class="vw" tabindex="0" data-word="hurricane">hurricane</a>. Harvest ran on Jed's <a class="vw" tabindex="0" data-word="heuristic">heuristic</a>: pick at dawn, and by noon land a <a class="vw" tabindex="0" data-word="hefty">hefty</a> <a class="vw" tabindex="0" data-word="haul">haul</a> in the <a class="vw" tabindex="0" data-word="barn">barn</a>. Their <a class="vw" tabindex="0" data-word="collie">collie</a>, a <a class="vw" tabindex="0" data-word="hairy">hairy</a> <a class="vw" tabindex="0" data-word="veteran">veteran</a> with a crooked <a class="vw" tabindex="0" data-word="hip">hip</a>, ranged the <a class="vw" tabindex="0" data-word="herd">herd</a> of <a class="vw" tabindex="0" data-word="cattle">cattle</a> at his <a class="vw" tabindex="0" data-word="heel">heel</a>, while the <a class="vw" tabindex="0" data-word="barn">barn</a> cat, a <a class="vw" tabindex="0" data-word="hussy">hussy</a> by any name, would <a class="vw" tabindex="0" data-word="harass">harass</a> the hens at the <a class="vw" tabindex="0" data-word="hatch">hatch</a> box, until <a class="vw" tabindex="0" data-word="rose">Rose</a> took the pestering to the parish as <a class="vw" tabindex="0" data-word="plain">plain</a> <a class="vw" tabindex="0" data-word="harassment">harassment</a>. <span class="fig fig-right" style="transform:rotate(4.3deg);margin-top:20px;margin-bottom:15px"><img loading="lazy" src="../images/hemp.webp" alt="hemp"><b>hemp</b></span>Pete, our teenage <a class="vw" tabindex="0" data-word="nephew">nephew</a>, sunburned, <a class="vw" tabindex="0" data-word="horny">horny</a> with hormones and full of himself, <a class="vw" tabindex="0" data-word="lay">lay</a> in the <a class="vw" tabindex="0" data-word="hammock">hammock</a> flashing a new <a class="vw" tabindex="0" data-word="hickey">hickey</a> at anyone who would look, nursing a <a class="vw" tabindex="0" data-word="hiccup">hiccup</a> that would not quit, eating <a class="vw" tabindex="0" data-word="hunk">hunk</a> after <a class="vw" tabindex="0" data-word="hunk">hunk</a> of <a class="vw" tabindex="0" data-word="hardboiled">hardboiled</a> eggs and slabs of <a class="vw" tabindex="0" data-word="ham">ham</a>, the whole <a class="vw" tabindex="0" data-word="hindquarter">hindquarter</a> of the <a class="vw" tabindex="0" data-word="hog">hog</a> we had raised; his <a class="vw" tabindex="0" data-word="hobby">hobby</a> was <a class="vw" tabindex="0" data-word="hockey">hockey</a>, his plan was to <a class="vw" tabindex="0" data-word="hitchhike">hitchhike</a> to the coast, and his <a class="vw" tabindex="0" data-word="horoscope">horoscope</a>, he swore, had promised a week of adventure. He was a regular <a class="vw" tabindex="0" data-word="humdinger">humdinger</a> of mischief, yet his laughter was <a class="vw" tabindex="0" data-word="hilarious">hilarious</a>, and when he and the dog would <a class="vw" tabindex="0" data-word="howl">howl</a> together at the moon the whole yard found its <a class="vw" tabindex="0" data-word="harmony">harmony</a>, a <a class="vw" tabindex="0" data-word="harmonious">harmonious</a> peace the storm would test. It came at dusk, a <a class="vw" tabindex="0" data-word="hostile">hostile</a> wall of cloud with the <a class="vw" tabindex="0" data-word="horizon">horizon</a> gone <a class="vw" tabindex="0" data-word="hideous">hideous</a>, and within minutes the schedule went <a class="vw" tabindex="0" data-word="haywire">haywire</a>. <a class="vw" tabindex="0" data-word="hail">Hail</a> the size of <a class="vw" tabindex="0" data-word="hockey">hockey</a> pucks pounded the glasshouse; a <a class="vw" tabindex="0" data-word="bolt">bolt</a> set the lofted <a class="vw" tabindex="0" data-word="hay">hay</a> alight, and the men stood soaked while that <a class="vw" tabindex="0" data-word="holocaust">holocaust</a> crackled, a <a class="vw" tabindex="0" data-word="horrifying">horrifying</a>, <a class="vw" tabindex="0" data-word="heinous">heinous</a> waste of winter feed. The festival <a class="vw" tabindex="0" data-word="hangover">hangover</a> had <a class="vw" tabindex="0" data-word="barely">barely</a> lifted from the town; now a <a class="vw" tabindex="0" data-word="hysterical">hysterical</a> <a class="vw" tabindex="0" data-word="scramble">scramble</a> for generators broke out at the gas station, every open road a <a class="vw" tabindex="0" data-word="hazard">hazard</a>, the rising water <a class="vw" tabindex="0" data-word="hazardous">hazardous</a> even to look at. Jed, in his trusty yellow <a class="vw" tabindex="0" data-word="hardhat">hardhat</a>, tried to <a class="vw" tabindex="0" data-word="hoist">hoist</a> the last feed <a class="vw" tabindex="0" data-word="sack">sack</a> from the <a class="vw" tabindex="0" data-word="porch">porch</a> when his old <a class="vw" tabindex="0" data-word="hernia">hernia</a> gave; the load was a <a class="vw" tabindex="0" data-word="handicap">handicap</a>, and all he could do was <a class="vw" tabindex="0" data-word="heave">heave</a> it against the wall, <a class="vw" tabindex="0" data-word="hurl">hurl</a> his hat in the <a class="vw" tabindex="0" data-word="mud">mud</a>, and let a stronger back take the weight. <span class="fig fig-right" style="transform:rotate(-2.4deg);margin-top:42px;margin-bottom:14px"><img loading="lazy" src="../images/habitat.webp" alt="habitat"><b>habitat</b></span>That back belonged to Uncle Sal, the local <a class="vw" tabindex="0" data-word="rugby">rugby</a> <a class="vw" tabindex="0" data-word="hooker">hooker</a>, broad as a <a class="vw" tabindex="0" data-word="humpback">humpback</a> whale, who arrived with his partner <a class="vw" tabindex="0" data-word="tom">Tom</a>, the <a class="vw" tabindex="0" data-word="homosexual">homosexual</a> couple the Grange had just made <a class="vw" tabindex="0" data-word="honorary">honorary</a> masters, <a class="vw" tabindex="0" data-word="proof">proof</a> that a county forgets its gossip when it needs a man's hands; everyone present had watched Sal go <a class="vw" tabindex="0" data-word="heroic">heroic</a> pulling a calf from the creek. The sheriff and his lone <a class="vw" tabindex="0" data-word="henchman">henchman</a> kept the peace, and came to <a class="vw" tabindex="0" data-word="handcuff">handcuff</a> a <a class="vw" tabindex="0" data-word="hoodlum">hoodlum</a> caught with eggs in his <a class="vw" tabindex="0" data-word="hamper">hamper</a>, but the man was too tired to run. <a class="vw" tabindex="0" data-word="rose">Rose</a> pulled her coat <a class="vw" tabindex="0" data-word="hood">hood</a> up, prayed aloud, and <a class="vw" tabindex="0" data-word="hereby">hereby</a> declared the root <a class="vw" tabindex="0" data-word="cellar">cellar</a> our <a class="vw" tabindex="0" data-word="hideaway">hideaway</a> for the night; there was nothing else to do but <a class="vw" tabindex="0" data-word="huddle">huddle</a>: Pete, the dog, the <a class="vw" tabindex="0" data-word="hamster">hamster</a> Pete had saved from its flooded cage, Amos the <a class="vw" tabindex="0" data-word="hermit">hermit</a> out of his <a class="vw" tabindex="0" data-word="hut">hut</a> on the <a class="vw" tabindex="0" data-word="ridge">ridge</a> with his lantern, and even the pet piglet grunting at the door. Down in the dark the <a class="vw" tabindex="0" data-word="humidity">humidity</a> <a class="vw" tabindex="0" data-word="pressed">pressed</a> like wet <a class="vw" tabindex="0" data-word="wool">wool</a>, the phone alarm pulsed its <a class="vw" tabindex="0" data-word="haptic">haptic</a> warning, and the <a class="vw" tabindex="0" data-word="harsh">harsh</a> blue <a class="vw" tabindex="0" data-word="glow">glow</a> of the weather channel's <a class="vw" tabindex="0" data-word="hologram">hologram</a>, droning &quot;no loss is permanent&quot; in <a class="vw" tabindex="0" data-word="hypocritical">hypocritical</a> calm, tipped Grandma over the edge until she began to <a class="vw" tabindex="0" data-word="hyperventilate">hyperventilate</a>; Jed held her and ran the <a class="vw" tabindex="0" data-word="hypnotic">hypnotic</a> breathing <a class="vw" tabindex="0" data-word="drill">drill</a> from the <a class="vw" tabindex="0" data-word="hypnosis">hypnosis</a> tapes he had used for years to break his <a class="vw" tabindex="0" data-word="pipe">pipe</a> habit. The flooded highway held the <a class="vw" tabindex="0" data-word="valley">valley</a> <a class="vw" tabindex="0" data-word="hostage">hostage</a> past dawn; the wind would <a class="vw" tabindex="0" data-word="hound">hound</a> us all night, <a class="vw" tabindex="0" data-word="hurling">hurling</a> loose shingles into the dark; drowned hornets, gone <a class="vw" tabindex="0" data-word="homicidal">homicidal</a>, battered the doorframe; and the old garden <a class="vw" tabindex="0" data-word="hose">hose</a>, split in the yard, gave a long <a class="vw" tabindex="0" data-word="hiss">hiss</a> into the <a class="vw" tabindex="0" data-word="muck">muck</a>. Pete, still <a class="vw" tabindex="0" data-word="hyper">hyper</a>, tried to joke — what the <a class="vw" tabindex="0" data-word="heck">heck</a>, it was only a <a class="vw" tabindex="0" data-word="barn">barn</a> — until the rafters groaned with a sound so <a class="vw" tabindex="0" data-word="humiliating">humiliating</a> that even the boy fell quiet, certain the flood would <a class="vw" tabindex="0" data-word="humiliate">humiliate</a> the proudest farmer alive. <span class="fig fig-left" style="transform:rotate(-0.6deg);margin-top:35px;margin-bottom:17px"><img loading="lazy" src="../images/hose.webp" alt="hose"><b>hose</b></span>Toward morning the <a class="vw" tabindex="0" data-word="guard">Guard's</a> <a class="vw" tabindex="0" data-word="helicopter">helicopter</a> thumped low over the creek, a searchlight would <a class="vw" tabindex="0" data-word="hover">hover</a> past the <a class="vw" tabindex="0" data-word="ridge">ridge</a>, an engine <a class="vw" tabindex="0" data-word="horn">horn</a> blared, then a <a class="vw" tabindex="0" data-word="honk">honk</a> from the sheriff's truck answered it, and a <a class="vw" tabindex="0" data-word="hovercraft">hovercraft</a> nosed through the reeds to <a class="vw" tabindex="0" data-word="tow">tow</a> back Grandpa's <a class="vw" tabindex="0" data-word="rowboat">rowboat</a>, its battered <a class="vw" tabindex="0" data-word="hull">hull</a> the last thing still floating. Sal helped <a class="vw" tabindex="0" data-word="hustle">hustle</a> the salvage under <a class="vw" tabindex="0" data-word="canvas">canvas</a> before the rain returned. Morning brought a <a class="vw" tabindex="0" data-word="hush">hush</a> and the <a class="vw" tabindex="0" data-word="healing">healing</a> smell of wet <a class="vw" tabindex="0" data-word="soil">soil</a>; once the storm's <a class="vw" tabindex="0" data-word="hostility">hostility</a> spent itself, a red-tailed <a class="vw" tabindex="0" data-word="hawk">hawk</a> would <a class="vw" tabindex="0" data-word="hover">hover</a> over the wreckage, a <a class="vw" tabindex="0" data-word="hedgehog">hedgehog</a> nosed <a class="vw" tabindex="0" data-word="beneath">beneath</a> the <a class="vw" tabindex="0" data-word="fence">fence</a>, and our piglet rooted in the <a class="vw" tabindex="0" data-word="mud">mud</a>, content as a <a class="vw" tabindex="0" data-word="hippo">hippo</a> at a wallow. The Red Cross arrived with a <a class="vw" tabindex="0" data-word="humanitarian">humanitarian</a> <a class="vw" tabindex="0" data-word="haul">haul</a> of blankets and clean water, a volunteer in every <a class="vw" tabindex="0" data-word="helmet">helmet</a> that could be found, and when the bank let our note <a class="vw" tabindex="0" data-word="slide">slide</a> we were, for the first time in weeks, off the <a class="vw" tabindex="0" data-word="hook">hook</a>. Rebuilding took a <a class="vw" tabindex="0" data-word="haphazard">haphazard</a> army, cousins, the <a class="vw" tabindex="0" data-word="hippie">hippie</a> couple from the creek, Sal and <a class="vw" tabindex="0" data-word="tom">Tom</a>, even Amos the <a class="vw" tabindex="0" data-word="hermit">hermit</a>, and Pete, who could <a class="vw" tabindex="0" data-word="hump">hump</a> a <a class="vw" tabindex="0" data-word="crate">crate</a> as well as any man; they cleared the ash from a <a class="vw" tabindex="0" data-word="barn">barn</a> now <a class="vw" tabindex="0" data-word="haunted">haunted</a> by smoke and rehung the <a class="vw" tabindex="0" data-word="heirloom">heirloom</a> <a class="vw" tabindex="0" data-word="quilt">quilt</a> from Jed and <a class="vw" tabindex="0" data-word="rose">Rose's</a> <a class="vw" tabindex="0" data-word="honeymoon">honeymoon</a> at the seaside, which the flood had spared; Jed trimmed the limping heifer's <a class="vw" tabindex="0" data-word="hoof">hoof</a>, and in the evenings he let the boy <a class="vw" tabindex="0" data-word="hone">hone</a> his axe on the old stone while the radio hinted — a <a class="vw" tabindex="0" data-word="hint">hint</a> no one missed — of rain for the withered rows. The insurance <a class="vw" tabindex="0" data-word="hotshot">hotshot</a> from the city made us jump through <a class="vw" tabindex="0" data-word="hoop">hoop</a> after <a class="vw" tabindex="0" data-word="hoop">hoop</a> and allowed, coolly, that <a class="vw" tabindex="0" data-word="hypothetically">hypothetically</a> the county might cover our <a class="vw" tabindex="0" data-word="barn">barn</a>; we bit our tongues, for pride is cheap after hunger, and we took the help <a class="vw" tabindex="0" data-word="humbly">humbly</a>, with all the <a class="vw" tabindex="0" data-word="humility">humility</a> a hard season teaches, letting no neighbor feel humiliated by what we had once been. By Saturday the town threw a <a class="vw" tabindex="0" data-word="hoedown">hoedown</a> in the new loft; a <a class="vw" tabindex="0" data-word="helium">helium</a> <a class="vw" tabindex="0" data-word="ribbon">ribbon</a> from the July fair still dangled from the weather vane, the fiddle sang, the crowd danced, and I looked at that lantern-<a class="vw" tabindex="0" data-word="lit">lit</a> yard and understood that the <a class="vw" tabindex="0" data-word="hurricane">hurricane</a> had found nothing but mere <a class="vw" tabindex="0" data-word="homo">homo</a> <a class="vw" tabindex="0" data-word="sapiens">sapiens</a>, hot and scattered, and had left us neighbors; the harvest was gone, the heirlooms gone, but hope, like the <a class="vw" tabindex="0" data-word="herb">herb</a> seeds in Grandma's beds, always comes back green.</p><button class="trans-btn" type="button" aria-expanded="false" aria-controls="tr-H"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tt">显示译文</span></button><div class="trans hidden" id="tr-H"><p class="trans-body">八月的最后一周，热得简直像地狱；玉米弯下了腰，水井咯咯地咳嗽，门廊的木板升起一阵微弱的嘶嘶声，而在走廊里，爷爷杰德（Jed）就着一盏摇晃的灯泡的光把坛子一个个叠放起来。奶奶罗斯（Rose）把她星期天做的发髻别在一块她母亲缝制的蕾丝发饰下面，把家里收拾得洁净卫生——卫生第一，每个盖子都要消毒，每块抹布都要煮沸——邻居们却说她做得过头；她还用从屋后药草圃里熬出的草药汤来对抗她的高血压。我真佩服那位老太太。这座农场是她的遗产：六十年以前，她和杰德亲手帮房子凿梁，用大麻编成篱笆，播下干草、栽上一排啤酒花藤，把这片干涸的山谷变成了架满食物、屋子温暖的家园；县里称他们为首领和贤内助，对准备工作一丝不苟，锤子、马具、马匹都得心应手，脾气倔得除了飓风谁也拦不住他们停下来。收割遵循杰德自定的经验法则：黎明就动手采摘，到正午便有一大车收成收进谷仓。他们的柯利牧羊犬是一只毛发蓬乱、髋关节歪斜的老将，紧跟在他脚边驱赶牛群；而谷仓里那只猫——怎么叫它泼猫都不过分——总在孵化箱旁骚扰母鸡，直到罗斯把这没完没了的纠缠当成明明白白的骚扰，闹到了教区去。我们的十几岁外甥皮特（Pete）晒得通红，被荷尔蒙闹得躁动不安、自以为是，躺在吊床上向每一个愿意看的人炫耀一个新添的吻痕，一边打着停不下来的嗝，一边一块接一块地吃着整个的水煮蛋和一片片火腿——那是我们养的那头猪的整条后腿；他的爱好是曲棍球，他的计划是搭便车去海岸，他还赌咒发誓说他的星座运势许诺给他一个星期的冒险。他简直是个捣蛋大王，可他的笑声又逗人得很，当他和那只狗一起对着月亮嚎叫时，整个院子都找到了一种和谐——一种随后会被暴风雨考验的祥和宁静。它在黄昏时分来了，一堵充满敌意的云墙，地平线变得狰狞可怖，几分钟之内一切计划就乱成了一团。冰雹有曲棍球饼那么大，砸打着玻璃温室；一道闪电把阁楼上堆的干草点着了，男人们浑身湿透地站着，看着那场浩劫噼啪作响——冬饲料就这么被可怕而可恶地糟蹋了。镇上的节日宿醉还没消；如今加油站就爆发了一场歇斯底里抢购发电机的混乱，每一条还开着的路都是险境，上涨的水势光是看着都叫人害怕。杰德戴着那顶可靠的黄色安全帽，试图从门廊把最后一袋饲料扛起来时，他的老疝气犯了；那重量成了拖累，他所能做的只是把它推到墙边，把帽子甩进泥里，让一个更强壮的后背来承担这份重量。那副后背属于萨尔（Sal）叔叔，本地的橄榄球钩形前锋，宽阔得像一头座头鲸，他和他的伴侣汤姆（Tom）一起赶到——这对同性伴侣刚被当地农民协会授予名誉会长，这证明了一个县在需要男人出力时会忘记自己的闲言碎语；在场的每个人都亲眼见过萨尔英雄般地从小溪里拉起一头小牛。警长和他唯一的助手维持着秩序，还过来给一个篮子里装着鸡蛋被抓的小流氓戴上手铐，可那人已经累得跑不动了。罗斯把外套的兜帽拉起来，大声祈祷，并就此宣布地窖是我们过夜的藏身之处；除此之外别无选择，只能挤作一团：皮特、那只狗、皮特从被水淹的笼子里救出的仓鼠、带着灯笼从山脊小屋出来的隐士阿莫斯（Amos），甚至那只在门口哼哼唧唧的家养小猪崽。在下面的黑暗里，湿气像湿羊毛一样压在身上，手机报警一下一下地发出振动的警示，气象频道全息图那刺眼的蓝光，用一种伪善的平静嗡嗡地念叨着&quot;没有损失是永久的&quot;，把奶奶逼到了崩溃的边缘，直到她开始过度换气；杰德抱住她，做起了催眠呼吸练习——那是他多年来用来戒掉烟斗习惯的催眠磁带里的。被淹的公路把整个山谷当作人质一直扣到黎明过后；风整夜纠缠着我们，把松脱的木瓦片甩进黑暗里；淹死的胡蜂像发了疯要杀人似的撞击门框；而在院子里裂开的旧花园水管，朝着泥洼发出长长的嘶嘶声。皮特还亢奋着，想开个玩笑——管它呢，不过是座谷仓——直到椽子发出一种屈辱性的呻吟，那声音让连这男孩都安静下来，确信这场洪水会把活着的最骄傲的农民都羞辱得体无完肤。将近清晨时，国民警卫队的直升机在小溪上空低低地砰砰驶过，一盏探照灯在山脊上方盘旋不去，引擎的喇叭响个不停，随后警长卡车的喇叭回应着它，一艘气垫船从芦苇丛中钻出来，把爷爷的划艇拖了回来——它那伤痕累累的船体是最后一件还漂在水上的东西。萨尔帮忙赶在雨回来之前把抢救出的东西搬到防水布下。清晨带来了一片寂静和湿润泥土那治愈人心的气息；一旦暴风雨的敌意耗尽了，一只红尾鹰便会在残骸上方盘旋，一只刺猬在篱笆下用鼻子拱着，我们的小猪崽在泥里拱食，满足得像一头在泥潭里打滚的河马。红十字会带着一批人道主义物资赶到——毯子和干净的水，每一顶能找到的头盔里都有一个志愿者；而当银行允许我们的期票延期时，我们几个星期以来第一次摆脱了困境。重建需要一支东拼西凑的队伍：表亲们、小溪边那对嬉皮士夫妇、萨尔和汤姆，甚至隐士阿莫斯，还有皮特——他扛箱子扛得一点也不比任何男人差；他们从如今被烟鬼魂般缠绕的谷仓里清走灰烬，重新挂上那床传家宝被子——那是杰德和罗斯在海边度蜜月时的，洪水饶了它；杰德修剪了那头瘸小母牛的蹄子，傍晚时他让男孩在那块旧磨刀石上磨他的斧头，而收音机暗示着——一个没人会错过的暗示——会有雨落在枯萎的田垄上。城里来的那个保险能人让我们一道又一道地过关，然后冷冷地表示，说理论上县里也许会为我们的谷仓赔付；我们忍住不吭声，因为在挨饿之后，尊严是不值钱的；我们谦卑地接受了这份帮助，带着艰难岁月教会我们的全部谦卑，不让任何邻居因为我们从前的样子而感到羞辱。到周六，镇上新修的阁楼上办起了乡村舞会；一根从七月集市留下的氦气飘带还挂在风向标上，小提琴唱了起来，人群跳了起来，我看着那片灯笼照亮的院子，明白了飓风找到的不过是普普通通的人——又热又散——却把我们留下了做邻居；收成没了，传家宝也没了，但希望，就像奶奶药草圃里的种子，总会重新变绿归来。</p></div></section>
+<nav class="pager" aria-label="课文翻页">
+  <a href="G.html" rel="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>上一篇 · G</span></a>
+  <span class="idx">8 / 26</span>
+  <a href="I.html" rel="next"><span>下一篇 · I</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="container">词画记忆 WordScene · 课文阅读 &nbsp;|&nbsp; 想看全部词条请前往 <a href="encyclopedia.html">词汇百科</a></div>
+</footer>
+
+
+
+<div class="pop" id="pop" role="dialog" aria-label="word preview"></div>
+
+<script src="../js/data.js"></script>
+<script>
+(function(){
+  var VOCAB = window.VOCAB || [];
+  var IDX = {}; for(var i=0;i<VOCAB.length;i++){ IDX[VOCAB[i].word]=VOCAB[i]; }
+  var pop = document.getElementById('pop');
+  var hideTimer=null, cur=null;
+
+  function card(word){
+    var o = IDX[word]||{};
+    var img = '../images/'+encodeURIComponent(word)+'.webp';
+    var phon = o.phonetic ? '<div class="pop-phon">'+esc(o.phonetic)+'</div>' : '';
+    var cat = '';
+    if(o.catLabel){ var col=o.c||'#d74929'; cat='<span class="pop-cat"><i style="background:'+col+'"></i>'+esc(o.catLabel)+(o.subLabel?' · '+esc(o.subLabel):'')+'</span>'; }
+    var mean = o.meaning ? '<div class="pop-mean">'+esc(o.meaning)+'</div>' : '';
+    pop.innerHTML =
+      '<div class="pop-img" id="popimg"><img alt="'+esc(word)+'" src="'+img+'" onerror="this.parentNode.classList.add(\'no\')"><span class="ph">图片加载中 / 暂无</span></div>'+
+      '<div class="pop-body"><div class="pop-word">'+esc(word)+'</div>'+phon+mean+cat+'</div>';
+    if(o.c){ pop.querySelector('.pop-word').style.color=o.c; }
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function place(el){
+    var r = el.getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var top = r.bottom + window.scrollY + 10;
+    if(r.bottom + 10 + ph > window.innerHeight && r.top - 10 - ph > 0){
+      top = r.top + window.scrollY - ph - 10;
+    }
+    var left = r.left + window.scrollX + r.width/2 - pw/2;
+    var min = window.scrollX + 12, max = window.scrollX + window.innerWidth - pw - 12;
+    if(left<min)left=min; if(left>max)left=max;
+    pop.style.top=top+'px'; pop.style.left=left+'px';
+  }
+  function show(el){
+    clearTimeout(hideTimer);
+    if(cur===el && pop.classList.contains('on')){return;}
+    cur=el; card(el.getAttribute('data-word')); pop.classList.add('on'); place(el);
+  }
+  function hide(){ hideTimer=setTimeout(function(){pop.classList.remove('on');cur=null;},160); }
+  pop.addEventListener('mouseenter',function(){clearTimeout(hideTimer);});
+  pop.addEventListener('mouseleave',hide);
+  var doc=document.documentElement;
+  doc.addEventListener('mouseover',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} },true);
+  doc.addEventListener('mouseout',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){hide();} },true);
+  doc.addEventListener('focusin',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} });
+  doc.addEventListener('focusout',hide);
+  doc.addEventListener('click',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){e.preventDefault();show(a);} },true);
+  window.addEventListener('scroll',function(){ if(cur){place(cur);} },true);
+  window.addEventListener('resize',function(){ if(cur){place(cur);} });
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest && e.target.closest('.trans-btn'); if(!btn) return;
+    var box=document.getElementById(btn.getAttribute('aria-controls')); if(!box) return;
+    var open=box.classList.toggle('hidden')===false;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.querySelector('.tt').textContent=open?'收起译文':'显示译文';
+  });
+})();
+</script>
+</body>
+</html>

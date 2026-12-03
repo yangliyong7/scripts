@@ -81,6 +81,23 @@ PY
   echo "[deploy] 已部署 $src -> $dest"
 done
 
+# 3.5) 同步 reading 分页：vocab/read/*.html -> /var/www/vocab/read/
+#      课文阅读改为每篇一个页面，由 reading.html 列表页进入
+if [ -d vocab/read ]; then
+  mkdir -p "$DEST/read"
+  n=0
+  for pg in vocab/read/*.html; do
+    [ -f "$pg" ] || continue
+    base=$(basename "$pg")
+    dst="$DEST/read/$base"
+    if [ ! -f "$dst" ] || ! cmp -s "$pg" "$dst"; then
+      install -o www-data -g www-data -m 644 "$pg" "$dst"
+      n=$((n + 1))
+    fi
+  done
+  echo "[deploy] 课文分页同步完成，新增/更新 $n 个 -> $DEST/read/"
+fi
+
 # 3.5) 同步配图：vocab/images/*.webp -> /var/www/vocab/images/
 #     缺图不会让页面报错，但图片会变空白；这里做增量同步（只复制缺失或更新的）
 if [ -d vocab/images ]; then

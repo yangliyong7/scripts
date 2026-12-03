@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="词画记忆·课文阅读：26 篇按字母编排的记忆课文，鼠标悬停任意单词即可看到该词的图片、音标与释义，把单词读成画面。">
+<meta name="theme-color" content="#f7f5ee">
+<title>Passage I · 词画记忆 · 课文阅读｜看图记单词的 26 篇记忆课文</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23d74929'/%3E%3Cpath d='M7 9v14l9-5 9 5V9l-9 5-9-5Z' fill='none' stroke='%23fffef9' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
+:root{--paper:#f7f5ee;--ink:#203a31;--muted:#64736a;--orange:#d74929;--line:#dcded2;--green:#203a31;--lime:#d8e9af;--white:#fffef9;--serif:Georgia,'Noto Serif SC','SimSun',serif;--sans:'DM Sans','Noto Sans SC','Microsoft YaHei',sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}img{display:block;max-width:100%}::selection{background:var(--lime);color:var(--ink)}:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.container{width:min(880px,calc(100% - 44px));margin:auto}
+.hidden{display:none!important}
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,245,238,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.nav{height:74px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:36px;height:39px;display:grid;place-items:center;background:var(--orange);border-radius:3px 11px 3px 3px;color:var(--white);transform:rotate(-5deg)}
+.brand-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.brand-name{display:block;font-size:20px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.brand-sub{display:block;font-size:9px;letter-spacing:2.2px;color:var(--muted)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:12.5px;color:var(--muted)}
+.nav-links a{transition:color .2s}.nav-links a:hover{color:var(--orange)}
+.nav-links .cur{color:var(--ink);font-weight:600}
+.intro{padding:46px 0 8px;text-align:center}
+.intro .kicker{color:var(--orange);font-size:10px;letter-spacing:2px;font-weight:700}
+.intro h1{font-family:var(--serif);font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.32;letter-spacing:-1.4px;margin:14px 0 12px}
+.intro p{max-width:560px;margin:0 auto;color:var(--muted);font-size:13.5px;line-height:1.9}
+.intro .hint{display:inline-flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:var(--ink);background:var(--lime);padding:7px 15px;border-radius:24px}
+.intro .hint svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7}
+.passages{padding:26px 0 60px}
+.passage{padding:34px 0 30px;border-bottom:1px solid var(--line);overflow:hidden}
+.passage:last-child{border-bottom:0}
+.p-head{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.p-letter{width:56px;height:56px;flex:none;display:grid;place-items:center;background:var(--green);color:var(--lime);font-family:var(--serif);font-size:30px;font-weight:500;border-radius:4px 16px 4px 4px;transform:rotate(-4deg)}
+.p-cap{font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:var(--muted)}
+.p-body{font-family:var(--serif);font-size:19px;line-height:2.05;letter-spacing:.1px;color:#243d33;margin:0}
+.fig{position:relative;width:170px;margin:8px 0 16px;padding:8px 8px 5px;background:var(--white);border:1px solid #dfded4;box-shadow:0 14px 30px #203a3118;border-radius:3px;transition:transform .2s}
+.fig-left{float:left;margin-right:26px}
+.fig-right{float:right;margin-left:26px}
+.fig:hover{transform:rotate(0) translateY(-4px)!important;z-index:5}
+.fig img{width:154px;height:154px;object-fit:cover;border-radius:2px;display:block;background:#e8ecdf}
+.fig b{display:block;font-family:var(--serif);font-weight:500;font-size:13px;letter-spacing:-.2px;text-align:center;margin:7px 0 2px;color:var(--ink)}
+.vw{position:relative;color:var(--ink);cursor:pointer;text-decoration:none;background:linear-gradient(transparent 62%,#f2d3c4 62%);border-radius:2px;padding:0 1px;transition:background .18s,color .18s}
+.vw:hover,.vw:focus{background:var(--orange);color:var(--white);outline:none}
+.pop{position:absolute;z-index:80;width:270px;max-width:calc(100vw - 30px);background:var(--white);border:1px solid var(--line);border-radius:8px;box-shadow:0 18px 46px #203a3126;padding:0;overflow:hidden;opacity:0;transform:translateY(6px) scale(.98);pointer-events:none;transition:opacity .16s,transform .16s}
+.pop.on{opacity:1;transform:translateY(0) scale(1)}
+.pop-img{width:100%;height:176px;background:#e8ecdf;position:relative}
+.pop-img img{width:100%;height:100%;object-fit:cover}
+.pop-img .ph{position:absolute;inset:0;display:none;place-items:center;color:var(--muted);font-size:11px;letter-spacing:1px}
+.pop-img.no img{display:none}.pop-img.no .ph{display:grid}
+.pop-body{padding:14px 16px 16px}
+.pop-word{font-family:var(--serif);font-size:24px;font-weight:600;letter-spacing:-.4px;line-height:1.15}
+.pop-phon{font-size:12px;color:var(--muted);margin-top:3px}
+.pop-mean{font-size:12.5px;color:#37483c;line-height:1.75;margin-top:9px;font-family:var(--sans)}
+.pop-cat{display:inline-flex;align-items:center;gap:6px;margin-top:11px;font-size:10px;letter-spacing:1px;color:var(--muted)}
+.pop-cat i{width:9px;height:9px;border-radius:50%;background:var(--orange);display:inline-block}
+.foot{border-top:1px solid var(--line);padding:34px 0 60px;text-align:center;color:var(--muted);font-size:11.5px}
+.foot a{color:var(--orange)}
+.trans-btn{display:inline-flex;align-items:center;gap:8px;margin:22px 0 0;background:transparent;border:1px solid var(--line);border-radius:24px;color:var(--ink);padding:9px 18px;font-size:12.5px;font-weight:600;font-family:var(--sans);cursor:pointer;transition:.18s}
+.trans-btn:hover{border-color:var(--orange);color:var(--orange)}
+.trans-btn .ti{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;transition:transform .25s}
+.trans-btn[aria-expanded=true] .ti{transform:rotate(135deg)}
+.trans{margin-top:18px;background:var(--white);border:1px solid var(--line);border-left:3px solid var(--orange);border-radius:4px;padding:20px 24px}
+.trans-body{margin:0;font-family:var(--sans);font-size:14.5px;line-height:2;color:#3a4c42}
+@media(max-width:640px){.nav-links a:not(.cur){display:none}.p-body{font-size:17px;line-height:1.95}.brand-sub{display:none}.fig{float:none!important;width:150px;margin:14px auto;display:block}.fig img{width:134px;height:134px}}
+
+/* pager: 上/下一篇 */
+.pager{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:30px 0 8px;border-top:1px solid var(--line);margin-top:8px}
+.pager a,.pager span{display:inline-flex;align-items:center;gap:9px;padding:12px 20px;border:1px solid var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-family:var(--sans);font-size:13.5px;font-weight:600;transition:.18s;text-decoration:none}
+.pager a:hover{border-color:var(--orange);color:var(--orange);transform:translateY(-1px)}
+.pager svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pager .dis{opacity:.35;pointer-events:none;border-style:dashed}
+.pager .idx{font-size:12px;color:var(--muted);font-weight:500;border:none;background:transparent;padding:0}
+@media(max-width:640px){.pager a,.pager span{padding:10px 15px;font-size:12.5px}.pager .idx{display:none}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="container nav">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M7 9v14l9-5 9 5V9l-9 5-9-5Z"/></svg></span>
+      <span><span class="brand-name">词画记忆</span><span class="brand-sub">WORDSCENE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="../index.html">首页</a>
+      <a href="encyclopedia.html">词汇百科</a>
+      <a href="spelling-trainer.html">拼写训练</a>
+      <a class="cur" href="reading.html">课文阅读</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  
+<main class="container">
+  <section class="passage" id="sec-I"><div class="p-head"><span class="p-letter">I</span><span class="p-cap">Passage I</span></div><p class="p-body">When the <a class="vw" tabindex="0" data-word="icy">icy</a> dawn finally <a class="vw" tabindex="0" data-word="illuminates">illuminates</a> the <a class="vw" tabindex="0" data-word="islet">islet</a> of Vela Azul, its turquoise <a class="vw" tabindex="0" data-word="inlet">inlet</a> and soft white <a class="vw" tabindex="0" data-word="sand">sand</a> look so <a class="vw" tabindex="0" data-word="irresistible">irresistible</a> that no passing <a class="vw" tabindex="0" data-word="sailor">sailor</a> would guess the island is <a class="vw" tabindex="0" data-word="infested">infested</a> with secrets, yet to Inspector Mara Quinn the pretty postcard view is only the <a class="vw" tabindex="0" data-word="tip">tip</a> of the <a class="vw" tabindex="0" data-word="iceberg">iceberg</a>. She comes off the <a class="vw" tabindex="0" data-word="interstate">interstate</a> <a class="vw" tabindex="0" data-word="ferry">ferry</a> travelling <a class="vw" tabindex="0" data-word="incognito">incognito</a>, <a class="vw" tabindex="0" data-word="impersonating">impersonating</a> a mainland food-safety auditor with an <a class="vw" tabindex="0" data-word="itinerary">itinerary</a> stamped in <a class="vw" tabindex="0" data-word="iffy">iffy</a> <a class="vw" tabindex="0" data-word="ink">ink</a> and her boots worn thin at every <a class="vw" tabindex="0" data-word="insole">insole</a>; her <a class="vw" tabindex="0" data-word="intent">intent</a> is to <a class="vw" tabindex="0" data-word="investigate">investigate</a> the <a class="vw" tabindex="0" data-word="infamous">infamous</a> eel-processing industry the Carbone clan has built along the harbour, to <a class="vw" tabindex="0" data-word="initiate">initiate</a> a formal <a class="vw" tabindex="0" data-word="inquiry">inquiry</a> into its <a class="vw" tabindex="0" data-word="impact">impact</a> on the <a class="vw" tabindex="0" data-word="reef">reef</a>, and to <a class="vw" tabindex="0" data-word="illustrate">illustrate</a> the whole <a class="vw" tabindex="0" data-word="rotten">rotten</a> machine so <a class="vw" tabindex="0" data-word="vividly">vividly</a> that a single published <a class="vw" tabindex="0" data-word="illustration">illustration</a> could wake an entire capital. No <a class="vw" tabindex="0" data-word="idiot">idiot</a> would volunteer for such a posting; her <a class="vw" tabindex="0" data-word="chief">chief</a> called it <a class="vw" tabindex="0" data-word="insane">insane</a>, a risky mission with <a class="vw" tabindex="0" data-word="inadequate">inadequate</a> backup, but Mara has an <a class="vw" tabindex="0" data-word="innate">innate</a> stubbornness and an <a class="vw" tabindex="0" data-word="idealistic">idealistic</a> <a class="vw" tabindex="0" data-word="conviction">conviction</a> that no one, however rich, is <a class="vw" tabindex="0" data-word="immune">immune</a> to the law. As the local <a class="vw" tabindex="0" data-word="idiom">idiom</a> goes, &quot;the <a class="vw" tabindex="0" data-word="tide">tide</a> hides everything,&quot; and she refuses to live under that <a class="vw" tabindex="0" data-word="illusion">illusion</a>. The island greets her unkindly: an <a class="vw" tabindex="0" data-word="itchy">itchy</a> wind begins to <a class="vw" tabindex="0" data-word="irritate">irritate</a> her throat, an <a class="vw" tabindex="0" data-word="icky">icky</a> film of leaked oil slicks the rocks, <a class="vw" tabindex="0" data-word="ivy">ivy</a> strangles the <a class="vw" tabindex="0" data-word="imperial">imperial</a>-<a class="vw" tabindex="0" data-word="era">era</a> harbour <a class="vw" tabindex="0" data-word="inn">inn</a> where she registers, and her room is absurdly cold, its <a class="vw" tabindex="0" data-word="pipe">pipe</a> <a class="vw" tabindex="0" data-word="insulation">insulation</a> <a class="vw" tabindex="0" data-word="torn">torn</a> away, an <a class="vw" tabindex="0" data-word="incandescent">incandescent</a> <a class="vw" tabindex="0" data-word="bulb">bulb</a> swinging in the <a class="vw" tabindex="0" data-word="corridor">corridor</a>, a startled <a class="vw" tabindex="0" data-word="iguana">iguana</a> darting between the breakfast tables, and on the floor the damp <a class="vw" tabindex="0" data-word="imprint">imprint</a> of a boot that is not her own. Down at the boathouse, iron hooks <a class="vw" tabindex="0" data-word="impale">impale</a> the morning's catch above a <a class="vw" tabindex="0" data-word="drain">drain</a> that reeks of <a class="vw" tabindex="0" data-word="intestine">intestine</a>, <a class="vw" tabindex="0" data-word="innard">innard</a>, and every other <a class="vw" tabindex="0" data-word="scrap">scrap</a> of offal left so long in the sun it looks <a class="vw" tabindex="0" data-word="inedible">inedible</a>; the <a class="vw" tabindex="0" data-word="insect">insect</a> life swarms, flies that <a class="vw" tabindex="0" data-word="invade">invade</a> every open <a class="vw" tabindex="0" data-word="crate">crate</a>, and the runoff channels, nominally built to <a class="vw" tabindex="0" data-word="irrigate">irrigate</a> the taro fields, simply carry grey <a class="vw" tabindex="0" data-word="poison">poison</a> down the <a class="vw" tabindex="0" data-word="incline">incline</a> toward the sea, harm <a class="vw" tabindex="0" data-word="immense">immense</a> in <a class="vw" tabindex="0" data-word="scale">scale</a> and <a class="vw" tabindex="0" data-word="immeasurable">immeasurable</a> in cost, <a class="vw" tabindex="0" data-word="damage">damage</a> the clan is cheerful to <a class="vw" tabindex="0" data-word="inflict">inflict</a>. <span class="fig fig-left" style="transform:rotate(0.4deg);margin-top:5px;margin-bottom:17px"><img loading="lazy" src="../images/irrigate.webp" alt="irrigate"><b>irrigate</b></span>The ledgers she is allowed to see are <a class="vw" tabindex="0" data-word="implausible">implausible</a>, <a class="vw" tabindex="0" data-word="identical">identical</a> invoices stacked <a class="vw" tabindex="0" data-word="crate">crate</a> on <a class="vw" tabindex="0" data-word="crate">crate</a>, one forged <a class="vw" tabindex="0" data-word="invoice">invoice</a> per <a class="vw" tabindex="0" data-word="crate">crate</a>, figures designed to <a class="vw" tabindex="0" data-word="inflate">inflate</a> the declared catch, all drawn up to <a class="vw" tabindex="0" data-word="incorporate">incorporate</a> a mainland shell company whose commercial <a class="vw" tabindex="0" data-word="intercourse">intercourse</a> with Vela Azul is <a class="vw" tabindex="0" data-word="pure">pure</a> fiction and filed with the <a class="vw" tabindex="0" data-word="impersonal">impersonal</a> tidiness of a state <a class="vw" tabindex="0" data-word="bureau">bureau</a>; even the <a class="vw" tabindex="0" data-word="dock">dock's</a> single &quot;<a class="vw" tabindex="0" data-word="infra">infra</a>&quot; budget line hides a decade of unpaid repairs, and the one <a class="vw" tabindex="0" data-word="ingredient">ingredient</a> the paperwork never lists is the cheap caustic acid that workers <a class="vw" tabindex="0" data-word="ingest">ingest</a> with every breath, day after day. The data <a class="vw" tabindex="0" data-word="indicate">indicate</a> worse: a rising <a class="vw" tabindex="0" data-word="incidence">incidence</a> of illness, a <a class="vw" tabindex="0" data-word="stubborn">stubborn</a> skin <a class="vw" tabindex="0" data-word="infection">infection</a> that seems to <a class="vw" tabindex="0" data-word="infect">infect</a> the children first, an early and merciless <a class="vw" tabindex="0" data-word="indicator">indicator</a> of what the dumping has done to the eels that <a class="vw" tabindex="0" data-word="inhabit">inhabit</a> the <a class="vw" tabindex="0" data-word="lagoon">lagoon</a> and to the families who depend on them, and even a fevered <a class="vw" tabindex="0" data-word="infant">infant</a> had to be rowed to the <a class="vw" tabindex="0" data-word="clinic">clinic</a>; the island keeps an <a class="vw" tabindex="0" data-word="inverse">inverse</a> scorecard, the fuller the catch report, the sicker the schoolyard. <span class="fig fig-right" style="transform:rotate(1.8deg);margin-top:1px;margin-bottom:20px"><img loading="lazy" src="../images/lagoon.webp" alt="lagoon"><b>lagoon</b></span>From the warehouse <a class="vw" tabindex="0" data-word="inventory">inventory</a> Mara can <a class="vw" tabindex="0" data-word="infer">infer</a> a darker machinery still, since the vat crews work under <a class="vw" tabindex="0" data-word="involuntary">involuntary</a> servitude in all but name, wages docked, daily <a class="vw" tabindex="0" data-word="intake">intake</a> of food rationed, bounties paid to <a class="vw" tabindex="0" data-word="incentivize">incentivize</a> one worker to report on another, an <a class="vw" tabindex="0" data-word="insecurity">insecurity</a> so <a class="vw" tabindex="0" data-word="thick">thick</a> it dampens even laughter; only an <a class="vw" tabindex="0" data-word="imbecile">imbecile</a> would speak aloud here, any <a class="vw" tabindex="0" data-word="innocent">innocent</a> question is treated as treason, and any <a class="vw" tabindex="0" data-word="intellectual">intellectual</a> outsider with too many queries is seen at once as an <a class="vw" tabindex="0" data-word="intruder">intruder</a>. The Carbones are an old dynasty whose <a class="vw" tabindex="0" data-word="inbreeding">inbreeding</a> the neighbours describe bluntly as <a class="vw" tabindex="0" data-word="incest">incest</a>, yet they wrap themselves in talk of <a class="vw" tabindex="0" data-word="tradition">tradition</a> and <a class="vw" tabindex="0" data-word="ideological">ideological</a> purity, and their <a class="vw" tabindex="0" data-word="immodest">immodest</a> villa blazes nightly like an <a class="vw" tabindex="0" data-word="infomercial">infomercial</a> set; <a class="vw" tabindex="0" data-word="ironic">ironic</a>, Mara thinks, and the <a class="vw" tabindex="0" data-word="irony">irony</a> stings, that <a class="vw" tabindex="0" data-word="cruelty">cruelty</a> should dress itself in so much gold. The red <a class="vw" tabindex="0" data-word="tape">tape</a> never fails to <a class="vw" tabindex="0" data-word="infuriate">infuriate</a> her, the harbourmaster's <a class="vw" tabindex="0" data-word="ineptitude">ineptitude</a> at hiding the waste is matched only by his <a class="vw" tabindex="0" data-word="nerve">nerve</a>, the inspection file already notes <a class="vw" tabindex="0" data-word="improper">improper</a> chemical storage and <a class="vw" tabindex="0" data-word="inappropriate">inappropriate</a> payments to officials, and every negotiation with the clan leaves her refusing to give an <a class="vw" tabindex="0" data-word="inch">inch</a>; she nearly chips an <a class="vw" tabindex="0" data-word="incisor">incisor</a> biting her pen <a class="vw" tabindex="0" data-word="cap">cap</a>, then records the details in her notebook, where the <a class="vw" tabindex="0" data-word="ink">ink</a> under her fingernails becomes the permanent mark of the case. Her unlikely ally is Dato, the <a class="vw" tabindex="0" data-word="introverted">introverted</a> lighthouse keeper, an <a class="vw" tabindex="0" data-word="intuitive">intuitive</a>, <a class="vw" tabindex="0" data-word="incisive">incisive</a> man, a <a class="vw" tabindex="0" data-word="former">former</a> diving <a class="vw" tabindex="0" data-word="instructor">instructor</a> at a <a class="vw" tabindex="0" data-word="marine">marine</a> <a class="vw" tabindex="0" data-word="institute">institute</a>, whose written <a class="vw" tabindex="0" data-word="instruction">instruction</a> to the harbour once modelled <a class="vw" tabindex="0" data-word="impartial">impartial</a> professionalism and who knows the coast with an <a class="vw" tabindex="0" data-word="intimacy">intimacy</a> no chart can copy; even the <a class="vw" tabindex="0" data-word="inhospitable">inhospitable</a> west rocks hold no secret from him. He tried years ago to <a class="vw" tabindex="0" data-word="impose">impose</a> a fine on the clan and paid dearly: one stormy night a sabotaged <a class="vw" tabindex="0" data-word="fuel">fuel</a> line would <a class="vw" tabindex="0" data-word="immobilize">immobilize</a> his boat mid-channel, an <a class="vw" tabindex="0" data-word="incident">incident</a> that nearly killed his <a class="vw" tabindex="0" data-word="crew">crew</a>, and the harbourmaster's public <a class="vw" tabindex="0" data-word="insult">insult</a>, &quot;know your place, island beggar,&quot; left Dato so <a class="vw" tabindex="0" data-word="insulted">insulted</a> that he learned to <a class="vw" tabindex="0" data-word="bite">bite</a> his <a class="vw" tabindex="0" data-word="tongue">tongue</a>, for the clan is <a class="vw" tabindex="0" data-word="intolerant">intolerant</a> of dissent and <a class="vw" tabindex="0" data-word="ruthless">ruthless</a> in its readiness to <a class="vw" tabindex="0" data-word="intimidate">intimidate</a> anyone who dares to <a class="vw" tabindex="0" data-word="inquire">inquire</a> too closely. <span class="fig fig-left" style="transform:rotate(3.6deg);margin-top:42px;margin-bottom:12px"><img loading="lazy" src="../images/invasion.webp" alt="invasion"><b>invasion</b></span>Dato is <a class="vw" tabindex="0" data-word="intrigued">intrigued</a> by Mara, she by him; over the <a class="vw" tabindex="0" data-word="intermission">intermission</a> of the island's film night, as a fishing <a class="vw" tabindex="0" data-word="documentary">documentary</a> played, he finally talks, admitting that a single stray <a class="vw" tabindex="0" data-word="match">match</a> could <a class="vw" tabindex="0" data-word="ignite">ignite</a> the fumes in the old <a class="vw" tabindex="0" data-word="shed">shed</a>, that the mangrove roots <a class="vw" tabindex="0" data-word="interwind">interwind</a> under the water like cables, that the stench of the <a class="vw" tabindex="0" data-word="mud">mud</a> seems to <a class="vw" tabindex="0" data-word="infuse">infuse</a> every net they mend, and that he does not <a class="vw" tabindex="0" data-word="intend">intend</a> to wait any longer; his <a class="vw" tabindex="0" data-word="intention">intention</a>, he says, is to see the clan fined before the season ends. Their plan is to <a class="vw" tabindex="0" data-word="improvise">improvise</a> a night entry, <a class="vw" tabindex="0" data-word="infiltrating">infiltrating</a> the shift with forged tags, to <a class="vw" tabindex="0" data-word="interweave">interweave</a> his oral <a class="vw" tabindex="0" data-word="testimony">testimony</a> with her paper <a class="vw" tabindex="0" data-word="evidence">evidence</a>, to <a class="vw" tabindex="0" data-word="implant">implant</a> a slim tracker in the clan's supply launch so the boats' true routes <a class="vw" tabindex="0" data-word="reveal">reveal</a> themselves, and to use one small <a class="vw" tabindex="0" data-word="instrument">instrument</a>, a water-testing <a class="vw" tabindex="0" data-word="kit">kit</a> Dato kept from the <a class="vw" tabindex="0" data-word="institute">institute</a>, to prove the <a class="vw" tabindex="0" data-word="poison">poison</a> beyond argument; an <a class="vw" tabindex="0" data-word="intense">intense</a> <a class="vw" tabindex="0" data-word="dread">dread</a> rises in Mara, but she trusts it on <a class="vw" tabindex="0" data-word="instinct">instinct</a>, and the quiet courage of the <a class="vw" tabindex="0" data-word="dock">dock</a> hands begins to <a class="vw" tabindex="0" data-word="inspire">inspire</a> the last wavering witnesses. The end comes fast. Her <a class="vw" tabindex="0" data-word="impulsive">impulsive</a> decision to alert the coast <a class="vw" tabindex="0" data-word="guard">guard</a> before the <a class="vw" tabindex="0" data-word="audit">audit</a> closed looked <a class="vw" tabindex="0" data-word="irrational">irrational</a> at the time, an <a class="vw" tabindex="0" data-word="insane">insane</a> risk that an incomplete file might collapse everything, and the clan, convinced they were <a class="vw" tabindex="0" data-word="invincible">invincible</a>, had banked on the sheer <a class="vw" tabindex="0" data-word="invisibility">invisibility</a> of its channels; yet a dawn <a class="vw" tabindex="0" data-word="incursion">incursion</a> becomes a full <a class="vw" tabindex="0" data-word="intervention">intervention</a>, a national <a class="vw" tabindex="0" data-word="initiative">initiative</a> against illegal fishing that lands as an <a class="vw" tabindex="0" data-word="invasion">invasion</a> of grey hulls at the <a class="vw" tabindex="0" data-word="dock">dock</a>, and when the launch tries to run a weighted net across its propeller can <a class="vw" tabindex="0" data-word="immobilize">immobilize</a> it in the <a class="vw" tabindex="0" data-word="inlet">inlet</a>, while seized freezers and seized ledgers make exposure <a class="vw" tabindex="0" data-word="inevitable">inevitable</a>, since the danger had been <a class="vw" tabindex="0" data-word="imminent">imminent</a> for months. Dato proves <a class="vw" tabindex="0" data-word="instrumental">instrumental</a>, guiding the boarding teams through the shoals with <a class="vw" tabindex="0" data-word="intimate">intimate</a> knowledge of every <a class="vw" tabindex="0" data-word="passage">passage</a>, even the harbourmaster breaks and admits that inspection records were <a class="vw" tabindex="0" data-word="intentionally">intentionally</a> destroyed; the published report lands with <a class="vw" tabindex="0" data-word="impactful">impactful</a> <a class="vw" tabindex="0" data-word="force">force</a>, fines <a class="vw" tabindex="0" data-word="fall">fall</a> on a <a class="vw" tabindex="0" data-word="fleet">fleet</a> that had flouted the law for decades, and the <a class="vw" tabindex="0" data-word="irreplaceable">irreplaceable</a> mangroves, at least, get their rangers back. The case begins as a sordid story of income and illness, ideas and <a class="vw" tabindex="0" data-word="impact">impact</a>; in the end it is a lesson that an island, like an <a class="vw" tabindex="0" data-word="iceberg">iceberg</a>, keeps most of itself underwater, waiting for someone patient enough to map the hidden part.</p><button class="trans-btn" type="button" aria-expanded="false" aria-controls="tr-I"><svg class="ti" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tt">显示译文</span></button><div class="trans hidden" id="tr-I"><p class="trans-body">当冰冷的黎明终于照亮韦拉·阿祖尔（Vela Azul）小岛时，它那碧绿的入海口和柔软洁白的沙滩看起来如此令人难以抗拒，以至于没有一个路过的水手会猜到这岛上潜藏着种种秘密；然而对玛丽亚·奎因（Mara Quinn）探长来说，这明信片般漂亮的风景不过是冰山一角。她从州际渡轮上下来，隐姓埋名地赶路，冒充一名内地来的食品安全审计员，行程单上的印章墨色可疑，靴子的每一块鞋垫都磨薄了；她的意图是调查卡尔博内（Carbone）家族沿着港口建起的臭名昭著的鳗鱼加工业，正式发起一项针对其对珊瑚礁影响的调查，并把整个腐烂的机器描绘得足够鲜活，好让一张刊出的插图就能唤醒一整座首都。没有一个蠢货会主动请缨来领这样的差事；她的上司说这疯了，是一项后援不足、风险极大的任务；但玛丽亚天生有一股倔劲和一种理想主义的信念——没有人，无论多富有，能不受法律的约束。正如当地谚语所说，&quot;潮水掩盖一切&quot;，而她拒绝活在那种幻觉之下。这座岛毫不客气地迎接她：一阵刺痒的风开始刺激她的喉咙，泄漏的油污形成一层黏腻的油膜污染了岩石，常春藤勒住了她登记入住的那家帝国时代的港口旅馆，她的房间冷得离谱，水管的隔热层被撕掉了，一盏白炽灯泡在走廊里摇晃，一只受惊的鬣蜥在早餐桌之间窜来窜去，地板上还有一个不属于她的、湿漉漉的靴印。在下面的船屋里，铁钩把当天的渔获串挂在排水沟上方，那沟散发出肠子、内脏和一切其他下水的恶臭，这些东西在太阳下搁了太久，看着根本没法吃；昆虫成群，苍蝇钻进每一个敞开的板条箱，而那些名义上为灌溉芋头田而建的水渠，只是把灰色的毒水顺着斜坡带向大海，规模巨大的祸害、无法估量的代价——这是那家族乐于施加的伤害。她被允许看的账簿令人难以置信，一模一样的发票一箱摞一箱，每箱一张伪造的发票，数字被设计来虚增申报的渔获量，全都起草来注册一家内地空壳公司——它与韦拉·阿祖尔的贸易往来纯属虚构——却以国家机构那种不带感情的整齐归档；甚至码头唯一一条&quot;基础设施&quot;预算项下都藏着十年来拖欠未修的账目，而文件上从没列出的一种成分，正是工人们日复一日随着每一次呼吸吞进去的廉价腐蚀性酸。数据显示更糟的情况：发病率不断上升，一种顽固的皮肤感染似乎最先侵袭孩子们，这早早地、毫不留情地显示出倾倒废物对栖息在潟湖里的鳗鱼以及依赖鳗鱼为生的家庭做了什么，甚至连一个发烧的婴儿都得划船送去诊所；这岛记的是一份反过来的记分牌——渔获报告越满，校园就越病恹恹。从仓库的库存清单，玛丽亚可以推断出一台更黑暗的机器，因为染缸车间的工人们在名义上并非、实则却是强迫劳动下工作——工资被克扣，每日食物定量配给，用赏金来激励一个工人告另一个工人的密，一种浓重得连笑声都要压下去的不安全感；只有傻瓜才会在这里大声说话，任何天真的提问都被当作叛国，任何一个问题太多的外来的知识分子都立刻被当成入侵者。卡尔博内家是个古老的家族，邻居们毫不客气地把他们的近亲繁殖直说成乱伦，可他们却把自己包裹在对传统和意识形态纯洁性的谈论里，而他们那座毫不谦逊的别墅夜夜灯火通明，活像一个电视直销节目的布景；讽刺，玛丽亚想，而这讽刺刺人——残忍竟把自己装扮得如此金光闪闪。繁文缛节从不让她不怒火中烧，港务长掩盖废物那笨拙的本事只有他的厚颜才能与之匹敌，检查档案里已经记下了化学品存放不当和向官员支付不当款项，而与那家族每一次谈判都让她寸步不让；她咬笔帽时差点崩掉一颗门牙，然后把细节记进她的笔记本，而她指甲下的墨水就成了这个案子抹不掉的印记。她那位出人意料的盟友是达托（Dato），那个内向的灯塔看守人，一个直觉敏锐、一针见血的男人，一位曾在海洋学院任教的潜水教练，他给港务局写的说明书一度是公正专业的典范，而且他对这片海岸的了解亲密到没有任何海图能比；就连那荒凉不友好的西部礁石也对他没有秘密。他多年前曾试图对那家族罚款，却付出了惨痛代价：一个暴风雨之夜，一条被破坏的油路让他的船在航道中央动弹不得，那次事故差点要了他船员的命，而港务长当众的羞辱——&quot;认清自己的位置，岛上的叫花子&quot;——让达托深受侮辱，从此学会了缄口不言，因为那家族不容异见，冷酷地随时准备恐吓任何胆敢追根究底的人。达托对玛丽亚很感兴趣，她对他亦然；在这个岛&quot;电影之夜&quot;的休息时段，一部渔业纪录片正在放映，他终于开了口，承认一根乱丢的火柴就能点燃旧棚里的气体，红树林的根在水下像缆绳一样盘绕交缠，那泥浆的恶臭似乎浸透了他们修补的每一张渔网，还说他不想再等下去了；他说，他的打算是在这个季节结束之前让那家族被罚款。他们的计划是临时想出一个夜间进入的办法，用伪造的标记混进换班，把他的口头证词和她的纸面证据交织在一起，在那家族的补给快艇上装一个薄薄的追踪器，好让船只的真实路线自己暴露出来，并用一件小仪器——达托从学院留下来的一套水质检测箱——无可辩驳地证明那毒物；一种强烈的恐惧在玛丽亚心中升起，但她凭直觉信任它，而码头工人们沉静的勇气开始鼓舞最后一批还在动摇的证人。结局来得很快。她在审计结束前通知海岸警卫队的那一时冲动的决定，当时看起来不理性——万一档案不完整可能会让一切崩盘，这是疯狂的冒险——而那家族深信自己刀枪不入，把宝全押在自己渠道的完全隐形上；然而一次拂晓的潜入变成了全面的干预，一场针对非法捕捞的全国性行动，像灰色船体涌入码头一般降临，而当那快艇试图逃脱时，一张带坠的渔网缠住它的螺旋桨就能把它固定在入海口，被扣押的冰柜和被扣押的账簿则让曝光在所难免，因为这份危险已经迫在眉睫好几个月了。达托起到了关键作用，凭借对每一条水道的熟稔，领着搜查队穿过浅滩，就连港务长也垮了，承认检查记录是被故意销毁的；公布的报告落地时掷地有声，罚单落在了几十年来无视法律的船队头上，而那些不可替代的红树林，至少重新有了它们的守护者。这个案子起初是一个关于收入与疾病、理念与影响的肮脏故事；到头来，它是一个教训——一座岛，像一座冰山，把自己大半藏在水下，等待着某个足够耐心的人去测绘那隐藏的部分。</p></div></section>
+<nav class="pager" aria-label="课文翻页">
+  <a href="H.html" rel="prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg><span>上一篇 · H</span></a>
+  <span class="idx">9 / 26</span>
+  <a href="J.html" rel="next"><span>下一篇 · J</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+</nav>
+</main>
+
+<footer class="foot">
+  <div class="container">词画记忆 WordScene · 课文阅读 &nbsp;|&nbsp; 想看全部词条请前往 <a href="encyclopedia.html">词汇百科</a></div>
+</footer>
+
+
+
+<div class="pop" id="pop" role="dialog" aria-label="word preview"></div>
+
+<script src="../js/data.js"></script>
+<script>
+(function(){
+  var VOCAB = window.VOCAB || [];
+  var IDX = {}; for(var i=0;i<VOCAB.length;i++){ IDX[VOCAB[i].word]=VOCAB[i]; }
+  var pop = document.getElementById('pop');
+  var hideTimer=null, cur=null;
+
+  function card(word){
+    var o = IDX[word]||{};
+    var img = '../images/'+encodeURIComponent(word)+'.webp';
+    var phon = o.phonetic ? '<div class="pop-phon">'+esc(o.phonetic)+'</div>' : '';
+    var cat = '';
+    if(o.catLabel){ var col=o.c||'#d74929'; cat='<span class="pop-cat"><i style="background:'+col+'"></i>'+esc(o.catLabel)+(o.subLabel?' · '+esc(o.subLabel):'')+'</span>'; }
+    var mean = o.meaning ? '<div class="pop-mean">'+esc(o.meaning)+'</div>' : '';
+    pop.innerHTML =
+      '<div class="pop-img" id="popimg"><img alt="'+esc(word)+'" src="'+img+'" onerror="this.parentNode.classList.add(\'no\')"><span class="ph">图片加载中 / 暂无</span></div>'+
+      '<div class="pop-body"><div class="pop-word">'+esc(word)+'</div>'+phon+mean+cat+'</div>';
+    if(o.c){ pop.querySelector('.pop-word').style.color=o.c; }
+  }
+  function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+  function place(el){
+    var r = el.getBoundingClientRect();
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var top = r.bottom + window.scrollY + 10;
+    if(r.bottom + 10 + ph > window.innerHeight && r.top - 10 - ph > 0){
+      top = r.top + window.scrollY - ph - 10;
+    }
+    var left = r.left + window.scrollX + r.width/2 - pw/2;
+    var min = window.scrollX + 12, max = window.scrollX + window.innerWidth - pw - 12;
+    if(left<min)left=min; if(left>max)left=max;
+    pop.style.top=top+'px'; pop.style.left=left+'px';
+  }
+  function show(el){
+    clearTimeout(hideTimer);
+    if(cur===el && pop.classList.contains('on')){return;}
+    cur=el; card(el.getAttribute('data-word')); pop.classList.add('on'); place(el);
+  }
+  function hide(){ hideTimer=setTimeout(function(){pop.classList.remove('on');cur=null;},160); }
+  pop.addEventListener('mouseenter',function(){clearTimeout(hideTimer);});
+  pop.addEventListener('mouseleave',hide);
+  var doc=document.documentElement;
+  doc.addEventListener('mouseover',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} },true);
+  doc.addEventListener('mouseout',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){hide();} },true);
+  doc.addEventListener('focusin',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){show(a);} });
+  doc.addEventListener('focusout',hide);
+  doc.addEventListener('click',function(e){ var a=e.target.closest && e.target.closest('a.vw'); if(a){e.preventDefault();show(a);} },true);
+  window.addEventListener('scroll',function(){ if(cur){place(cur);} },true);
+  window.addEventListener('resize',function(){ if(cur){place(cur);} });
+})();
+</script>
+<script>
+(function(){
+  document.addEventListener('click',function(e){
+    var btn=e.target.closest && e.target.closest('.trans-btn'); if(!btn) return;
+    var box=document.getElementById(btn.getAttribute('aria-controls')); if(!box) return;
+    var open=box.classList.toggle('hidden')===false;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    btn.querySelector('.tt').textContent=open?'收起译文':'显示译文';
+  });
+})();
+</script>
+</body>
+</html>
