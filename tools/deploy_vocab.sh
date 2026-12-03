@@ -3,7 +3,8 @@
 #
 # 用法:  sh tools/deploy_vocab.sh [文件名...]
 #        不带参数 = 部署 spelling-trainer.html + encyclopedia.html
-#                   + sentence.txt
+#                   + sentence.txt + data.js（例句数据，trainer 用 <script src> 引入）
+#                   + 两个 .backup.html 备份文件
 #                   + 首页 index.html（仓库根 -> /var/www/index.html）
 #
 # 部署前自动执行两个同步：
@@ -18,7 +19,7 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=$(pwd)
 cd "$ROOT"
 
 DEST=/var/www/vocab
-FILES=${*:-spelling-trainer.html encyclopedia.html sentence.txt index.html}
+FILES=${*:-spelling-trainer.html encyclopedia.html sentence.txt data.js spelling-trainer.backup.html encyclopedia.backup.html index.html}
 
 # index.html 是站点首页，对外是 http://www.easybuyvip.com/index.html
 # nginx: location = / -> 301 /index.html；location = /index.html -> root /var/www
@@ -96,7 +97,7 @@ fi
 
 # 4) 校验公开访问
 if command -v curl >/dev/null 2>&1; then
-  for u in / /vocab/spelling-trainer.html; do
+  for u in / /vocab/spelling-trainer.html /vocab/data.js; do
     code=$(curl -s -o /dev/null -w '%{http_code}' "http://www.easybuyvip.com$u" || echo 000)
     echo "[deploy] 线上 $u HTTP $code"
   done
