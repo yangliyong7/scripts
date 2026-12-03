@@ -6,24 +6,39 @@
 <meta name="color-scheme" content="light">
 <title>拼写练习</title>
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@500;600;700&display=swap');
 :root{
-  --bg:#fbfbfd;--surface:#fff;--ink:#1c1c1e;--ink2:#48484a;--ink3:#8e8e93;
-  --line:#e5e5ea;--radius:14px;--shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
-  --olive:#5f6f52;--olive2:#4a5a3e;--olivelight:#eef2e8;
-  --accent:#3a7c5f;--accent2:#2d6349;
+  /* warm-paper editorial palette (matches index.html) */
+  --bg:#f7f5ee;--surface:#fffef9;--ink:#203a31;--ink2:#4a5c51;--ink3:#64736a;
+  --line:#dcded2;--radius:8px;--shadow:0 1px 2px #203a310a,0 10px 30px #203a3112;
+  /* olive* vars remapped to the index green (matches homepage 开始学习 button) */
+  --olive:#203a31;--olive2:#345548;--olivelight:#e7eadb;
+  --accent:#203a31;--accent2:#345548;
+  --sage:#e7eadb;--lime:#d8e9af;
   --ok:#376129;--bad:#b03824;
-  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,"Helvetica Neue",sans-serif;
+  --font:'DM Sans','Noto Sans SC','Microsoft YaHei',sans-serif;
+  --serif:Georgia,'Noto Serif SC','SimSun',serif;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;font-size:16px;min-height:100vh}
 .hidden{display:none!important}
+/* top bar (matches index / reading) */
+.topbar{position:sticky;top:0;z-index:40;background:rgba(247,245,238,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.topbar .nav{height:74px;max-width:880px;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:11px}
+.brand-mark{width:36px;height:39px;display:grid;place-items:center;background:#d74929;border-radius:3px 11px 3px 3px;color:var(--surface);transform:rotate(-5deg)}
+.brand-mark svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.brand-name{display:block;font-size:20px;font-weight:700;letter-spacing:-.5px;line-height:1.2}
+.brand-sub{display:block;font-size:9px;letter-spacing:2.2px;color:var(--ink3)}
+.nav-links{display:flex;align-items:center;gap:22px;font-size:12.5px;color:var(--ink3)}
+.nav-links a{transition:color .2s}.nav-links a:hover{color:var(--olive)}.nav-links .cur{color:var(--ink);font-weight:600}
 .wrap{max-width:580px;margin:0 auto;padding:24px 20px 48px}
 
 /* tabs */
 .tabs{display:flex;gap:6px;margin-bottom:20px;background:var(--olivelight);padding:4px;border-radius:999px}
 .tab{flex:1;text-align:center;padding:10px 8px;border:none;border-radius:999px;background:transparent;color:var(--ink3);font-size:14px;font-weight:500;cursor:pointer;transition:.18s;white-space:nowrap}
-.tab.on{background:var(--olive);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(95,111,82,.22)}
+.tab.on{background:var(--olive);color:#fff;font-weight:600;box-shadow:0 2px 8px rgba(32,58,49,.22)}
 .tab:hover:not(.on){color:var(--ink)}
 
 /* image area */
@@ -42,9 +57,9 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 /* input + check */
 .spell-row{display:flex;gap:10px;margin-bottom:14px}
 .spell-input{flex:1;padding:14px 16px;font-size:18px;text-align:center;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);outline:none;transition:.18s;letter-spacing:1px}
-.spell-input:focus{border-color:var(--olive);box-shadow:0 0 0 3px rgba(95,111,82,.1)}
-.spell-input.ok{border-color:var(--ok);background:#f0fff4}
-.spell-input.bad{border-color:var(--bad);background:#fff5f5;animation:shake .3s}
+.spell-input:focus{border-color:var(--olive);box-shadow:0 0 0 3px rgba(32,58,49,.12)}
+.spell-input.ok{border-color:var(--ok);background:#eef3e6}
+.spell-input.bad{border-color:var(--bad);background:#f7e6e0;animation:shake .3s}
 @keyframes shake{0%,100%{transform:none}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 .check-btn{padding:14px 24px;border:none;border-radius:10px;background:var(--olive);color:#fff;font-size:15px;font-weight:600;cursor:pointer;transition:.18s;white-space:nowrap}
 .check-btn:hover{background:var(--olive2)}
@@ -52,7 +67,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 /* feedback */
 .feedback{text-align:center;font-size:14px;min-height:22px;margin-bottom:10px;font-weight:500}
 .feedback.ok{color:var(--ok)}.feedback.bad{color:var(--bad)}
-.reveal-word{text-align:center;font-size:22px;font-weight:700;letter-spacing:2px;margin-bottom:12px;color:var(--ink)}
+.reveal-word{text-align:center;font-family:var(--serif);font-size:22px;font-weight:700;letter-spacing:2px;margin-bottom:12px;color:var(--ink)}
 .hint-line{text-align:center;font-size:13px;color:var(--ink3);margin-bottom:8px}
 .peek-link{text-align:center;font-size:13px;color:var(--ink3);text-decoration:underline;text-underline-offset:3px;cursor:pointer;margin-bottom:20px}
 .peek-link:hover{color:var(--olive)}
@@ -65,7 +80,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 
 /* home card */
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:28px 24px;box-shadow:var(--shadow)}
-.card h2{font-size:22px;font-weight:700;margin-bottom:6px;letter-spacing:-.02em}
+.card h2{font-family:var(--serif);font-size:26px;font-weight:600;margin-bottom:6px;letter-spacing:-.5px;line-height:1.35}
 .card .desc{font-size:14px;color:var(--ink2);margin-bottom:24px;line-height:1.7}
 .field-label{font-size:12px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px}
 .opt-row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:20px}
@@ -81,7 +96,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 .stat-pill b{color:var(--ink);font-weight:600}
 
 /* result */
-.result-score{text-align:center;font-size:48px;font-weight:700;color:var(--ink);margin:20px 0 4px;letter-spacing:-1px}
+.result-score{text-align:center;font-family:var(--serif);font-size:48px;font-weight:600;color:var(--ink);margin:20px 0 4px;letter-spacing:-1px}
 .result-score small{font-size:20px;color:var(--ink3);font-weight:400}
 .result-verdict{text-align:center;font-size:15px;color:var(--ink3);margin-bottom:24px}
 .miss-list{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:20px;max-height:240px;overflow-y:auto}
@@ -103,13 +118,13 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 .carousel-slide.slide-sent{padding:24px 28px;font-size:clamp(14px,2.4vw,18px);color:var(--ink2);line-height:1.75;text-align:left;overflow-y:auto;align-items:flex-start}
 .carousel-slide.slide-sent .sw{display:block;font-size:.75em;letter-spacing:1px;text-transform:uppercase;color:var(--olive);font-weight:700;margin-bottom:6px}
 .carousel-dots{position:absolute;bottom:10px;left:0;right:0;display:flex;justify-content:center;gap:6px}
-.carousel-dots i{width:7px;height:7px;border-radius:50%;background:rgba(0,0,0,.2);cursor:pointer;transition:.2s}
+.carousel-dots i{width:7px;height:7px;border-radius:50%;background:rgba(32,58,49,.22);cursor:pointer;transition:.2s}
 .carousel-dots i.on{background:var(--olive);transform:scale(1.2)}
 @media(min-width:680px){.wrap{max-width:680px;padding:32px 28px 56px}}
 @media(min-width:1024px){
   .wrap{max-width:880px;padding:44px 40px 72px}
   .stage,.carousel-wrap{max-height:460px;aspect-ratio:16/10;margin-bottom:20px}
-  .card{padding:36px 40px;border-radius:18px}
+  .card{padding:36px 40px;border-radius:12px}
   .tabs{margin-bottom:26px}
   .tab{font-size:15px;padding:12px 10px}
   .carousel-slide.slide-cn{font-size:26px}
@@ -122,6 +137,20 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
 </style>
 </head>
 <body>
+<header class="topbar">
+  <div class="nav">
+    <a class="brand" href="../index.html">
+      <span class="brand-mark"><svg viewBox="0 0 32 32"><path d="M7 9v14l9-5 9 5V9l-9 5-9-5Z"/></svg></span>
+      <span><span class="brand-name">词画记忆</span><span class="brand-sub">WORDSCENE</span></span>
+    </a>
+    <nav class="nav-links">
+      <a href="../index.html">首页</a>
+      <a href="encyclopedia.html">词汇百科</a>
+      <a href="reading.html">课文阅读</a>
+      <a class="cur" href="spelling-trainer.html">拼写训练</a>
+    </nav>
+  </div>
+</header>
 <div class="wrap">
 
 <!-- HOME -->
