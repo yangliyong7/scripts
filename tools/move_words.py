@@ -1,111 +1,137 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""把 encyclopedia.html 中的词条在分类之间移动。
-用法: python3 tools/move_words.py word1=目标分类 word2=目标分类 ...
-      加 --dry-run 只预演
+"""把词条在一级分类之间移动 —— 直接编辑唯一数据源 vocab/data.js。
+
+架构说明：
+- data.js 是词汇唯一数据源；encyclopedia.html 运行时从 data.js 渲染。
+- 因此"移动词条"不再改 encyclopedia.html，而是修改该词在 window.VOCAB 里的
+  分类字段：cat / catLabel（一级 code+中文）与 c（该词强调色 = 目标分类主题色）。
+- 二级 sub/subLabel 保持不变（与原 move_words 语义一致：换一级、保留原二级）。
+- 分类的 code / 主题色从 data.js 的 window.VOCAB_CATS 读取，不再硬编码。
+
+用法:
+    python3 tools/move_words.py word1=目标分类 word2=目标分类 ...   # 落盘
+    python3 tools/move_words.py word1=目标分类 --dry-run            # 只预演
 """
-import re, sys, html, shutil, os
+import json
+import os
+import sys
+
+try:
+    sys.stdout.reconfigure(encoding="utf-8")
+    sys.stderr.reconfigure(encoding="utf-8")
+except Exception:
+    pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ENC = os.path.join(ROOT, 'vocab', 'encyclopedia.html')
-
-SEC_RE = re.compile(
-    r'<section class="category" id="cat-(?P<name>[^"]+)" style="--c:(?P<c>#[0-9A-Fa-f]{6})">'
-    r'(?P<header><header class="category-head">.*?</header>)'
-    r'<div class="entry-list">(?P<body>.*?)</div></section>', re.S)
-ART_RE = re.compile(r'<article class="entry".*?</article>', re.S)
+DATAJS = os.path.join(ROOT, "vocab", "data.js")
 
 
-def word_of(art):
-    m = re.search(r'<h3 class="entry-word">(.*?)</h3>', art)
-    return html.unescape(m.group(1)) if m else None
-
-
-def rebuild(sec, body, arts):
-    n = len(arts)
-    hdr = re.sub(r'<span class="category-count">[^<]*</span>',
-                 '<span class="category-count">%d 词</span>' % n, sec.group('header'))
-    return ('<section class="category" id="cat-%s" style="--c:%s">%s'
-            '<div class="entry-list">%s</div></section>'
-            % (sec.group('name'), sec.group('c'), hdr, ''.join(arts)))
+def extract_array(text, marker):
+    a = text.index(marker)
+    i = text.index("[", a)
+    depth = 0
+    in_str = False
+    esc = False
+    j = i
+    while j < len(text):
+        c = text[j]
+        if in_str:
+            if esc:
+                esc = False
+            elif c == "\\":
+                esc = True
+            elif c == '"':
+                in_str = False
+        else:
+            if c == '"':
+                in_str = True
+            elif c == "[":
+                depth += 1
+            elif c == "]":
+                depth -= 1
+                if depth == 0:
+                    return text[i:j + 1], i, j + 1
+        j += 1
+    raise ValueError("数组括号未配平，data.js 可能已损坏")
 
 
 def main():
-    dry = '--dry-run' in sys.argv
+    args = sys.argv[1:]
+    dry = "--dry-run" in args
     moves = {}
-    for a in sys.argv[1:]:
-        if a.startswith('--'):
+    for a in args:
+        if a.startswith("--"):
             continue
-        w, _, cat = a.partition('=')
-        moves[w.strip()] = cat.strip()
+        w, _, cat = a.partition("=")
+        if w.strip() and cat.strip():
+            moves[w.strip()] = cat.strip()
     if not moves:
-        print('用法: move_words.py word=分类 ...')
-        return
+        print("用法: move_words.py word=目标分类 [word2=目标分类2 ...] [--dry-run]")
+        return 2
 
-    s = open(ENC, encoding='utf-8').read()
-    secs = list(SEC_RE.finditer(s))
+    src = open(DATAJS, encoding="utf-8").read()
+    vt, v_start, v_end = extract_array(src, "window.VOCAB=")
+    ct, _, _ = extract_array(src, "window.VOCAB_CATS=")
+    vocab = json.loads(vt)
+    cats = json.loads(ct)
 
-    # 收集所有分类的条目
-    data = {}
-    for m in secs:
-        data[m.group('name')] = {'m': m, 'arts': ART_RE.findall(m.group('body'))}
+    # 一级中文名 -> (code, color)，来自 VOCAB_CATS，避免硬编码
+    by_label = {c["label"]: c for c in cats}
+    labels = set(by_label)
 
-    # 定位待移动条目
+    # 建立 word(原样) -> entry 索引；查找按精确 word，命中不到再退大小写不敏感
+    exact = {e["word"]: e for e in vocab if e.get("word")}
+    lower = {e["word"].lower(): e for e in vocab if e.get("word")}
+
     todo = []
     for w, target in moves.items():
-        if target not in data:
-            print('!! 目标分类不存在:', target)
-            return
-        found = None
-        for cat, d in data.items():
-            for art in d['arts']:
-                if word_of(art) == w:
-                    found = (cat, art)
-                    break
-            if found:
-                break
-        if not found:
-            print('!! 找不到词条:', w)
-            return
-        if found[0] == target:
-            print('   %-10s 已在 %s，跳过' % (w, target))
+        if target not in labels:
+            print("!! 目标分类不存在:", target, "（可用:", "、".join(sorted(labels))[:60], "...）")
+            return 1
+        e = exact.get(w) or lower.get(w.lower())
+        if not e:
+            print("!! 找不到词条:", w)
+            return 1
+        if e.get("catLabel") == target:
+            print("   %-14s 已在「%s」，跳过" % (w, target))
             continue
-        todo.append((w, found[0], target, found[1]))
+        todo.append((e, e.get("catLabel", ""), target))
 
-    cat_color = {c: d['m'].group('c') for c, d in data.items()}
+    if not todo:
+        print("无需改动。")
+        return 0
 
-    for w, src, dst, art in todo:
-        # 从源分类移除
-        data[src]['arts'] = [a for a in data[src]['arts'] if word_of(a) != w]
-        # 改写条目色为目分类色
-        newart = re.sub(r'style="--c:#[0-9A-Fa-f]{6}"',
-                        'style="--c:%s"' % cat_color[dst], art, count=1)
-        data[dst]['arts'].append(newart)
-        print('   %-10s %s -> %s' % (w, src, dst))
+    for e, old, new in todo:
+        print("   %-14s %s -> %s" % (e["word"], old or "(无分类)", new))
 
-    # 目标分类按字母重排
-    for w, src, dst, art in todo:
-        arts = data[dst]['arts']
-        arts.sort(key=lambda a: (word_of(a) or '').lower())
-
-    print('\n=== 变更后计数 ===')
-    for c in sorted({src for _, src, _, _ in todo} | {dst for _, _, dst, _ in todo}):
-        print('   %-8s %d 词' % (c, len(data[c]['arts'])))
+    # 投影各分类计数（dry-run 也准确）
+    from collections import Counter
+    proj = Counter(e.get("catLabel") for e in vocab)
+    for e, old, new in todo:
+        if old:
+            proj[old] -= 1
+        proj[new] += 1
+    for label in sorted({t[2] for t in todo} | {t[1] for t in todo if t[1]}):
+        print("   「%s」变更后 %d 词" % (label, proj.get(label, 0)))
 
     if dry:
-        print('\n(dry-run，加 --apply 落盘)')
-        return
+        print("\n(dry-run，未落盘；去掉 --dry-run 即写盘)")
+        return 0
 
-    shutil.copy2(ENC, ENC + '.bak')
-    out = s
-    # 从后往前替换，避免位置漂移
-    for m in reversed(secs):
-        name = m.group('name')
-        out = out[:m.start()] + rebuild(m, m.group('body'), data[name]['arts']) + out[m.end():]
-    open(ENC, 'w', encoding='utf-8').write(out)
-    os.remove(ENC + '.bak')
-    print('\n已写盘')
+    for e, old, new in todo:
+        cat = by_label[new]
+        e["cat"] = cat["code"]
+        e["catLabel"] = new
+        e["c"] = cat["color"]
+
+    new_arr = json.dumps(vocab, ensure_ascii=False, separators=(",", ":"))
+    out = src[:v_start] + new_arr + src[v_end:]
+    with open(DATAJS, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(out)
+    print("\n已写盘 -> %s（共 %d 词条）" % (DATAJS, len(vocab)))
+    return 0
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    sys.exit(main())

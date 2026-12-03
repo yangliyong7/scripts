@@ -9,7 +9,8 @@
 #
 # 部署前自动执行两个同步：
 #   1) review.xlsx -> REVIEW_WORDS (spelling-trainer.html)
-#   2) sentence.txt -> encyclopedia.html 例句
+#   2) sentence.txt -> data.js 例句（data.js 为唯一数据源，encyclopedia 运行时从它渲染，
+#      故 encyclopedia.html 与 data.js 必须一起部署）
 # 保证线上永远是「最新 Excel 词表 + 最新例句 + 现有代码逻辑」。
 # 部署后做 JS 语法检查，失败则不覆盖线上文件。
 
