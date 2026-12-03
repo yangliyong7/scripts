@@ -367,8 +367,6 @@ function render(){
     pic.src=imagePath(word);
     setSlideCn(mean);setSlideSent(word);
     carouselStart();
-    // auto play
-    setTimeout(function(){startSpeechLoop(word);},400);
   } else {
     $('imageStage').classList.remove('hidden');
     $('defBox').classList.remove('hidden');
@@ -378,7 +376,6 @@ function render(){
     pic2.onload=function(){if(token2!==S.imageToken)return;pic2.style.visibility='visible';};
     pic2.onerror=function(){if(token2!==S.imageToken)return;pic2.style.visibility='hidden';};
     pic2.src=imagePath(word);
-    setTimeout(function(){speak(word);},400);
   }
 }
 function setSlideCn(t){var el=$('slideCn');if(el)el.textContent=t||'';}
