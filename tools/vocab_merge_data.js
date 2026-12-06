@@ -98,7 +98,8 @@ const CAT_CODE = {
   '地点建筑':'place','自然地理':'nature','人体部位':'body','食物饮料':'food','科技学术':'tech',
   '情感心理':'emotion','医学健康':'health','法律政治':'law','文化艺术':'culture','植物王国':'plant',
   '饮食烹饪':'cooking','心理认知':'cognition','度量数量':'measure','经济金融':'finance','运动娱乐':'sport',
-  '社会关系':'society','服饰穿搭':'clothing','学习教育':'education','时间':'time','抽象概念':'abstract'
+  '社会关系':'society','服饰穿搭':'clothing','学习教育':'education','时间':'time',
+  '属性与质感':'attribute','抽象概念':'abstract'
 };
 const GRAY='#7A7A8C';
 const VOCAB=[];
