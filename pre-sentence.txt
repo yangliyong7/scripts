@@ -2231,7 +2231,7 @@ livid: She was livid when the refund promised weeks earlier never arrived.
 loathe: She loathes commuting and moved flat to walk to work.
 lobe: The frontal lobe governs planning and self-control.
 locality: House prices vary widely between one locality and the next.
-locomotion: The prosthetic leg restored full locomotion within months.
+locomotion: Birds are capable of diverse forms of locomotion, including flying, walking and swimming.
 locomotive: The restored steam locomotive pulls weekend tourist trains.
 locus: The kitchen became the social locus of the shared flat.
 lofty: The tower offers lofty views over the rooftops.
@@ -2508,7 +2508,7 @@ neutralize: Antacid tablets neutralize excess stomach acid.
 neutron: A neutron carries no charge but adds most of an atom's mass.
 niche: The bakery found a niche in gluten-free celebration cakes.
 nicotine: Nicotine patches ease withdrawal for smokers attempting to quit.
-niggle: A niggle in his knee flared during the final lap.
+niggle: I’ve had a niggling pain in my lower back for several days
 nightie: She packed a warm nightie for the hospital stay.
 nihilism: Post-war disillusionment fed a brief flirtation with nihilism in the arts.
 nil: The inspection found nil evidence of contamination, clearing the plant.
