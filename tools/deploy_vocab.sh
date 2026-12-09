@@ -20,7 +20,7 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=$(pwd)
 cd "$ROOT"
 
 DEST=/var/www/vocab
-FILES=${*:-spelling-trainer.html encyclopedia.html reading.html sentence.txt js/data.js spelling-trainer.backup.html encyclopedia.backup.html index.html}
+FILES=${*:-spelling-trainer.html encyclopedia.html reading.html dashboard.html sentence.txt js/data.js spelling-trainer.backup.html encyclopedia.backup.html index.html}
 
 # index.html 是站点首页，对外是 http://www.easybuyvip.com/index.html
 # nginx: location = / -> 301 /index.html；location = /index.html -> root /var/www
