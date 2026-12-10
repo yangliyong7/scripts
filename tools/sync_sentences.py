@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 sentence.txt 的例句同步进 vocab/js/data.js（window.VOCAB）。
+"""把 pre-sentence.txt + sentence.txt 的例句同步进 vocab/js/data.js（window.VOCAB）。
 
 架构变更说明：
 - data.js 现在是词汇的唯一数据源；encyclopedia.html 与 spelling-trainer.html
@@ -9,10 +9,15 @@
 - window.VOCAB_SENTENCES 是由 window.VOCAB 在运行时 filter/map 计算出来的，
   无需单独维护；本脚本只重写 window.VOCAB 这个数组字面量。
 
+例句来源（均为「词:例句」每行一条，按小写 word 匹配）：
+- pre-sentence.txt  预置/基础例句（当前 4084 词）
+- sentence.txt      精选例句（当前 3915 词）
+- 两者词集完全不相交；**若将来出现同名词，以 sentence.txt 为准**（用户精挑的优先）
+
 行为：
-- 以 sentence.txt 为准，逐词（按小写 word 匹配）更新 VOCAB[].sentence
-- 不新增/删除词条；sentence.txt 里多出来的、data.js 中不存在的词，记入日志提示
-- data.js 里存在但 sentence.txt 没有的词，保持原样
+- 逐词更新 VOCAB[].sentence
+- 不新增/删除词条；txt 里多出来的、data.js 中不存在的词，记入日志提示
+- data.js 里存在但两个 txt 都没有的词，保持原样
 - 内容无变化时不写文件（避免无谓 diff）
 
 用法：
@@ -31,8 +36,13 @@ except Exception:
     pass
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SENTENCE = os.path.join(BASE, "sentence.txt")
 DATAJS = os.path.join(BASE, "vocab", "js", "data.js")
+
+# 顺序即优先级：靠后的覆盖靠前的（用户的精选例句优先）
+SENTENCE_FILES = [
+    ("pre-sentence.txt", os.path.join(BASE, "pre-sentence.txt")),
+    ("sentence.txt", os.path.join(BASE, "sentence.txt")),
+]
 
 
 def norm_ws(s):
@@ -41,17 +51,27 @@ def norm_ws(s):
 
 
 def load_sentences():
+    """读取所有例句源，返回 (合并后的 {word: sentence}, {word: 来源文件名})。
+
+    SENTENCE_FILES 顺序即优先级，后面的覆盖前面的。
+    """
     data = {}
-    with open(SENTENCE, encoding="utf-8") as fh:
-        for line in fh:
-            if ":" not in line:
-                continue
-            word, sentence = line.split(":", 1)
-            key = word.strip().lower()
-            if not key:
-                continue
-            data[key] = norm_ws(sentence)
-    return data
+    origin = {}
+    for name, path in SENTENCE_FILES:
+        if not os.path.isfile(path):
+            print(f"[sync-sentences] 缺少 {name}，跳过该来源", file=sys.stderr)
+            continue
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                if ":" not in line:
+                    continue
+                word, sentence = line.split(":", 1)
+                key = word.strip().lower()
+                if not key:
+                    continue
+                data[key] = norm_ws(sentence)
+                origin[key] = name
+    return data, origin
 
 
 def extract_array(text, start_marker):
@@ -88,14 +108,17 @@ def extract_array(text, start_marker):
 def main():
     check_only = "--check" in sys.argv[1:]
 
-    if not os.path.isfile(SENTENCE):
-        print(f"[sync-sentences] 缺少 {SENTENCE}，跳过", file=sys.stderr)
-        return 0
     if not os.path.isfile(DATAJS):
         print(f"[sync-sentences] 缺少 {DATAJS}，跳过", file=sys.stderr)
         return 0
 
-    sentences = load_sentences()
+    sentences, origin = load_sentences()
+    if not sentences:
+        print("[sync-sentences] 没有任何例句源可读，跳过", file=sys.stderr)
+        return 0
+    src_count = {}
+    for name in origin.values():
+        src_count[name] = src_count.get(name, 0) + 1
     with open(DATAJS, encoding="utf-8") as fh:
         src = fh.read()
 
@@ -114,7 +137,7 @@ def main():
             continue
         present.add(key)
         if key not in sentences:
-            continue  # sentence.txt 没有该词 -> 保持原样
+            continue  # 所有例句源都没有该词 -> 保持原样
         want = sentences[key]
         if norm_ws(entry.get("sentence")) == want:
             stats["same"] += 1
@@ -122,22 +145,23 @@ def main():
         entry["sentence"] = want
         stats["updated"] += 1
 
-    missing = [k for k in sentences if k not in present]
+    missing = sorted(k for k in sentences if k not in present)
     if missing:
         print(
-            f"[sync-sentences] sentence.txt 有 {len(missing)} 个词不在 data.js"
+            f"[sync-sentences] 例句源有 {len(missing)} 个词不在 data.js"
             f"（新增词需先建词条/分类，本脚本不自动追加）：{', '.join(missing[:10])}",
             file=sys.stderr,
         )
 
+    src_desc = " + ".join(f"{n} {c} 条" for n, c in src_count.items())
     total = stats["updated"] + stats["same"]
     if stats["updated"] == 0:
-        print(f"[sync-sentences] 例句已是最新，无需改动（覆盖 {total} 条）")
+        print(f"[sync-sentences] 例句已是最新，无需改动（覆盖 {total} 条：{src_desc}）")
         return 0
 
     if check_only:
         print(
-            f"[sync-sentences] 检测到 {stats['updated']} 条例句与 sentence.txt 不一致 -> {DATAJS}",
+            f"[sync-sentences] 检测到 {stats['updated']} 条例句与例句源不一致 -> {DATAJS}",
             file=sys.stderr,
         )
         return 1
@@ -147,7 +171,8 @@ def main():
     with open(DATAJS, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(out)
     print(
-        f"[sync-sentences] 已同步 {stats['updated']} 条例句 -> {DATAJS}（共 {len(vocab)} 词条）"
+        f"[sync-sentences] 已同步 {stats['updated']} 条例句 -> {DATAJS}"
+        f"（共 {len(vocab)} 词条；来源：{src_desc}）"
     )
     return 0
 
