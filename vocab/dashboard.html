@@ -255,19 +255,24 @@ body.collapsed .main { margin-left: 0; }
     </button>
   </div>
   <nav class="sidebar-nav">
-    <a class="nav-item active">
+    <a class="nav-item" data-page="overview">
       <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
       Overview
     </a>
-    <a class="nav-item">
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
-      Analytics
+    <a class="nav-item" data-page="roots">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9m0 0V5a2 2 0 012-2h1M12 9V5a2 2 0 00-2-2H9m3 6h4m-4 0H8m4 6h3m-3 0H9m3 6h2m-2 0H10"/><circle cx="12" cy="21" r="0"/></svg>
+      Roots &amp; Affixes
+    </a>
+    <a class="nav-item" data-page="traps">
+      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+      Spelling Traps
     </a>
   </nav>
   <div class="sidebar-stats" id="sidebarStats"></div>
 </aside>
 
 <main class="main">
+<div id="page-overview">
   <div class="page-header">
     <h1 class="page-title">Collocation Statistics</h1>
     <p class="page-subtitle">Preposition &amp; particle patterns extracted from 3,916 example sentences</p>
@@ -308,6 +313,101 @@ body.collapsed .main { margin-left: 0; }
     <div class="table-footer"><span id="tableCount"></span></div>
     <button class="load-more" id="loadMore" style="display:none">Load More</button>
   </div>
+</div>
+
+<!-- ======================= Word Roots 页 ======================= -->
+<div id="page-roots" style="display:none">
+  <div class="page-header">
+    <h1 class="page-title">Word Roots &amp; Affixes</h1>
+    <p class="page-subtitle">Latin &amp; Greek roots, prefixes and suffixes across the vocabulary</p>
+  </div>
+
+  <div class="stats-grid" id="rootStatsGrid"></div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header"><div class="chart-title">Root vs Prefix Coverage</div></div>
+      <div class="chart-container"><canvas id="rootTypeChart"></canvas></div>
+      <div class="category-pills" id="rootTypePills"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header">
+        <div class="chart-title">Top Roots &amp; Affixes</div>
+        <div class="bar-sort" id="rootTypeFilter">
+          <button class="active" data-type="all">All</button>
+          <button data-type="root">Roots</button>
+          <button data-type="prefix">Prefixes</button>
+          <button data-type="suffix">Suffixes</button>
+        </div>
+      </div>
+      <div class="bar-list" id="rootBarList"></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h2 style="font-size:18px;font-weight:600">All Roots, Prefixes &amp; Suffixes</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" class="search-input" placeholder="Search roots or words..." id="rootSearchInput">
+        </div>
+        <select class="filter-select" id="rootTypeSelect">
+          <option value="">All Types</option>
+          <option value="root">Root</option>
+          <option value="prefix">Prefix</option>
+          <option value="suffix">Suffix</option>
+        </select>
+      </div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Form</th><th>Type</th><th>Meaning</th><th>Words</th><th>Word Lengths</th><th>Samples</th></tr></thead>
+      <tbody id="rootTableBody"></tbody>
+    </table>
+    <div class="table-footer"><span id="rootTableCount"></span></div>
+    <button class="load-more" id="rootLoadMore" style="display:none">Load More</button>
+  </div>
+</div>
+
+<!-- ======================= Spelling Traps 页 ======================= -->
+<div id="page-traps" style="display:none">
+  <div class="page-header">
+    <h1 class="page-title">Spelling Traps</h1>
+    <p class="page-subtitle">Double letters, silent letters and easily confused spellings</p>
+  </div>
+
+  <div class="stats-grid" id="trapStatsGrid"></div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <div class="chart-header"><div class="chart-title">Trap Types</div></div>
+      <div class="chart-container"><canvas id="trapTypeChart"></canvas></div>
+      <div class="category-pills" id="trapTypePills"></div>
+    </div>
+    <div class="chart-card">
+      <div class="chart-header"><div class="chart-title">Top Trap Words</div></div>
+      <div class="bar-list" id="trapBarList"></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header">
+      <h2 style="font-size:18px;font-weight:600">Trap Words</h2>
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input type="text" class="search-input" placeholder="Search trap words..." id="trapSearchInput">
+        </div>
+        <select class="filter-select" id="trapTypeSelect"><option value="">All Traps</option></select>
+      </div>
+    </div>
+    <table class="data-table">
+      <thead><tr><th>Word</th><th>Trap</th><th>Note</th><th>Meaning</th><th>Sentence</th></tr></thead>
+      <tbody id="trapTableBody"></tbody>
+    </table>
+    <div class="table-footer"><span id="trapTableCount"></span></div>
+  </div>
+</div>
 </main>
 
 <div class="modal-overlay" id="modalOverlay">
@@ -323,6 +423,7 @@ body.collapsed .main { margin-left: 0; }
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 <script src="js/data.js"></script>
+<script src="js/roots.js"></script>
 <script>
 (function(){
 'use strict';
@@ -455,8 +556,11 @@ function buildGroups(entries) {
 }
 
 function highlight(sentence, word) {
-  var re = new RegExp('(' + word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-  return sentence.replace(re, '<mark class="highlight">$1</mark>');
+  if (!sentence) return '';
+  var w = word || '';
+  if (!w) return String(sentence);
+  var re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
+  return String(sentence).replace(re, '<mark class="highlight">$1</mark>');
 }
 
 // State
@@ -699,6 +803,405 @@ renderCatChart();
 renderBarChart('count');
 populateFilter();
 renderTable();
+
+// ============ 页面切换（Overview / Roots / Spelling Traps） ============
+function switchPage(page) {
+  ['overview', 'roots', 'traps'].forEach(function(p) {
+    var el = document.getElementById('page-' + p);
+    if (el) el.style.display = p === page ? '' : 'none';
+  });
+  document.querySelectorAll('.nav-item').forEach(function(a){
+    a.classList.toggle('active', a.dataset.page === page);
+  });
+  if (page === 'roots') renderRootsPage(true);
+  if (page === 'traps') renderTrapsPage(true);
+  try { history.replaceState(null, '', '#' + page); } catch (err) {}
+}
+
+document.querySelectorAll('.nav-item').forEach(function(a){
+  a.addEventListener('click', function(e){ e.preventDefault(); switchPage(a.dataset.page); });
+});
+
+// ---------- 通用：根据 word 找词条 ----------
+var ENTRY_MAP = {};
+var ENTRY_FULL = {};
+parsed.forEach(function(p, i) {
+  ENTRY_MAP[String(p.word).toLowerCase()] = RAW_DATA[i];
+});
+(window.VOCAB || []).forEach(function(v) {
+  if (v && v.word) ENTRY_FULL[String(v.word).toLowerCase()] = { word: v.word, sentence: v.sentence, meaning: v.meaning || '' };
+});
+
+function lookupEntry(word) {
+  var w = String(word).toLowerCase();
+  if (ENTRY_FULL[w]) return ENTRY_FULL[w];
+  var cands = [w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, ''), w.replace(/ed$/, ''), w.replace(/d$/, '')];
+  for (var i = 0; i < cands.length; i++) {
+    if (cands[i] && ENTRY_FULL[cands[i]]) return ENTRY_FULL[cands[i]];
+  }
+  var pair = ENTRY_MAP[w];
+  return pair ? { word: pair[0], sentence: pair[1], meaning: pair[2] || '' } : null;
+}
+
+// ---------- 通用：词条下钻弹窗（复用 overview 的 modal 样式） ----------
+function openWordDetail(title, subtitle, words, notes) {
+  document.getElementById('modalTitle').textContent = title;
+  var uniq = [];
+  var seen = {};
+  words.forEach(function(w){ var k = String(w).toLowerCase(); if (!seen[k]) { seen[k] = 1; uniq.push(w); } });
+
+  document.getElementById('modalStats').innerHTML =
+    '<div class="modal-stat"><div class="modal-stat-label">Words</div><div class="modal-stat-value">' + uniq.length + '</div></div>' +
+    (subtitle ? '<div class="modal-stat"><div class="modal-stat-label">Note</div><div class="modal-stat-value" style="font-size:14px">' + subtitle + '</div></div>' : '');
+
+  var listEl = document.getElementById('modalExamples');
+  listEl.innerHTML = '';
+  uniq.forEach(function(w) {
+    var e = lookupEntry(w);
+    var div = document.createElement('div');
+    div.className = 'example-item';
+    div.style.borderLeftColor = '#6366f1';
+    var note = notes && notes[w] ? '<span style="font-size:11px;color:#94a3b8;margin-left:8px">' + notes[w] + '</span>' : '';
+    var sentHtml = '', meanHtml = '';
+    if (e && e.sentence) {
+      try { sentHtml = highlight(String(e.sentence), String(e.word).split(/\s+/)[0]); } catch (err) { sentHtml = String(e.sentence); }
+    }
+    if (e && e.meaning) meanHtml = '<div style="font-size:12px;color:#94a3b8;margin-top:4px">' + e.meaning + '</div>';
+    div.innerHTML = '<div class="example-word" style="color:#4f46e5">' + w + note + '</div>' +
+      (sentHtml ? '<div class="example-sentence">' + sentHtml + '</div>' + meanHtml
+                : '<div class="example-sentence" style="color:#94a3b8">（词库中未找到例句）</div>');
+    listEl.appendChild(div);
+  });
+  document.getElementById('modalOverlay').classList.add('active');
+}
+
+// ============ Roots & Affixes 页 ============
+var ROOT_COLORS = { root: '#6366f1', prefix: '#f59e0b', suffix: '#10b981' };
+var ROOT_TYPE_LABEL = { root: '词根', prefix: '前缀', suffix: '后缀' };
+var rootTypeChart = null;
+var rootTypeFilter = 'all';
+var rootSearch = '';
+var rootLimit = 50;
+var rootsRendered = false;
+
+function rootsData() { return window.VOCAB_ROOTS || null; }
+
+function allAffixGroups(d) {
+  return [].concat(d.groups || [], d.suffixGroups || []);
+}
+
+function renderRootsPage(force) {
+  var d = rootsData();
+  if (!d) {
+    document.getElementById('rootStatsGrid').innerHTML = '';
+    document.getElementById('rootTableBody').innerHTML = '<tr><td colspan="6" style="padding:20px;color:#b91c1c">未加载 js/roots.js（请先运行 tools/gen_roots.py --write 并部署）</td></tr>';
+    return;
+  }
+  if (rootsRendered && !force) return;
+  rootsRendered = true;
+  renderRootStats(d);
+  renderRootTypeChart(d);
+  renderRootBars(d);
+  renderRootTable(d);
+}
+
+function renderRootStats(d) {
+  var all = allAffixGroups(d);
+  var roots = all.filter(function(g){ return g.type === 'root'; });
+  var prefixes = all.filter(function(g){ return g.type === 'prefix'; });
+  var suffixes = all.filter(function(g){ return g.type === 'suffix'; });
+  function cov(list) { var s = {}; list.forEach(function(g){ g.words.forEach(function(w){ s[w.toLowerCase()] = 1; }); }); return Object.keys(s).length; }
+  var cards = [
+    { label: 'Total Vocabulary', value: d.total, sub: 'words in data.js' },
+    { label: 'Root Groups', value: roots.length, sub: cov(roots) + ' words covered' },
+    { label: 'Prefix Groups', value: prefixes.length, sub: cov(prefixes) + ' words covered' },
+    { label: 'Suffix Groups', value: suffixes.length, sub: cov(suffixes) + ' words covered' }
+  ];
+  document.getElementById('rootStatsGrid').innerHTML = cards.map(function(s) {
+    return '<div class="stat-card"><div class="stat-label">' + s.label + '</div><div class="stat-value">' + Number(s.value).toLocaleString() + '</div><div class="stat-sub">' + s.sub + '</div></div>';
+  }).join('');
+}
+
+function renderRootTypeChart(d) {
+  var all = allAffixGroups(d);
+  var sets = { root: {}, prefix: {}, suffix: {} };
+  all.forEach(function(g) {
+    (g.words || []).forEach(function(w){ sets[g.type] && (sets[g.type][w.toLowerCase()] = 1); });
+  });
+  var rootOnly = Object.keys(sets.root).filter(function(w){ return !sets.prefix[w] && !sets.suffix[w]; });
+  var prefixOnly = Object.keys(sets.prefix).filter(function(w){ return !sets.root[w] && !sets.suffix[w]; });
+  var suffixOnly = Object.keys(sets.suffix).filter(function(w){ return !sets.root[w] && !sets.prefix[w]; });
+  var labels = ['仅词根', '仅前缀', '仅后缀'];
+  var data = [rootOnly.length, prefixOnly.length, suffixOnly.length];
+  var colors = [ROOT_COLORS.root, ROOT_COLORS.prefix, ROOT_COLORS.suffix];
+
+  if (rootTypeChart) rootTypeChart.destroy();
+  var el = document.getElementById('rootTypeChart');
+  if (window.Chart && el) {
+    rootTypeChart = new Chart(el, {
+      type: 'doughnut',
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '60%', onClick: function(evt, els) {
+          if (!els || !els.length) return;
+          var i = els[0].index;
+          var typeMap = ['root', 'prefix', 'suffix'];
+          openTypeGroupDetail(typeMap[i], d);
+        },
+        plugins: { legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } } } }
+    });
+  }
+  document.getElementById('rootTypePills').innerHTML = labels.map(function(l, i) {
+    return '<button class="pill" data-type="' + ['root','prefix','suffix'][i] + '"><span class="dot" style="background:' + colors[i] + '"></span>' + l + ' ' + data[i] + '</button>';
+  }).join('');
+  document.querySelectorAll('#rootTypePills .pill').forEach(function(p){
+    p.onclick = function(){ openTypeGroupDetail(p.dataset.type, d); };
+  });
+}
+
+function openTypeGroupDetail(type, d) {
+  var list = allAffixGroups(d).filter(function(g){ return g.type === type; });
+  var words = [];
+  list.forEach(function(g){ words = words.concat(g.words || []); });
+  openWordDetail(ROOT_TYPE_LABEL[type] + ' 覆盖的全部单词（' + type + '）', list.length + ' 组', words, null);
+}
+
+function rootList(d) {
+  var list = allAffixGroups(d).slice();
+  if (rootTypeFilter !== 'all') list = list.filter(function(g){ return g.type === rootTypeFilter; });
+  if (rootSearch) {
+    var s = rootSearch.toLowerCase();
+    list = list.filter(function(g){
+      return g.form.indexOf(s) !== -1 || (g.gloss || '').indexOf(s) !== -1 ||
+        g.words.some(function(w){ return w.toLowerCase().indexOf(s) !== -1; });
+    });
+  }
+  list.sort(function(a, b){ return b.count - a.count; });
+  return list;
+}
+
+function posLabel(g) {
+  if (g.type !== 'suffix') return g.source || '';
+  var m = { n: '名词', v: '动词', adj: '形容词', adv: '副词' };
+  return m[g.source] || g.source || '';
+}
+
+function lengthBars(ld) {
+  if (!ld) return '—';
+  var keys = ['3-5', '6-8', '9-11', '12+'];
+  var max = Math.max.apply(null, keys.map(function(k){ return ld[k] || 0; })) || 1;
+  return keys.map(function(k) {
+    var v = ld[k] || 0;
+    if (!v) return '';
+    var w = Math.max(3, Math.round(v / max * 34));
+    return '<span title="' + k + ' 字母：' + v + ' 词" style="display:inline-block;background:#6366f1;opacity:.75;height:9px;width:' + w + 'px;border-radius:2px;margin-right:3px;vertical-align:middle"></span>';
+  }).join('') + '<span style="margin-left:4px">' + g_total(ld) + '</span>';
+}
+
+function g_total(ld) {
+  return (ld['3-5'] || 0) + (ld['6-8'] || 0) + (ld['9-11'] || 0) + (ld['12+'] || 0);
+}
+
+function renderRootBars(d) {
+  var top = rootList(d).slice(0, 20);
+  var max = top.length ? top[0].count : 1;
+  var el = document.getElementById('rootBarList');
+  el.innerHTML = '';
+  top.forEach(function(g) {
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    row.style.cursor = 'pointer';
+    row.innerHTML = '<div class="bar-label" title="' + g.form + ' — ' + g.gloss + '">' + g.form +
+      '<span style="font-size:11px;color:#94a3b8;margin-left:6px">' + (g.gloss || '') + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:' + (g.count / max * 100).toFixed(1) + '%;background:' + (ROOT_COLORS[g.type] || '#64748b') + '"></div></div>' +
+      '<div class="bar-count">' + g.count + '</div>';
+    row.onclick = function(){ openWordDetail(g.form + '  ·  ' + (g.gloss || ROOT_TYPE_LABEL[g.type]), g.count + ' 个词', g.words || [], null); };
+    el.appendChild(row);
+  });
+}
+
+function renderRootTable(d) {
+  var list = rootList(d);
+  var body = document.getElementById('rootTableBody');
+  body.innerHTML = '';
+  var showing = list.slice(0, rootLimit);
+  showing.forEach(function(g) {
+    var color = ROOT_COLORS[g.type] || '#64748b';
+    var tr = document.createElement('tr');
+    tr.style.cursor = 'pointer';
+    tr.onclick = function(){ openWordDetail(g.form + '  ·  ' + (g.gloss || ROOT_TYPE_LABEL[g.type]), g.count + ' 个词', g.words || [], null); };
+    tr.innerHTML = '<td class="collocation-cell">' + g.form + '</td>' +
+      '<td><span class="cat-badge" style="background:' + color + '20;color:' + color + '">' + (ROOT_TYPE_LABEL[g.type] || g.type) + '</span></td>' +
+      '<td>' + (g.gloss || '—') + ' <span style="color:#94a3b8;font-size:11px">' + posLabel(g) + '</span></td>' +
+      '<td><strong>' + g.count + '</strong></td>' +
+      '<td style="white-space:nowrap;font-size:12px;color:#64748b">' + lengthBars(g.lengthDist) + '</td>' +
+      '<td class="example-cell">' + (g.words || []).slice(0, 10).join(', ') + ((g.words || []).length > 10 ? ' +' + (g.words.length - 10) : '') + '</td>';
+    body.appendChild(tr);
+  });
+  document.getElementById('rootTableCount').textContent = 'Showing ' + showing.length + ' of ' + list.length + ' groups';
+  document.getElementById('rootLoadMore').style.display = rootLimit < list.length ? '' : 'none';
+}
+
+document.getElementById('rootTypeFilter').addEventListener('click', function(e) {
+  var btn = e.target.closest('button');
+  if (!btn) return;
+  document.querySelectorAll('#rootTypeFilter button').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  rootTypeFilter = btn.dataset.type;
+  var d = rootsData();
+  if (d) { renderRootBars(d); renderRootTable(d); }
+});
+document.getElementById('rootTypeSelect').addEventListener('change', function(e) {
+  rootTypeFilter = e.target.value || 'all';
+  rootLimit = 50;
+  var d = rootsData();
+  if (d) { renderRootBars(d); renderRootTable(d); }
+});
+document.getElementById('rootSearchInput').addEventListener('input', function(e) {
+  rootSearch = e.target.value.trim();
+  rootLimit = 50;
+  var d = rootsData();
+  if (d) { renderRootBars(d); renderRootTable(d); }
+});
+document.getElementById('rootLoadMore').addEventListener('click', function() {
+  rootLimit += 50;
+  var d = rootsData();
+  if (d) renderRootTable(d);
+});
+
+// ============ Spelling Traps 页 ============
+var TRAP_COLORS = { '双字母': '#ef4444', '不发音': '#8b5cf6', '易错组合': '#f59e0b' };
+var trapTypeChart = null;
+var trapFilter = '';
+var trapSearch = '';
+var trapsRendered = false;
+
+function trapsData() { return (rootsData() || {}).trapGroups || []; }
+
+function renderTrapsPage(force) {
+  var gs = trapsData();
+  if (trapsRendered && !force) return;
+  trapsRendered = true;
+  renderTrapStats(gs);
+  renderTrapChart(gs);
+  renderTrapBars(gs);
+  populateTrapFilter(gs);
+  renderTrapTable(gs);
+}
+
+function renderTrapStats(gs) {
+  var all = {};
+  gs.forEach(function(g){ (g.words || []).forEach(function(w){ all[w.toLowerCase()] = 1; }); });
+  var cards = [
+    { label: 'Trap Groups', value: gs.length, sub: '双字母 / 不发音 / 易错组合' },
+    { label: 'Trap Words', value: Object.keys(all).length, sub: 'words flagged' },
+    { label: 'Coverage', value: ((Object.keys(all).length / 8000) * 100).toFixed(1) + '%', sub: 'of vocabulary' }
+  ];
+  document.getElementById('trapStatsGrid').innerHTML = cards.map(function(s) {
+    return '<div class="stat-card"><div class="stat-label">' + s.label + '</div><div class="stat-value">' + s.value + '</div><div class="stat-sub">' + s.sub + '</div></div>';
+  }).join('');
+}
+
+function renderTrapChart(gs) {
+  var labels = gs.map(function(g){ return g.form; });
+  var data = gs.map(function(g){ return g.count; });
+  var colors = gs.map(function(g){ return TRAP_COLORS[g.form] || '#64748b'; });
+  if (trapTypeChart) trapTypeChart.destroy();
+  var el = document.getElementById('trapTypeChart');
+  if (window.Chart && el) {
+    trapTypeChart = new Chart(el, {
+      type: 'doughnut',
+      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '60%',
+        onClick: function(evt, els) {
+          if (!els || !els.length) return;
+          var g = gs[els[0].index];
+          openWordDetail(g.form + ' 拼写陷阱', g.count + ' 个词', g.words || [], g.notes || null);
+        },
+        plugins: { legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } } } }
+    });
+  }
+  document.getElementById('trapTypePills').innerHTML = gs.map(function(g) {
+    return '<button class="pill" data-form="' + g.form + '"><span class="dot" style="background:' + (TRAP_COLORS[g.form] || '#64748b') + '"></span>' + g.form + ' ' + g.count + '</button>';
+  }).join('');
+  document.querySelectorAll('#trapTypePills .pill').forEach(function(p){
+    p.onclick = function(){
+      var g = gs.filter(function(x){ return x.form === p.dataset.form; })[0];
+      if (g) openWordDetail(g.form + ' 拼写陷阱', g.count + ' 个词', g.words || [], g.notes || null);
+    };
+  });
+}
+
+function renderTrapBars(gs) {
+  var rows = [];
+  gs.forEach(function(g){ (g.words || []).forEach(function(w){ rows.push({ word: w, t: g.form, note: (g.notes || {})[w] || '' }); }); });
+  if (trapFilter) rows = rows.filter(function(r){ return r.t === trapFilter; });
+  rows = rows.slice(0, 20);
+  var el = document.getElementById('trapBarList');
+  el.innerHTML = '';
+  if (!rows.length) { el.innerHTML = '<div style="padding:16px;color:#94a3b8">无数据</div>'; return; }
+  rows.forEach(function(r) {
+    var row = document.createElement('div');
+    row.className = 'bar-row';
+    row.style.cursor = 'pointer';
+    row.innerHTML = '<div class="bar-label">' + r.word + '<span style="font-size:11px;color:#94a3b8;margin-left:8px">' + r.note + '</span></div>' +
+      '<div class="bar-track"><div class="bar-fill" style="width:100%;background:' + (TRAP_COLORS[r.t] || '#64748b') + '"></div></div>' +
+      '<div class="bar-count" style="font-size:11px">' + r.t + '</div>';
+    row.onclick = function(){ openWordDetail(r.word, r.t + ' · ' + r.note, [r.word], null); };
+    el.appendChild(row);
+  });
+}
+
+function populateTrapFilter(gs) {
+  var sel = document.getElementById('trapTypeSelect');
+  sel.innerHTML = '<option value="">All Traps</option>' + gs.map(function(g){
+    return '<option value="' + g.form + '">' + g.form + ' (' + g.count + ')</option>';
+  }).join('');
+}
+
+function renderTrapTable(gs) {
+  var rows = [];
+  gs.forEach(function(g){
+    if (trapFilter && g.form !== trapFilter) return;
+    (g.words || []).forEach(function(w){ rows.push({ word: w, t: g.form, note: (g.notes || {})[w] || '' }); });
+  });
+  if (trapSearch) {
+    var s = trapSearch.toLowerCase();
+    rows = rows.filter(function(r){ return r.word.toLowerCase().indexOf(s) !== -1 || r.note.toLowerCase().indexOf(s) !== -1; });
+  }
+  var body = document.getElementById('trapTableBody');
+  body.innerHTML = '';
+  rows.slice(0, 200).forEach(function(r) {
+    var e = lookupEntry(r.word);
+    var tr = document.createElement('tr');
+    tr.onclick = function(){ openWordDetail(r.word, r.t + ' · ' + r.note, [r.word], null); };
+    var sentCell = '—';
+    if (e && e.sentence) {
+      try { sentCell = highlight(String(e.sentence), String(e.word).split(/\s+/)[0]); } catch (err) { sentCell = String(e.sentence); }
+    }
+    tr.innerHTML = '<td class="collocation-cell">' + r.word + '</td>' +
+      '<td><span class="cat-badge" style="background:' + (TRAP_COLORS[r.t] || '#64748b') + '20;color:' + (TRAP_COLORS[r.t] || '#64748b') + '">' + r.t + '</span></td>' +
+      '<td>' + r.note + '</td>' +
+      '<td class="example-cell">' + (e && e.meaning ? String(e.meaning).slice(0, 60) : '—') + '</td>' +
+      '<td class="example-cell">' + sentCell + '</td>';
+    body.appendChild(tr);
+  });
+  document.getElementById('trapTableCount').textContent = 'Showing ' + Math.min(rows.length, 200) + ' of ' + rows.length + ' trap words';
+}
+
+document.getElementById('trapTypeSelect').addEventListener('change', function(e) {
+  trapFilter = e.target.value || '';
+  renderTrapBars(trapsData());
+  renderTrapTable(trapsData());
+});
+document.getElementById('trapSearchInput').addEventListener('input', function(e) {
+  trapSearch = e.target.value.trim();
+  renderTrapTable(trapsData());
+});
+
+// 初始页：支持 #roots / #traps 直达
+if (location.hash === '#roots' || location.hash === '#traps') {
+  switchPage(location.hash.slice(1));
+}
 
 })();
 </script>
