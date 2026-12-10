@@ -1248,6 +1248,7 @@ eaves: Birds nested under the eaves of the old barn.
 ebb: Tourists return as the pandemic begins to ebb.
 ecological: The dam project failed its ecological assessment.
 ecology: Studying ecology reveals how every species depends on others.
+eczema: She has suffered from eczema since childhood, and dry weather makes it flare up.
 edamame: Steamed edamame sprinkled with salt is a favourite bar snack.
 edify: Good documentaries edify as well as entertain.
 editorial: The newspaper's editorial criticised the mayor's transport plan.
