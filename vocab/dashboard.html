@@ -3,427 +3,561 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Collocation Statistics Dashboard</title>
+<title>Collocation Atlas · Vocabulary &amp; Collocation Analytics</title>
+<link rel="stylesheet" href="js/layui/css/layui.css">
 <style>
+/* ============ Layered on top of layui — only what layui doesn't cover ============ */
 :root {
-  --primary: #1e293b;
-  --primary-light: #334155;
-  --bg: #f1f5f9;
-  --card: #ffffff;
-  --text: #1e293b;
-  --text-muted: #64748b;
-  --border: #e2e8f0;
-  --shadow: 0 1px 3px rgba(0,0,0,0.1);
-  --shadow-lg: 0 4px 6px rgba(0,0,0,0.1);
-  --color-verb: #3b82f6;
-  --color-adj: #10b981;
-  --color-noun: #f59e0b;
-  --color-phrasal: #8b5cf6;
-  --color-fixed: #ec4899;
+  --color-verb:#3b82f6; --color-adj:#10b981; --color-noun:#f59e0b;
+  --color-phrasal:#8b5cf6; --color-fixed:#ec4899;
 }
-* { margin: 0; padding: 0; box-sizing: border-box; }
-body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: var(--bg); color: var(--text); line-height: 1.5;
-}
-.sidebar {
-  position: fixed; left: 0; top: 0; bottom: 0; width: 260px;
-  background: var(--primary); color: white; padding: 24px 20px; z-index: 100;
-  display: flex; flex-direction: column;
-  transition: transform 0.28s ease;
-}
-body.collapsed .sidebar { transform: translateX(-100%); }
-.sidebar-toggle {
-  margin-left: auto;
-  width: 32px; height: 32px; border-radius: 6px;
-  background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.15);
-  color: white; cursor: pointer; flex-shrink: 0;
-  display: flex; align-items: center; justify-content: center;
-  transition: all 0.2s ease;
-}
-.sidebar-toggle:hover { background: rgba(255,255,255,0.2); }
-.sidebar-toggle svg { width: 16px; height: 16px; }
-.sidebar-header { display: flex; align-items: center; gap: 12px; margin-bottom: 32px; }
-.expand-handle {
-  position: fixed; top: 14px; left: 14px; z-index: 150;
-  width: 36px; height: 36px; border-radius: 8px;
-  background: var(--primary); border: none; color: white; cursor: pointer;
-  display: none; align-items: center; justify-content: center;
-  box-shadow: var(--shadow-lg);
-  transition: all 0.2s ease;
-}
-.expand-handle:hover { background: var(--primary-light); transform: translateX(2px); }
-.expand-handle svg { width: 18px; height: 18px; }
-body.collapsed .expand-handle { display: flex; }
-.sidebar-logo {
-  width: 40px; height: 40px;
-  background: linear-gradient(135deg, #3b82f6, #8b5cf6);
-  border-radius: 8px; display: flex; align-items: center; justify-content: center;
-  font-weight: 700; font-size: 18px; flex-shrink: 0;
-}
-.sidebar-title { font-size: 18px; font-weight: 600; letter-spacing: -0.5px; }
-.sidebar-subtitle { font-size: 12px; color: #94a3b8; margin-top: 2px; }
-.sidebar-nav { display: flex; flex-direction: column; gap: 4px; }
-.nav-item {
-  display: flex; align-items: center; gap: 12px; padding: 10px 12px;
-  border-radius: 6px; color: #cbd5e1; text-decoration: none; font-size: 14px;
-  transition: all 0.2s; cursor: pointer;
-}
-.nav-item:hover, .nav-item.active { background: var(--primary-light); color: white; }
-.nav-icon { width: 20px; height: 20px; opacity: 0.7; }
-.sidebar-stats {
-  margin-top: auto; padding-top: 24px; border-top: 1px solid #334155;
-}
-.sidebar-stat {
-  display: flex; justify-content: space-between; padding: 8px 0;
-  font-size: 13px; color: #94a3b8;
-}
-.sidebar-stat b { color: white; font-weight: 600; }
-.main { margin-left: 260px; padding: 32px; min-height: 100vh; transition: margin-left 0.28s ease; }
-body.collapsed .main { margin-left: 0; }
-.page-header { margin-bottom: 32px; }
-.page-title { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 4px; }
-.page-subtitle { color: var(--text-muted); font-size: 14px; }
-.stats-grid {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 20px; margin-bottom: 32px;
-}
-.stat-card {
-  background: var(--card); border-radius: 12px; padding: 24px;
-  box-shadow: var(--shadow); border: 1px solid var(--border);
-}
-.stat-label {
-  font-size: 12px; color: var(--text-muted); margin-bottom: 8px;
-  text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600;
-}
-.stat-value { font-size: 32px; font-weight: 700; letter-spacing: -1px; }
-.stat-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
-.charts-grid {
-  display: grid; grid-template-columns: 1fr 1.5fr; gap: 24px; margin-bottom: 32px;
-}
-.chart-card {
-  background: var(--card); border-radius: 12px; padding: 24px;
-  box-shadow: var(--shadow); border: 1px solid var(--border);
-}
-.chart-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
-.chart-title { font-size: 16px; font-weight: 600; }
-.chart-container { position: relative; height: 300px; }
-.category-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
-.pill {
-  display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px;
-  border-radius: 16px; font-size: 12px; font-weight: 500; cursor: pointer;
-  transition: all 0.2s; border: 1.5px solid var(--border); background: white;
-}
-.pill:hover { transform: translateY(-1px); box-shadow: var(--shadow); }
-.pill.active { border-color: var(--primary); background: var(--primary); color: white; }
-.pill .dot { width: 8px; height: 8px; border-radius: 50%; }
-.bar-sort { display: flex; gap: 4px; }
-.bar-sort button {
-  font-size: 11px; padding: 4px 10px; border: 1px solid var(--border);
-  border-radius: 4px; background: white; color: var(--text-muted);
-  cursor: pointer; font-weight: 500;
-}
-.bar-sort button.active { background: var(--primary); color: white; border-color: var(--primary); }
+html, body { height: 100%; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; background:#f5f7fa; color:#333; }
+
+/* Sidebar logo block */
+.dash-logo { padding: 16px 20px; display:flex; align-items:center; gap:10px; border-bottom: 1px solid rgba(255,255,255,.06); }
+.dash-logo .mark { width: 36px; height: 36px; border-radius: 6px; background: linear-gradient(135deg,#3b82f6,#8b5cf6); color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.dash-logo .title { color:#fff; font-size: 15px; font-weight: 600; }
+.dash-logo .sub { color:#a6b4c9; font-size: 11px; margin-top:2px; }
+
+/* Sidebar stats block at bottom */
+.side-stats { display:none; padding: 12px 16px; border-top: 1px solid rgba(255,255,255,.06); font-size: 12px; color:#a6b4c9; } /* 菜单左下角隐藏 */
+.side-stats .row { display: flex; justify-content: space-between; padding: 4px 0; }
+.side-stats b { color:#fff; font-weight:600; }
+
+/* Body tweaks for layui-layout-admin */
+.layui-layout-admin .layui-header { display:none; } /* 菜单栏隐藏 */
+.layui-layout-admin .layui-header .layui-logo { color:#fff; font-weight:600; width:auto; padding: 0 20px; display:none; }
+.layui-layout-admin .layui-side { top: 0; background:#1e293b; }
+.layui-layout-admin .layui-body { top: 0; bottom: 0; background:#f5f7fa; transition: left .25s ease; overflow:auto; }
+body.dash-collapsed .layui-side { left: -220px; }
+body.dash-collapsed .layui-body { left: 0; }
+.layui-side { transition: left .25s ease; }
+.layui-nav-tree { width: 220px !important; }
+.layui-side-scroll { width: 240px !important; }
+.layui-nav-tree .layui-nav-item a { cursor: pointer; }
+
+/* Header buttons */
+.header-btns { float:right; padding-right: 20px; }
+.header-btns .layui-btn { background: transparent; color:#fff; border:1px solid rgba(255,255,255,.2); }
+.header-btns .layui-btn:hover { background: rgba(255,255,255,.08); }
+
+/* Main wrapper */
+.dash-main { padding: 16px; }
+.dash-page { display: none; }
+.dash-page.active { display: block; }
+.page-title { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+.page-subtitle { color:#7a8699; font-size:13px; margin-bottom: 16px; }
+
+/* Chart containers */
+.chart-box { position: relative; height: 300px; }
+.chart-box.md { height: 300px; }
+.chart-box.xl { height: 520px; }
+.chart-box.hm { height: 560px; }
+
+/* Floating word cloud (DOM drift) */
+.wc-float { position: relative; overflow: hidden; }
+.wc-word { position: absolute; left: 0; top: 0; white-space: nowrap; cursor: pointer; font-weight: 700; line-height: 1; user-select: none; will-change: transform; transition: color .15s ease, text-shadow .15s ease; }
+.wc-word:hover { text-shadow: 0 2px 10px rgba(99,102,241,.45); }
+@media (prefers-reduced-motion: reduce) { .wc-word { transition:none; } }
+
+/* Cloze practice */
+.pz-sentence { font-size: 18px; line-height: 2; color: #1e293b; }
+.pz-blank { display:inline-block; min-width: 90px; border-bottom: 2px solid #6366f1; text-align:center; color:#6366f1; font-weight:700; padding: 0 6px; margin: 0 2px; }
+.pz-blank.filled { border-bottom-color:#94a3b8; color:#94a3b8; }
+.pz-hint { margin-top:10px; font-size:13px; color:#7a8699; background:#f5f7fb; border-left:3px solid #6366f1; padding:8px 12px; border-radius:4px; }
+.pz-choices { display:flex; flex-wrap:wrap; gap:10px; }
+.pz-choice { padding:8px 16px; border:1px solid #d5dced; border-radius:8px; background:#fff; cursor:pointer; font-size:15px; transition: all .12s ease; }
+.pz-choice:hover { border-color:#6366f1; color:#6366f1; }
+.pz-choice.correct { border-color:#10b981; background:#ecfdf5; color:#047857; font-weight:700; }
+.pz-choice.wrong { border-color:#ef4444; background:#fef2f2; color:#b91c1c; }
+.pz-choice[disabled] { cursor:default; opacity:.9; }
+.pz-feedback { font-size:14px; line-height:1.7; }
+.pz-feedback .ok { color:#047857; font-weight:700; }
+.pz-feedback .no { color:#b91c1c; font-weight:700; }
+.pz-feedback .ans { margin-top:4px; color:#334155; }
+.pz-feedback .mean { margin-top:2px; color:#64748b; font-size:13px; }
+
+/* TTS speaker buttons */
+.spk { display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border:none; border-radius:6px; background:#eef1fb; color:#6366f1; cursor:pointer; font-size:14px; line-height:1; vertical-align:middle; transition: background .12s ease, transform .12s ease; }
+.spk:hover { background:#dfe4fa; }
+.spk:active { transform: scale(.9); }
+.spk.speaking { background:#6366f1; color:#fff; }
+.spk-lg { width:34px; height:34px; font-size:17px; }
+.wc-word { padding-right:2px; }
+.wc-spk { display:none; margin-left:3px; font-size:.7em; opacity:.7; }
+.wc-word:hover .wc-spk { display:inline; }
+.wc-word:hover { z-index:5; }
+.toast { position:fixed; left:50%; bottom:40px; transform:translateX(-50%); background:#1e293b; color:#fff; padding:10px 18px; border-radius:8px; font-size:13px; z-index:99999; box-shadow:0 6px 24px rgba(0,0,0,.25); opacity:0; transition:opacity .2s ease; }
+.toast.show { opacity:1; }
+
+/* Flashcards / Leitner review */
+.fc-card { max-width:640px; margin:0 auto; perspective:1200px; }
+.fc-inner { background:#fff; border:1px solid #e8edf5; border-radius:14px; padding:28px 26px; min-height:220px; box-shadow:0 4px 18px rgba(30,41,59,.06); }
+.fc-word { font-size:34px; font-weight:800; color:#1e293b; letter-spacing:-.5px; }
+.fc-phon { font-size:14px; color:#94a3b8; margin-left:8px; }
+.fc-front-sub { font-size:13px; color:#7a8699; margin-top:6px; }
+.fc-back { margin-top:18px; border-top:1px dashed #dbe2ef; padding-top:16px; }
+.fc-meaning { font-size:16px; color:#334155; line-height:1.7; }
+.fc-sent { font-size:15px; color:#64748b; margin-top:10px; line-height:1.7; }
+.fc-actions { display:flex; gap:10px; justify-content:center; margin-top:18px; flex-wrap:wrap; }
+.fc-box { font-size:11px; color:#94a3b8; text-align:center; margin-top:10px; }
+.fc-badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:11px; font-weight:700; }
+.fc-empty { text-align:center; color:#0f766e; font-size:16px; padding:40px 10px; }
+
+/* Stat cards (top row) */
+.stat-row { margin-bottom: 12px; }
+.stat-card { text-align:center; padding: 16px 8px; }
+.stat-card .lbl { font-size: 11px; color:#7a8699; text-transform:uppercase; letter-spacing:.5px; font-weight:600; }
+.stat-card .val { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; color:#1e293b; margin-top: 4px; }
+.stat-card .sub { font-size: 11px; color:#94a3b8; margin-top: 2px; }
+
+/* Bar list (top preps etc.) */
 .bar-list { display: flex; flex-direction: column; gap: 3px; max-height: 320px; overflow-y: auto; }
-.bar-row {
-  display: flex; align-items: center; gap: 8px; cursor: pointer;
-  padding: 4px 6px; border-radius: 4px; transition: background 0.15s;
-}
-.bar-row:hover { background: #f1f5f9; }
-.bar-label {
-  width: 80px; flex-shrink: 0; font-size: 12px; text-align: right;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  font-weight: 600; color: var(--text);
-}
-.bar-track { flex: 1; height: 18px; background: #f1f5f9; border-radius: 4px; overflow: hidden; }
-.bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; }
-.bar-count {
-  width: 32px; flex-shrink: 0; font-size: 11px;
-  color: var(--text-muted); text-align: right; font-weight: 600;
-}
-.table-card {
-  background: var(--card); border-radius: 12px; padding: 24px;
-  box-shadow: var(--shadow); border: 1px solid var(--border);
-}
-.table-header {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-bottom: 20px; gap: 16px; flex-wrap: wrap;
-}
-.search-box { position: relative; flex: 1; max-width: 320px; }
-.search-input {
-  width: 100%; padding: 10px 16px 10px 40px; border: 1px solid var(--border);
-  border-radius: 8px; font-size: 14px; outline: none; transition: all 0.2s;
-}
-.search-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(30,41,59,0.1); }
-.search-icon {
-  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-  color: var(--text-muted); width: 18px; height: 18px;
-}
-.filter-select {
-  padding: 10px 16px; border: 1px solid var(--border); border-radius: 8px;
-  font-size: 14px; outline: none; cursor: pointer; background: white; min-width: 180px;
-}
-.data-table { width: 100%; border-collapse: collapse; }
-.data-table th {
-  text-align: left; padding: 12px 16px; font-size: 12px; font-weight: 600;
-  color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px;
-  border-bottom: 2px solid var(--border);
-}
-.data-table td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; }
-.data-table tr { cursor: pointer; transition: background 0.15s; }
-.data-table tbody tr:hover { background: #f8fafc; }
-.collocation-cell { font-weight: 600; color: var(--primary); }
-.example-cell { color: var(--text-muted); font-size: 13px; line-height: 1.6; max-width: 400px; }
+.bar-row { display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 4px 6px; border-radius: 3px; transition: background .15s; }
+.bar-row:hover { background: #f0f3f8; }
+.bar-label { width: 96px; flex-shrink: 0; font-size: 12px; text-align:right; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-weight:600; }
+.bar-track { flex: 1; height: 18px; background:#eef2f7; border-radius: 3px; overflow:hidden; }
+.bar-fill { height: 100%; border-radius: 3px; transition: width .4s ease; }
+.bar-count { width: 36px; flex-shrink:0; font-size: 11px; color:#7a8699; text-align:right; font-weight:600; }
+
+/* Category pills */
+.pill-row { display:flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.pill { display: inline-flex; align-items:center; gap: 6px; padding: 4px 10px; border-radius: 14px; font-size: 12px; cursor:pointer; border:1px solid #e2e8f0; background:#fff; transition: all .18s; }
+.pill:hover { transform: translateY(-1px); box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.pill.active { border-color:#1e9fff; background:#1e9fff; color:#fff; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Word table */
+.layui-table { margin: 0; }
+.layui-table thead th { background: #f7f9fc !important; font-weight: 600; text-transform: uppercase; letter-spacing: .3px; font-size: 11px; color:#7a8699; }
+.layui-table tbody tr { cursor: pointer; }
+.colloc-cell { font-weight: 600; color:#1e293b; }
+.example-cell { color:#5c6a80; font-size: 12px; line-height: 1.55; max-width: 380px; }
 .highlight { background: #fef3c7; padding: 1px 3px; border-radius: 2px; font-weight: 600; }
-.cat-badge {
-  display: inline-block; padding: 3px 8px; border-radius: 10px;
-  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px;
-}
-.load-more {
-  display: block; margin: 20px auto 0; padding: 10px 24px;
-  background: var(--primary); color: white; border: none; border-radius: 8px;
-  font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s;
-}
-.load-more:hover { background: var(--primary-light); transform: translateY(-1px); }
-.table-footer {
-  display: flex; justify-content: space-between; align-items: center;
-  margin-top: 12px; font-size: 12px; color: var(--text-muted);
-}
-.modal-overlay {
-  display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5);
-  z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(4px);
-}
-.modal-overlay.active { display: flex; }
-.modal {
-  background: var(--card); border-radius: 16px; padding: 32px;
-  max-width: 700px; width: 90%; max-height: 80vh; overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
-}
-.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
-.modal-title { font-size: 24px; font-weight: 700; }
-.modal-close {
-  width: 36px; height: 36px; border-radius: 8px; border: none;
-  background: var(--bg); cursor: pointer; font-size: 20px;
-  display: flex; align-items: center; justify-content: center;
-}
-.modal-close:hover { background: var(--border); }
-.modal-stats {
-  display: flex; gap: 16px; margin-bottom: 24px; padding: 16px;
-  background: var(--bg); border-radius: 8px;
-}
-.modal-stat { flex: 1; }
-.modal-stat-label { font-size: 12px; color: var(--text-muted); margin-bottom: 4px; }
-.modal-stat-value { font-size: 20px; font-weight: 700; }
-.examples-list { display: flex; flex-direction: column; gap: 12px; }
-.example-item { padding: 16px; background: var(--bg); border-radius: 8px; border-left: 4px solid var(--primary); }
-.example-word { font-weight: 700; font-size: 16px; margin-bottom: 8px; color: var(--primary); }
-.example-sentence { font-size: 14px; line-height: 1.7; color: var(--text); }
-.subcat-header {
-  display: flex; align-items: center; gap: 8px;
-  margin: 18px 0 8px; padding-bottom: 6px; border-bottom: 1px solid var(--border);
-}
-.subcat-header:first-child { margin-top: 0; }
-.subcat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-.subcat-label { font-size: 14px; font-weight: 700; color: var(--text); }
-.subcat-count { margin-left: auto; font-size: 13px; font-weight: 700; }
+
+/* Badges */
+.cat-badge { display:inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing:.3px; margin-right: 3px; }
 .comp-cell { white-space: nowrap; }
-.comp-cell .cat-badge { margin-right: 3px; font-size: 10px; padding: 2px 6px; }
-@media (max-width: 1024px) {
-  .sidebar { transform: translateX(-100%); }
-  .main { margin-left: 0; }
-  .charts-grid { grid-template-columns: 1fr; }
-}
+
+/* Confusables cards */
+.pair-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.pair-card { background:#fff; border: 1px solid #e6e9ef; border-radius: 4px; padding: 14px 16px; transition: all .18s; }
+.pair-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,.06); border-color:#1e9fff; }
+.pair-head { display:flex; align-items:center; gap: 10px; margin-bottom: 8px; }
+.pair-word { font-weight: 700; font-size: 15px; color:#1e293b; }
+.pair-vs { font-size: 10px; color:#94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing:.5px; }
+.pair-meanings { display:grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 12px; color:#5c6a80; margin-bottom: 8px; }
+.pair-meanings span { padding: 6px 8px; background:#f5f7fa; border-radius: 3px; }
+.pair-tip { font-size: 12px; color:#b91c1c; line-height:1.5; padding: 8px 10px; background:#fef2f2; border-left: 3px solid #ef4444; border-radius: 2px; }
+
+/* Chinglish error cards */
+.err-list { display: flex; flex-direction: column; gap: 8px; }
+.err-card { background:#fff; border:1px solid #e6e9ef; border-radius: 4px; padding: 12px 16px; }
+.err-row { display:flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.err-wrong, .err-right { display:inline-block; padding: 3px 10px; border-radius: 3px; font-size: 14px; font-weight: 600; }
+.err-wrong { background:#fef2f2; color:#b91c1c; text-decoration: line-through; text-decoration-color:#ef4444; }
+.err-right { background:#ecfdf5; color:#047857; }
+.err-arrow { color:#94a3b8; font-size:14px; }
+.err-note { font-size: 12px; color:#5c6a80; margin-top: 6px; line-height: 1.55; }
+.err-zh { font-size: 11px; color:#94a3b8; margin-top: 2px; }
+
+/* Section title */
+.section-title { font-size: 15px; font-weight: 600; margin: 20px 0 10px; padding-bottom: 6px; border-bottom: 1px solid #e6e9ef; color:#1e293b; }
+
+/* Legend chips */
+.legend-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.legend-chip { display:inline-flex; align-items:center; gap: 6px; padding: 3px 10px; background:#f5f7fa; border-radius: 12px; font-size: 11px; color:#7a8699; }
+.legend-chip .dot { width: 8px; height: 8px; border-radius: 50%; }
+
+/* Layer (modal) inner body */
+.layer-body { padding: 0 18px 18px; max-height: 62vh; overflow-y: auto; }
+.layer-stats { display:flex; gap: 12px; padding: 12px; background:#f5f7fa; border-radius: 4px; margin-bottom: 14px; }
+.layer-stat { flex: 1; text-align: center; }
+.layer-stat .l { font-size: 11px; color:#7a8699; text-transform: uppercase; letter-spacing:.4px; }
+.layer-stat .v { font-size: 20px; font-weight: 700; margin-top: 2px; }
+.subcat-header { display:flex; align-items:center; gap: 8px; margin: 14px 0 6px; padding-bottom: 5px; border-bottom: 1px solid #e6e9ef; }
+.subcat-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.subcat-label { font-size: 13px; font-weight: 700; }
+.subcat-count { margin-left: auto; font-size: 12px; font-weight: 700; }
+.example-item { padding: 12px 14px; background:#f5f7fa; border-radius: 4px; border-left: 4px solid #1e9fff; margin-bottom: 8px; }
+.example-word { font-weight: 700; font-size: 15px; margin-bottom: 6px; }
+.example-sentence { font-size: 13px; line-height: 1.65; color:#1e293b; }
+.example-meaning { font-size: 12px; color:#7a8699; margin-top: 4px; }
+
+/* Load-more row */
+.load-row { text-align: center; margin-top: 12px; }
+
+/* Search input sizing */
+.search-form .layui-input { width: 240px; }
 </style>
 </head>
-<body>
-<button class="expand-handle" id="expandHandle" aria-label="Expand sidebar" title="Expand sidebar (Ctrl+B)">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <polyline points="9 18 15 12 9 6"/>
-  </svg>
-</button>
-<aside class="sidebar">
-  <div class="sidebar-header">
-    <div class="sidebar-logo">C</div>
-    <div>
-      <div class="sidebar-title">Collocation</div>
-      <div class="sidebar-subtitle">Statistics Dashboard</div>
-    </div>
-    <button class="sidebar-toggle" id="sidebarToggle" aria-label="Collapse sidebar" title="Collapse sidebar (Ctrl+B)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="15 18 9 12 15 6"/>
-      </svg>
-    </button>
-  </div>
-  <nav class="sidebar-nav">
-    <a class="nav-item" data-page="overview">
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
-      Overview
-    </a>
-    <a class="nav-item" data-page="roots">
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21V9m0 0V5a2 2 0 012-2h1M12 9V5a2 2 0 00-2-2H9m3 6h4m-4 0H8m4 6h3m-3 0H9m3 6h2m-2 0H10"/><circle cx="12" cy="21" r="0"/></svg>
-      Roots &amp; Affixes
-    </a>
-    <a class="nav-item" data-page="traps">
-      <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
-      Spelling Traps
-    </a>
-  </nav>
-  <div class="sidebar-stats" id="sidebarStats"></div>
-</aside>
+<body class="layui-layout-body">
+<div class="layui-layout layui-layout-admin">
 
-<main class="main">
-<div id="page-overview">
-  <div class="page-header">
-    <h1 class="page-title">Collocation Statistics</h1>
-    <p class="page-subtitle">Preposition &amp; particle patterns extracted from 3,916 example sentences</p>
+  <!-- ============ Header ============ -->
+  <div class="layui-header">
+    <div class="layui-logo">Collocation</div>
+    <ul class="layui-nav layui-layout-left" style="padding-left:16px">
+      <li class="layui-nav-item"><a href="javascript:;" id="toggleSide"><i class="layui-icon layui-icon-shrink-right"></i> <span style="font-size:12px;color:#a6b4c9">菜单</span></a></li>
+      <li class="layui-nav-item"><a href="javascript:;" id="homeLink"><i class="layui-icon layui-icon-home"></i> Collocation Dashboard</a></li>
+    </ul>
+    <ul class="layui-nav layui-layout-right">
+      <li class="layui-nav-item" id="topStats" style="pointer-events:none"></li>
+    </ul>
   </div>
-  <div class="stats-grid" id="statsGrid"></div>
-  <div class="charts-grid">
-    <div class="chart-card">
-      <div class="chart-header"><div class="chart-title">Category Distribution</div></div>
-      <div class="chart-container"><canvas id="catChart"></canvas></div>
-      <div class="category-pills" id="catPills"></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-header">
-        <div class="chart-title">Top Prepositions</div>
-        <div class="bar-sort" id="barSort">
-          <button class="active" data-sort="count">By Count</button>
-          <button data-sort="alpha">A - Z</button>
+
+  <!-- ============ Sidebar ============ -->
+  <div class="layui-side layui-bg-black">
+    <div class="layui-side-scroll">
+      <div class="dash-logo">
+        <div class="mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <path d="M7.5 8 L16.5 6.8 M7.5 8 L12 17 M16.5 6.8 L12 17" stroke="#ffffff" stroke-opacity="0.85" stroke-width="1.3" stroke-linecap="round"/>
+            <circle cx="7.5" cy="8" r="2.9" fill="#ffffff"/>
+            <circle cx="16.5" cy="6.8" r="2.3" fill="#ffffff"/>
+            <circle cx="12" cy="17" r="2.3" fill="#ffffff"/>
+            <circle cx="7.5" cy="8" r="1.1" fill="#6366f1"/>
+          </svg>
+        </div>
+        <div>
+          <div class="title">Collocation Atlas</div>
+          <div class="sub">Vocabulary &amp; Collocation Analytics</div>
         </div>
       </div>
-      <div class="bar-list" id="barList"></div>
+      <ul class="layui-nav layui-nav-tree" lay-filter="side">
+        <li class="layui-nav-item layui-this" data-page="overview"><a href="javascript:;"><i class="layui-icon layui-icon-home"></i> Overview</a></li>
+        <li class="layui-nav-item" data-page="roots"><a href="javascript:;"><i class="layui-icon layui-icon-component"></i> Roots &amp; Affixes</a></li>
+        <li class="layui-nav-item" data-page="traps"><a href="javascript:;"><i class="layui-icon layui-icon-firefm"></i> Spelling Traps</a></li>
+        <li class="layui-nav-item" data-page="wordweb"><a href="javascript:;"><i class="layui-icon layui-icon-username"></i> Word Web</a></li>
+        <li class="layui-nav-item" data-page="soundlab"><a href="javascript:;"><i class="layui-icon layui-icon-headset"></i> Sound &amp; Rank</a></li>
+        <li class="layui-nav-item" data-page="errorlab"><a href="javascript:;"><i class="layui-icon layui-icon-survey"></i> Error Lab</a></li>
+        <li class="layui-nav-item" data-page="practice"><a href="javascript:;"><i class="layui-icon layui-icon-edit"></i> Practice</a></li>
+        <li class="layui-nav-item" data-page="review"><a href="javascript:;"><i class="layui-icon layui-icon-star"></i> Review</a></li>
+      </ul>
+      <div class="side-stats" id="sidebarStats"></div>
     </div>
   </div>
-  <div class="table-card">
-    <div class="table-header">
-      <h2 style="font-size:18px;font-weight:600">All Collocations</h2>
-      <div style="display:flex;gap:12px;align-items:center">
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" class="search-input" placeholder="Search words or sentences..." id="searchInput">
+
+  <!-- ============ Body ============ -->
+  <div class="layui-body">
+    <div class="dash-main">
+
+      <!-- ========== Overview ========== -->
+      <div id="page-overview" class="dash-page active">
+        <div class="page-title">Collocation Statistics</div>
+        <div class="page-subtitle">Preposition &amp; particle patterns extracted from 3,916 example sentences</div>
+        <div class="layui-row layui-col-space12 stat-row" id="statsGrid"></div>
+        <div class="layui-row layui-col-space12">
+          <div class="layui-col-md5">
+            <div class="layui-card">
+              <div class="layui-card-header">Category Hierarchy · 分类旭日图</div>
+              <div class="layui-card-body">
+                <div class="chart-box xl"><div id="catSunburst" style="width:100%;height:100%"></div></div>
+                <div class="pill-row" id="catPills"></div>
+              </div>
+            </div>
+          </div>
+          <div class="layui-col-md7">
+            <div class="layui-card">
+              <div class="layui-card-header">
+                <span>Top Prepositions</span>
+                <span style="float:right" class="layui-btn-group" id="barSort">
+                  <button type="button" class="layui-btn layui-btn-sm" data-sort="count">By Count</button>
+                  <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-sort="alpha">A - Z</button>
+                </span>
+              </div>
+              <div class="layui-card-body">
+                <div class="bar-list" id="barList"></div>
+              </div>
+            </div>
+          </div>
         </div>
-        <select class="filter-select" id="catFilter"><option value="">All Prepositions</option></select>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>词汇云 · High-Frequency Word Cloud</span>
+            <button type="button" id="wcSpeakBtn" class="layui-btn layui-btn-sm layui-btn-primary" style="float:right"><span class="wc-spk-ico">🔊</span> 朗读高频词</button>
+          </div>
+          <div class="layui-card-body">
+            <div id="wordCloudFloat" class="wc-float" style="width:100%;height:360px"></div>
+            <p style="font-size:12px;color:#7a8699;margin-top:8px">字号按词长/常见字母/词族规模的透明估算频次排序，取前 50 个高频词，缓慢漂浮、碰边反弹，点击单词查词、鼠标悬停点 🔊 朗读。接入真实语料后可替换 <code>js/extras.js</code> 的 <code>wordCloud</code>。</p>
+          </div>
+        </div>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>All Collocations</span>
+            <span style="float:right">
+              <input type="text" id="searchInput" class="layui-input layui-input-sm" placeholder="Search words or sentences..." style="display:inline-block;width:220px;height:32px">
+              <select id="catFilter" lay-ignore class="layui-input layui-input-sm" style="display:inline-block;width:170px;height:32px"><option value="">All Prepositions</option></select>
+            </span>
+          </div>
+          <div class="layui-card-body">
+            <table class="layui-table" lay-even>
+              <thead><tr><th>Preposition</th><th>Count</th><th>Sub-types</th><th>Words</th><th>Example</th></tr></thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+            <div style="font-size:12px;color:#7a8699" id="tableCount"></div>
+            <div class="load-row"><button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="loadMore" style="display:none">Load More</button></div>
+          </div>
+        </div>
       </div>
+
+      <!-- ========== Roots & Affixes ========== -->
+      <div id="page-roots" class="dash-page">
+        <div class="page-title">Word Roots &amp; Affixes</div>
+        <div class="page-subtitle">Latin &amp; Greek roots, prefixes and suffixes across the vocabulary</div>
+        <div class="layui-row layui-col-space12 stat-row" id="rootStatsGrid"></div>
+        <div class="layui-row layui-col-space12">
+          <div class="layui-col-md5">
+            <div class="layui-card">
+              <div class="layui-card-header">Root vs Prefix Coverage</div>
+              <div class="layui-card-body">
+                <div class="chart-box"><canvas id="rootTypeChart"></canvas></div>
+                <div class="pill-row" id="rootTypePills"></div>
+              </div>
+            </div>
+          </div>
+          <div class="layui-col-md7">
+            <div class="layui-card">
+              <div class="layui-card-header">
+                <span>Top Roots &amp; Affixes</span>
+                <span style="float:right" class="layui-btn-group" id="rootTypeFilter">
+                  <button type="button" class="layui-btn layui-btn-sm" data-type="all">All</button>
+                  <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-type="root">Roots</button>
+                  <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-type="prefix">Prefixes</button>
+                  <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-type="suffix">Suffixes</button>
+                </span>
+              </div>
+              <div class="layui-card-body"><div class="bar-list" id="rootBarList"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-card">
+          <div class="layui-card-header">构词流向 · 前缀 / 词根 / 后缀 → 派生词 (Sankey)</div>
+          <div class="layui-card-body">
+            <div id="rootSankey" style="width:100%;height:640px"></div>
+            <p style="font-size:12px;color:#7a8699;margin-top:8px">左列为构词类型，中列为具体词缀，右列为派生示例词；连线越粗代表该词缀纳入的词越多。可拖拽节点、悬停高亮整条构词链。</p>
+          </div>
+        </div>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>All Roots, Prefixes &amp; Suffixes</span>
+            <span style="float:right">
+              <input type="text" id="rootSearchInput" class="layui-input layui-input-sm" placeholder="Search roots or words..." style="display:inline-block;width:220px;height:32px">
+              <select id="rootTypeSelect" lay-ignore class="layui-input layui-input-sm" style="display:inline-block;width:140px;height:32px">
+                <option value="">All Types</option><option value="root">Root</option><option value="prefix">Prefix</option><option value="suffix">Suffix</option>
+              </select>
+            </span>
+          </div>
+          <div class="layui-card-body">
+            <table class="layui-table" lay-even>
+              <thead><tr><th>Form</th><th>Type</th><th>Meaning</th><th>Words</th><th>Word Lengths</th><th>Samples</th></tr></thead>
+              <tbody id="rootTableBody"></tbody>
+            </table>
+            <div style="font-size:12px;color:#7a8699" id="rootTableCount"></div>
+            <div class="load-row"><button type="button" class="layui-btn layui-btn-primary layui-btn-sm" id="rootLoadMore" style="display:none">Load More</button></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== Spelling Traps ========== -->
+      <div id="page-traps" class="dash-page">
+        <div class="page-title">Spelling Traps</div>
+        <div class="page-subtitle">Double letters, silent letters and easily confused spellings</div>
+        <div class="layui-row layui-col-space12 stat-row" id="trapStatsGrid"></div>
+        <div class="layui-row layui-col-space12">
+          <div class="layui-col-md5">
+            <div class="layui-card">
+              <div class="layui-card-header">Trap Types</div>
+              <div class="layui-card-body">
+                <div class="chart-box"><canvas id="trapTypeChart"></canvas></div>
+                <div class="pill-row" id="trapTypePills"></div>
+              </div>
+            </div>
+          </div>
+          <div class="layui-col-md7">
+            <div class="layui-card">
+              <div class="layui-card-header">Top Trap Words</div>
+              <div class="layui-card-body"><div class="bar-list" id="trapBarList"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>Trap Words</span>
+            <span style="float:right">
+              <input type="text" id="trapSearchInput" class="layui-input layui-input-sm" placeholder="Search trap words..." style="display:inline-block;width:220px;height:32px">
+              <select id="trapTypeSelect" lay-ignore class="layui-input layui-input-sm" style="display:inline-block;width:170px;height:32px"><option value="">All Traps</option></select>
+            </span>
+          </div>
+          <div class="layui-card-body">
+            <table class="layui-table" lay-even>
+              <thead><tr><th>Word</th><th>Trap</th><th>Note</th><th>Meaning</th><th>Sentence</th></tr></thead>
+              <tbody id="trapTableBody"></tbody>
+            </table>
+            <div style="font-size:12px;color:#7a8699" id="trapTableCount"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== Word Web ========== -->
+      <div id="page-wordweb" class="dash-page">
+        <div class="page-title">Word Web</div>
+        <div class="page-subtitle">Family clusters sharing the same root/affix, and confusable pairs that trip you up</div>
+        <div class="layui-row layui-col-space12 stat-row" id="webStats"></div>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>Word Family Network</span>
+            <span class="legend-chips" style="float:right">
+              <span class="legend-chip"><span class="dot" style="background:#6366f1"></span>Root</span>
+              <span class="legend-chip"><span class="dot" style="background:#f59e0b"></span>Prefix</span>
+              <span class="legend-chip"><span class="dot" style="background:#10b981"></span>Suffix</span>
+              <span class="legend-chip"><span class="dot" style="background:#94a3b8"></span>Word</span>
+            </span>
+          </div>
+          <div class="layui-card-body">
+            <div class="chart-box xl"><div id="wordWebChart" style="width:100%;height:100%"></div></div>
+            <p style="font-size:12px;color:#7a8699;margin-top:8px">拖拽节点可自由布局；滚轮缩放；点击中心词根查看释义。</p>
+          </div>
+        </div>
+        <div class="section-title">Confusable Pairs (易混词对)</div>
+        <div class="pair-grid" id="confuseGrid"></div>
+      </div>
+
+      <!-- ========== Sound Lab ========== -->
+      <div id="page-soundlab" class="dash-page">
+        <div class="page-title">Sound &amp; Rank</div>
+        <div class="page-subtitle">Primary stress placement across syllables, plus an estimated Zipf frequency curve</div>
+        <div class="layui-row layui-col-space12 stat-row" id="soundStats"></div>
+        <div class="layui-row layui-col-space12">
+          <div class="layui-col-md6">
+            <div class="layui-card">
+              <div class="layui-card-header">Primary Stress Position</div>
+              <div class="layui-card-body"><div class="chart-box md"><div id="stressChart" style="width:100%;height:100%"></div></div></div>
+            </div>
+          </div>
+          <div class="layui-col-md6">
+            <div class="layui-card">
+              <div class="layui-card-header">Syllable Count Distribution</div>
+              <div class="layui-card-body"><div class="chart-box md"><div id="syllableChart" style="width:100%;height:100%"></div></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="section-title">Zipf Curve (词频 Zipf 曲线)</div>
+        <div class="layui-card">
+          <div class="layui-card-header">Estimated Frequency vs. Rank (log-log)</div>
+          <div class="layui-card-body">
+            <div class="chart-box xl"><div id="zipfChart" style="width:100%;height:100%"></div></div>
+            <p style="font-size:12px;color:#7a8699;margin-top:8px">注：本词库未接入真实语料频次，此曲线基于词长/词族规模/常见字母占比的透明估算。接入 COCA/BNC 后可无缝替换 <code>js/extras.js</code> 的 <code>zipf.points</code>。</p>
+          </div>
+        </div>
+        <div class="section-title">每类词长度 / 音节分布 (Boxplot)</div>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>Length / Syllable Distribution by Category</span>
+            <span style="float:right" class="layui-btn-group" id="boxMetric">
+              <button type="button" class="layui-btn layui-btn-sm" data-m="length">词长</button>
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-m="syll">音节数</button>
+            </span>
+          </div>
+          <div class="layui-card-body">
+            <div class="chart-box xl"><div id="boxChart" style="width:100%;height:100%"></div></div>
+            <p style="font-size:12px;color:#7a8699;margin-top:8px">箱体=四分位区间 (Q1–Q3)，中线=中位数，上下须=1.5×IQR 内的极值；箱体越靠右/越长代表该类词整体越难。</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== Error Lab ========== -->
+      <div id="page-errorlab" class="dash-page">
+        <div class="page-title">Error Lab</div>
+        <div class="page-subtitle">Common Chinese-English mistakes, and where your vocabulary actually meets prepositions</div>
+        <div class="layui-row layui-col-space12 stat-row" id="errStats"></div>
+        <div class="section-title">中式英语高频错误</div>
+        <div class="err-list" id="chinglishList"></div>
+        <div class="section-title">搭配密度热力图 (Category × Preposition)</div>
+        <div class="layui-card">
+          <div class="layui-card-header">Collocation Density</div>
+          <div class="layui-card-body"><div class="chart-box hm"><div id="heatmapChart" style="width:100%;height:100%"></div></div></div>
+        </div>
+      </div>
+
+      <!-- ========== Practice (cloze) ========== -->
+      <div id="page-practice" class="dash-page">
+        <div class="page-title">Practice · Example-Sentence Cloze</div>
+        <div class="page-subtitle">Blanks out <b>preposition / particle collocations</b> by default (e.g. depend ___ → on); switch to blanking the key word instead. Questions come from your own vocabulary example sentences.</div>
+        <div class="layui-row layui-col-space12 stat-row" id="pzStats"></div>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>填空练习</span>
+            <span style="float:right">
+              <span class="layui-btn-group" id="pzTarget">
+                <button type="button" class="layui-btn layui-btn-sm" data-t="colloc">介词搭配</button>
+                <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-t="word">关键词</button>
+              </span>
+              <span class="layui-btn-group" id="pzMode">
+                <button type="button" class="layui-btn layui-btn-sm" data-m="type">填空输入</button>
+                <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-m="choice">四选一</button>
+              </span>
+            </span>
+          </div>
+          <div class="layui-card-body">
+            <div id="pzSentence" class="pz-sentence">加载中……</div>
+            <div id="pzHint" class="pz-hint" style="display:none"></div>
+            <div id="pzAnswerWrap" style="margin-top:14px">
+              <input id="pzInput" type="text" autocomplete="off" spellcheck="false" placeholder="输入答案后回车检查" class="layui-input" style="max-width:360px">
+              <div id="pzChoices" class="pz-choices" style="display:none"></div>
+            </div>
+            <div style="margin-top:14px" class="layui-btn-group">
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="pzHintBtn">提示</button>
+              <button type="button" class="layui-btn layui-btn-sm" id="pzCheckBtn">检查</button>
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="pzNextBtn">换一题</button>
+              <button type="button" class="spk spk-lg" id="pzSpeakBtn" title="朗读例句" style="margin-left:8px">🔊</button>
+            </div>
+            <div id="pzFeedback" class="pz-feedback" style="margin-top:14px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== Review (flashcards / Leitner) ========== -->
+      <div id="page-review" class="dash-page">
+        <div class="page-title">Review · Flashcards (Spaced Repetition)</div>
+        <div class="page-subtitle">Anki-style Leitner 5-box review. See a word, recall its meaning, flip to check, then rate how well you remembered it. Progress is saved automatically to your browser.</div>
+        <div class="layui-row layui-col-space12 stat-row" id="fcStats"></div>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>今日复习</span>
+            <span style="float:right">
+              <label style="font-size:12px;color:#7a8699">每日新词
+                <select id="fcNewPerDay" class="layui-input layui-input-sm" style="display:inline-block;width:80px;height:32px">
+                  <option>5</option><option selected>10</option><option>20</option><option>30</option>
+                </select>
+              </label>
+              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="fcResetBtn" style="margin-left:8px">重置进度</button>
+            </span>
+          </div>
+          <div class="layui-card-body">
+            <div id="fcArea"></div>
+          </div>
+        </div>
+        <div class="layui-card">
+          <div class="layui-card-header"><span>记忆分布（Leitner 5 箱）</span></div>
+          <div class="layui-card-body">
+            <div id="fcBoxChart" style="width:100%;height:260px"></div>
+          </div>
+        </div>
+      </div>
+
     </div>
-    <table class="data-table">
-      <thead><tr><th>Preposition</th><th>Count</th><th>Sub-types</th><th>Words</th><th>Example</th></tr></thead>
-      <tbody id="tableBody"></tbody>
-    </table>
-    <div class="table-footer"><span id="tableCount"></span></div>
-    <button class="load-more" id="loadMore" style="display:none">Load More</button>
   </div>
+
 </div>
 
-<!-- ======================= Word Roots 页 ======================= -->
-<div id="page-roots" style="display:none">
-  <div class="page-header">
-    <h1 class="page-title">Word Roots &amp; Affixes</h1>
-    <p class="page-subtitle">Latin &amp; Greek roots, prefixes and suffixes across the vocabulary</p>
-  </div>
-
-  <div class="stats-grid" id="rootStatsGrid"></div>
-
-  <div class="charts-grid">
-    <div class="chart-card">
-      <div class="chart-header"><div class="chart-title">Root vs Prefix Coverage</div></div>
-      <div class="chart-container"><canvas id="rootTypeChart"></canvas></div>
-      <div class="category-pills" id="rootTypePills"></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-header">
-        <div class="chart-title">Top Roots &amp; Affixes</div>
-        <div class="bar-sort" id="rootTypeFilter">
-          <button class="active" data-type="all">All</button>
-          <button data-type="root">Roots</button>
-          <button data-type="prefix">Prefixes</button>
-          <button data-type="suffix">Suffixes</button>
-        </div>
-      </div>
-      <div class="bar-list" id="rootBarList"></div>
-    </div>
-  </div>
-
-  <div class="table-card">
-    <div class="table-header">
-      <h2 style="font-size:18px;font-weight:600">All Roots, Prefixes &amp; Suffixes</h2>
-      <div style="display:flex;gap:12px;align-items:center">
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" class="search-input" placeholder="Search roots or words..." id="rootSearchInput">
-        </div>
-        <select class="filter-select" id="rootTypeSelect">
-          <option value="">All Types</option>
-          <option value="root">Root</option>
-          <option value="prefix">Prefix</option>
-          <option value="suffix">Suffix</option>
-        </select>
-      </div>
-    </div>
-    <table class="data-table">
-      <thead><tr><th>Form</th><th>Type</th><th>Meaning</th><th>Words</th><th>Word Lengths</th><th>Samples</th></tr></thead>
-      <tbody id="rootTableBody"></tbody>
-    </table>
-    <div class="table-footer"><span id="rootTableCount"></span></div>
-    <button class="load-more" id="rootLoadMore" style="display:none">Load More</button>
-  </div>
-</div>
-
-<!-- ======================= Spelling Traps 页 ======================= -->
-<div id="page-traps" style="display:none">
-  <div class="page-header">
-    <h1 class="page-title">Spelling Traps</h1>
-    <p class="page-subtitle">Double letters, silent letters and easily confused spellings</p>
-  </div>
-
-  <div class="stats-grid" id="trapStatsGrid"></div>
-
-  <div class="charts-grid">
-    <div class="chart-card">
-      <div class="chart-header"><div class="chart-title">Trap Types</div></div>
-      <div class="chart-container"><canvas id="trapTypeChart"></canvas></div>
-      <div class="category-pills" id="trapTypePills"></div>
-    </div>
-    <div class="chart-card">
-      <div class="chart-header"><div class="chart-title">Top Trap Words</div></div>
-      <div class="bar-list" id="trapBarList"></div>
-    </div>
-  </div>
-
-  <div class="table-card">
-    <div class="table-header">
-      <h2 style="font-size:18px;font-weight:600">Trap Words</h2>
-      <div style="display:flex;gap:12px;align-items:center">
-        <div class="search-box">
-          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-          <input type="text" class="search-input" placeholder="Search trap words..." id="trapSearchInput">
-        </div>
-        <select class="filter-select" id="trapTypeSelect"><option value="">All Traps</option></select>
-      </div>
-    </div>
-    <table class="data-table">
-      <thead><tr><th>Word</th><th>Trap</th><th>Note</th><th>Meaning</th><th>Sentence</th></tr></thead>
-      <tbody id="trapTableBody"></tbody>
-    </table>
-    <div class="table-footer"><span id="trapTableCount"></span></div>
-  </div>
-</div>
-</main>
-
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title" id="modalTitle"></div>
-      <button class="modal-close" id="modalClose">&times;</button>
-    </div>
-    <div class="modal-stats" id="modalStats"></div>
-    <div class="examples-list" id="modalExamples"></div>
-  </div>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="js/chartjs/chart.umd.min.js"></script>
+<script src="js/echarts/echarts.min.js"></script>
+<script src="js/layui/layui.js"></script>
 <script src="js/data.js"></script>
 <script src="js/roots.js"></script>
+<script src="js/extras.js"></script>
 <script>
 (function(){
 'use strict';
@@ -446,763 +580,983 @@ var CATEGORIES = [
   { id:'phrasal_verb', label:'Phrasal Verb',      color:'#8b5cf6', icon:'P' },
   { id:'fixed_expr',   label:'Fixed Expression',  color:'#ec4899', icon:'F' }
 ];
-var CAT_MAP = {};
-CATEGORIES.forEach(function(c){ CAT_MAP[c.id] = c; });
+var CAT_MAP = {}; CATEGORIES.forEach(function(c){ CAT_MAP[c.id] = c; });
 
 var PHRASAL_PARTICLES = new Set(['up','down','in','out','on','off','away','back','over','about','through','along','around','aside','forth']);
+var FIXED_EXPRS = ['state of the art','lo and behold','doom and gloom','warp and woof','bon voyage','adieu to','pitch in','take to','play possum','walk the plank','tighten their belt','drift apart','egg on','batten down','belly ache','belly button','fire drill','pocket money','blind alley','brain drain','badge of honour','beast of burden','deep dive','dummy run','king of fruits'];
 
-var FIXED_EXPRS = [
-  'state of the art','lo and behold','doom and gloom','warp and woof','bon voyage',
-  'adieu to','pitch in','take to','play possum','walk the plank','tighten their belt',
-  'drift apart','egg on','batten down','belly ache','belly button','fire drill',
-  'pocket money','blind alley','brain drain','badge of honour','beast of burden',
-  'deep dive','dummy run','king of fruits'
-];
-
-function posHint(word) {
-  var w = word.toLowerCase();
-  if (/ly$/.test(w)) return 'adv';
-  if (/(ed|en)$/.test(w) && w.length > 4) return 'adj_likely';
-  if (/(ing|ful|ous|ive|able|ible|ish|al|ical|less|ary|ent|ant)$/.test(w) && w.length > 5) return 'adj_likely';
-  if (/(tion|sion|ment|ness|ity|ance|ence|ism|ist|er|or|dom|ship)$/.test(w) && w.length > 5) return 'noun_likely';
-  return 'unknown';
+function posHint(w){ w=w.toLowerCase(); if(/ly$/.test(w))return 'adv'; if(/(ed|en)$/.test(w)&&w.length>4)return 'adj_likely'; if(/(ing|ful|ous|ive|able|ible|ish|al|ical|less|ary|ent|ant)$/.test(w)&&w.length>5)return 'adj_likely'; if(/(tion|sion|ment|ness|ity|ance|ence|ism|ist|er|or|dom|ship)$/.test(w)&&w.length>5)return 'noun_likely'; return 'unknown'; }
+function extractCollocation(entry){
+  var words=entry.wordLower.split(/\s+/);
+  for(var fi=0;fi<FIXED_EXPRS.length;fi++){ var expr=FIXED_EXPRS[fi]; if(entry.sentLower.indexOf(expr)!==-1){ var parts=expr.split(/\s+/); var lw=parts[parts.length-1]; if(PREPS.has(lw)||PHRASAL_PARTICLES.has(lw))return {collocation:lw,category:'fixed_expr'}; return {collocation:expr,category:'fixed_expr'}; } }
+  if(words.length>1){ var l=words[words.length-1]; if(PREPS.has(l)||PHRASAL_PARTICLES.has(l))return {collocation:l,category:'phrasal_verb'}; return {collocation:entry.wordLower,category:'fixed_expr'}; }
+  var st=entry.sentLower.replace(/[^a-z'\u2019\s-]/g,' ').split(/\s+/).filter(Boolean); var kw=words[0]; var ki=st.indexOf(kw);
+  if(ki===-1){ var pi=-1; for(var ti=0;ti<st.length;ti++){ if(st[ti].indexOf(kw)!==-1||kw.indexOf(st[ti])!==-1){pi=ti;break;} } if(pi===-1)return null; return checkNext(st,pi,kw); }
+  return checkNext(st,ki,kw);
 }
+function checkNext(tokens,ki,kw){ var SKIP=new Set(['a','an','the','his','her','their','its','our','my','your','this','that','some','any','no','very','quite','rather','so','too','more','most']); var j=ki+1; var skipped=0; while(j<tokens.length&&skipped<2){ var n=tokens[j].replace(/[^a-z']/g,''); if(!n||SKIP.has(n)){j++;skipped++;continue;} if(PREPS.has(n))return {collocation:n,category:categorize(kw,n)}; break; } var ra=tokens[ki+1]; if(ra&&PHRASAL_PARTICLES.has(ra.replace(/[^a-z']/g,'')))return {collocation:ra.replace(/[^a-z']/g,''),category:'phrasal_verb'}; return null; }
+function categorize(kw,prep){ var h=posHint(kw); if(h==='adj_likely')return 'adj_prep'; if(/ed$/.test(kw)&&kw.length>3)return 'adj_prep'; if(h==='noun_likely')return 'noun_prep'; return 'verb_prep'; }
+function buildGroups(entries){ var g={}; var tm=0; for(var i=0;i<entries.length;i++){ var e=entries[i]; var r=extractCollocation(e); if(!r)continue; tm++; var k=r.collocation; if(!g[k])g[k]={collocation:k,category:r.category,words:[],count:0}; g[k].words.push({word:e.word,sentence:e.sentence,category:r.category}); g[k].count++; } for(var kk in g){ var bd={}; g[kk].words.forEach(function(w){ bd[w.category]=(bd[w.category]||0)+1; }); g[kk].catBreakdown=bd; } return {groups:g, totalMatches:tm}; }
+function highlight(sentence,word){ if(!sentence)return ''; var w=word||''; if(!w)return String(sentence); var re=new RegExp('('+w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi'); return String(sentence).replace(re,'<span class="highlight">$1</span>'); }
 
-function extractCollocation(entry) {
-  var words = entry.wordLower.split(/\s+/);
-
-  for (var fi = 0; fi < FIXED_EXPRS.length; fi++) {
-    var expr = FIXED_EXPRS[fi];
-    if (entry.sentLower.indexOf(expr) !== -1) {
-      var parts = expr.split(/\s+/);
-      var lastWord = parts[parts.length - 1];
-      if (PREPS.has(lastWord) || PHRASAL_PARTICLES.has(lastWord)) {
-        return { collocation: lastWord, category: 'fixed_expr' };
-      }
-      return { collocation: expr, category: 'fixed_expr' };
-    }
-  }
-
-  if (words.length > 1) {
-    var lw = words[words.length - 1];
-    if (PREPS.has(lw) || PHRASAL_PARTICLES.has(lw)) {
-      return { collocation: lw, category: 'phrasal_verb' };
-    }
-    return { collocation: entry.wordLower, category: 'fixed_expr' };
-  }
-
-  var sentTokens = entry.sentLower.replace(/[^a-z'\u2019\s-]/g, ' ').split(/\s+/).filter(Boolean);
-  var kw = words[0];
-  var kwIdx = sentTokens.indexOf(kw);
-  if (kwIdx === -1) {
-    var partialIdx = -1;
-    for (var ti = 0; ti < sentTokens.length; ti++) {
-      if (sentTokens[ti].indexOf(kw) !== -1 || kw.indexOf(sentTokens[ti]) !== -1) { partialIdx = ti; break; }
-    }
-    if (partialIdx === -1) return null;
-    return checkNext(sentTokens, partialIdx, kw);
-  }
-  return checkNext(sentTokens, kwIdx, kw);
-}
-
-function checkNext(tokens, kwIdx, kw) {
-  var SKIP = new Set(['a','an','the','his','her','their','its','our','my','your','this','that','some','any','no','very','quite','rather','so','too','more','most']);
-  var j = kwIdx + 1;
-  var skipped = 0;
-  while (j < tokens.length && skipped < 2) {
-    var next = tokens[j].replace(/[^a-z']/g, '');
-    if (!next || SKIP.has(next)) { j++; skipped++; continue; }
-    if (PREPS.has(next)) {
-      return { collocation: next, category: categorize(kw, next) };
-    }
-    break;
-  }
-  var rightAfter = tokens[kwIdx + 1];
-  if (rightAfter && PHRASAL_PARTICLES.has(rightAfter.replace(/[^a-z']/g, ''))) {
-    return { collocation: rightAfter.replace(/[^a-z']/g, ''), category: 'phrasal_verb' };
-  }
-  return null;
-}
-
-function categorize(kw, prep) {
-  var hint = posHint(kw);
-  if (hint === 'adj_likely') return 'adj_prep';
-  if (/ed$/.test(kw) && kw.length > 3) return 'adj_prep';
-  if (hint === 'noun_likely') return 'noun_prep';
-  return 'verb_prep';
-}
-
-function buildGroups(entries) {
-  var groups = {};
-  var totalMatches = 0;
-  for (var i = 0; i < entries.length; i++) {
-    var entry = entries[i];
-    var result = extractCollocation(entry);
-    if (!result) continue;
-    totalMatches++;
-    var key = result.collocation;
-    if (!groups[key]) {
-      groups[key] = { collocation: key, category: result.category, words: [], count: 0 };
-    }
-    groups[key].words.push({ word: entry.word, sentence: entry.sentence, category: result.category });
-    groups[key].count++;
-  }
-  for (var k in groups) {
-    var bd = {};
-    groups[k].words.forEach(function(w){ bd[w.category] = (bd[w.category] || 0) + 1; });
-    groups[k].catBreakdown = bd;
-  }
-  return { groups: groups, totalMatches: totalMatches };
-}
-
-function highlight(sentence, word) {
-  if (!sentence) return '';
-  var w = word || '';
-  if (!w) return String(sentence);
-  var re = new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi');
-  return String(sentence).replace(re, '<mark class="highlight">$1</mark>');
-}
-
-// State
-var allGroups = [];
-var filteredGroups = [];
-var currentSort = 'count';
-var tableLimit = 50;
-var activePrepFilter = '';
-var catChart = null;
-
-// data.js 加载失败（离线打开/路径错误）时给出明确提示，避免白屏
 if (!RAW_DATA.length) {
-  document.body.innerHTML = '<div style="max-width:640px;margin:80px auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.7;color:#333">' +
-    '<h2 style="color:#dc2626">数据未加载</h2>' +
-    '<p>本页面从 <code>js/data.js</code> 读取词库数据，但未能获取到数据。</p>' +
-    '<p>可能原因：</p><ul>' +
-    '<li>以 <code>file://</code> 直接双击打开（需经 web 服务器访问，例如 <code>http://www.easybuyvip.com/vocab/dashboard.html</code>）</li>' +
-    '<li><code>js/data.js</code> 未部署或路径不正确</li>' +
-    '</ul></div>';
+  document.body.innerHTML = '<div style="max-width:640px;margin:80px auto;padding:24px;font-family:system-ui,sans-serif;line-height:1.7;color:#333"><h2 style="color:#dc2626">数据未加载</h2><p>本页面从 <code>js/data.js</code> 读取词库数据，但未能获取到数据。</p><p>可能原因：</p><ul><li>以 <code>file://</code> 直接双击打开（需经 web 服务器访问）</li><li><code>js/data.js</code> 未部署或路径不正确</li></ul></div>';
   throw new Error('VOCAB data not loaded');
 }
 
-var parsed = RAW_DATA.map(function(pair) {
-  return { word: pair[0], sentence: pair[1], wordLower: pair[0].toLowerCase(), sentLower: pair[1].toLowerCase() };
-});
-
+var parsed = RAW_DATA.map(function(p){ return { word:p[0], sentence:p[1], wordLower:p[0].toLowerCase(), sentLower:p[1].toLowerCase() }; });
 var built = buildGroups(parsed);
 var groupsObj = built.groups;
 var totalMatches = built.totalMatches;
-allGroups = Object.keys(groupsObj).map(function(k){ return groupsObj[k]; });
-
+var allGroups = Object.keys(groupsObj).map(function(k){ return groupsObj[k]; });
 var uniqueWords = new Set();
 allGroups.forEach(function(g){ g.words.forEach(function(w){ uniqueWords.add(w.word.toLowerCase()); }); });
 
-function renderStats() {
-  var grid = document.getElementById('statsGrid');
-  var cards = [
-    { label: 'Total Matches', value: totalMatches, sub: 'from 3,916 entries' },
-    { label: 'Preposition Groups', value: allGroups.length, sub: 'unique prepositions/particles' },
-    { label: 'Categories', value: CATEGORIES.length, sub: 'grammar pattern types' },
-    { label: 'Vocabulary', value: uniqueWords.size, sub: 'unique words with collocations' }
+var currentSort='count', tableLimit=50, activePrepFilter='';
+
+function renderStats(){
+  var cards=[
+    { label:'Total Matches', value: totalMatches, sub:'from 8,000 entries' },
+    { label:'Preposition Groups', value: allGroups.length, sub:'unique prepositions/particles' },
+    { label:'Categories', value: CATEGORIES.length, sub:'grammar pattern types' },
+    { label:'Vocabulary', value: uniqueWords.size, sub:'unique words with collocations' }
   ];
-  grid.innerHTML = cards.map(function(s) {
-    return '<div class="stat-card"><div class="stat-label">' + s.label + '</div><div class="stat-value">' + s.value.toLocaleString() + '</div><div class="stat-sub">' + s.sub + '</div></div>';
+  document.getElementById('statsGrid').innerHTML = cards.map(function(s){
+    return '<div class="layui-col-md3"><div class="layui-card"><div class="layui-card-body stat-card"><div class="lbl">'+s.label+'</div><div class="val">'+Number(s.value).toLocaleString()+'</div><div class="sub">'+s.sub+'</div></div></div></div>';
   }).join('');
-
-  document.getElementById('sidebarStats').innerHTML = [
-    ['Matches', totalMatches], ['Groups', allGroups.length], ['Words', uniqueWords.size]
-  ].map(function(pair) {
-    return '<div class="sidebar-stat"><span>' + pair[0] + '</span><b>' + pair[1] + '</b></div>';
-  }).join('');
+  document.getElementById('sidebarStats').innerHTML =
+    [['Matches',totalMatches],['Groups',allGroups.length],['Words',uniqueWords.size]].map(function(p){ return '<div class="row"><span>'+p[0]+'</span><b>'+p[1]+'</b></div>'; }).join('');
+  document.getElementById('topStats').innerHTML = '<span style="font-size:12px;color:#a6b4c9">Total Matches <b style="color:#fff">'+totalMatches.toLocaleString()+'</b> &nbsp;·&nbsp; Groups <b style="color:#fff">'+allGroups.length+'</b> &nbsp;·&nbsp; Words <b style="color:#fff">'+uniqueWords.size+'</b></span>';
 }
 
-function renderCatChart() {
-  var catCounts = {};
-  CATEGORIES.forEach(function(c){ catCounts[c.id] = { count: 0, groups: 0 }; });
-  allGroups.forEach(function(g) {
-    if (!catCounts[g.category]) catCounts[g.category] = { count: 0, groups: 0 };
-    catCounts[g.category].count += g.count;
-    catCounts[g.category].groups++;
+function renderCatChart(){
+  var hier=(extrasData()||{}).hierarchy||[];
+  var pillsEl=document.getElementById('catPills');
+  if(!window.echarts){ if(pillsEl) pillsEl.innerHTML='<span style="color:#b91c1c">未加载 ECharts（CDN 不可达）。</span>'; return; }
+  if(!hier.length){ if(pillsEl) pillsEl.innerHTML='<span style="color:#b91c1c">未加载 js/extras.js 分类层级（请运行 node tools/gen_extras.js）。</span>'; return; }
+  var chart=mkChart('catSunburst'); if(!chart) return;
+  chart.setOption({
+    tooltip:{ formatter:function(p){
+      var path=(p.treePathInfo||[]).slice().reverse().map(function(x){return x.name;}).filter(function(n,i){return n&&i>0;});
+      return (path.join(' / ')||p.name)+'<br/><b>'+((p.value!=null?p.value:0))+'</b> 词';
+    } },
+    series:[{ type:'sunburst', radius:['13%','95%'], data:hier, nodeClick:'rootToNode',
+      itemStyle:{ borderColor:'#fff', borderWidth:1 }, emphasis:{ focus:'ancestor' },
+      levels:[ {},
+        { r0:'13%', r:'48%', label:{ rotate:'tangential', fontSize:11, fontWeight:600, color:'#1e293b' } },
+        { r0:'48%', r:'95%', label:{ rotate:'tangential', fontSize:10, color:'#475569' }, itemStyle:{ opacity:0.82 } } ] }]
   });
+  var pal=['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#f97316','#14b8a6','#a855f7','#e11d48','#84cc16','#6366f1'];
+  if(pillsEl) pillsEl.innerHTML=hier.slice(0,12).map(function(c,i){ return '<button class="pill"><span class="dot" style="background:'+pal[i%pal.length]+'"></span>'+esc(c.name)+' ('+c.total+')</button>'; }).join('');
+}
 
-  var activeCats = CATEGORIES.filter(function(c){ return catCounts[c.id] && catCounts[c.id].count > 0; });
-  var labels = activeCats.map(function(c){ return c.label; });
-  var data = activeCats.map(function(c){ return catCounts[c.id].count; });
-  var colors = activeCats.map(function(c){ return c.color; });
+/* ============ Floating word cloud (DOM drift + edge bounce + click) ============ */
+var wcFloat={ raf:0, words:[], running:false, container:null };
 
-  if (catChart) catChart.destroy();
-  catChart = new Chart(document.getElementById('catChart'), {
-    type: 'doughnut',
-    data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }] },
-    options: {
-      responsive: true, maintainAspectRatio: false, cutout: '60%',
-      plugins: { legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } } }
+function wcPageVisible(){
+  var ov=document.getElementById('page-overview');
+  return !!ov && ov.classList.contains('active') && !document.hidden;
+}
+
+function wcBuildFloat(){
+  var box=document.getElementById('wordCloudFloat'); if(!box) return false;
+  var wc=(extrasData()||{}).wordCloud||[];
+  if(!wc.length) return false;
+  box.innerHTML=''; wcFloat.container=box; wcFloat.words=[];
+  var pal=['#6366f1','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#f97316','#14b8a6','#e11d48'];
+  var maxV=wc.reduce(function(m,d){ return Math.max(m, d.value||0); },0)||1;
+  var W=box.clientWidth||600, H=box.clientHeight||360;
+  wc.forEach(function(d,i){
+    var sp=document.createElement('span');
+    sp.className='wc-word'; sp.innerHTML=esc(d.name)+'<span class="wc-spk" title="朗读">🔊</span>';
+    var fs=Math.round(13+(d.value/maxV)*29); // 13..42px
+    sp.style.fontSize=fs+'px'; sp.style.color=pal[i%pal.length];
+    sp.title=d.name+' · 热度 '+(d.value||0);
+    box.appendChild(sp);
+    var w=sp.offsetWidth||fs*String(d.name).length*0.6;
+    var h=sp.offsetHeight||fs;
+    var x=Math.random()*Math.max(1,(W-w));
+    var y=Math.random()*Math.max(1,(H-h));
+    var ang=Math.random()*Math.PI*2;
+    var spd=0.18+(42-fs)*0.012; // smaller words drift a touch faster
+    wcFloat.words.push({ el:sp, x:x, y:y, w:w, h:h, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd });
+    sp.addEventListener('click', function(){ try{ openWordDetail(d.name,'',[d.name]); }catch(e){ console.error('wc click failed', e); } });
+    var badge=sp.querySelector('.wc-spk');
+    if(badge) badge.addEventListener('click', function(ev){ ev.stopPropagation(); speak(d.name); });
+  });
+  return true;
+}
+
+function wcStep(){
+  var box=wcFloat.container;
+  if(!box || !wcFloat.running){ wcFloat.running=false; return; }
+  var W=box.clientWidth, H=box.clientHeight;
+  if(W>0 && H>0){
+    for(var i=0;i<wcFloat.words.length;i++){
+      var o=wcFloat.words[i];
+      o.x+=o.vx; o.y+=o.vy;
+      if(o.x<0){ o.x=0; o.vx=Math.abs(o.vx); } else if(o.x>W-o.w){ o.x=Math.max(0,W-o.w); o.vx=-Math.abs(o.vx); }
+      if(o.y<0){ o.y=0; o.vy=Math.abs(o.vy); } else if(o.y>H-o.h){ o.y=Math.max(0,H-o.h); o.vy=-Math.abs(o.vy); }
+      o.el.style.transform='translate('+o.x.toFixed(1)+'px,'+o.y.toFixed(1)+'px)';
     }
-  });
-
-  var pillsEl = document.getElementById('catPills');
-  pillsEl.innerHTML = '';
-  activeCats.forEach(function(c) {
-    var pill = document.createElement('button');
-    pill.className = 'pill';
-    pill.innerHTML = '<span class="dot" style="background:' + c.color + '"></span>' + c.label + ' (' + catCounts[c.id].groups + ')';
-    pill.onclick = function() {
-      pillsEl.querySelectorAll('.pill').forEach(function(p){ p.classList.remove('active'); });
-      pill.classList.toggle('active');
-    };
-    pillsEl.appendChild(pill);
-  });
-}
-
-function renderBarChart(sort) {
-  var list = allGroups.slice();
-  if (sort === 'count') list.sort(function(a,b){ return b.count - a.count; });
-  else list.sort(function(a,b){ return a.collocation.localeCompare(b.collocation); });
-  var top = list.slice(0, 30);
-  var maxCount = top.length ? top[0].count : 1;
-  var palette = ['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#f97316','#14b8a6','#a855f7','#e11d48','#84cc16','#6366f1'];
-
-  var el = document.getElementById('barList');
-  el.innerHTML = '';
-  top.forEach(function(g, i) {
-    var row = document.createElement('div');
-    row.className = 'bar-row';
-    row.onclick = function(){ openModal(g); };
-    row.innerHTML = '<div class="bar-label" title="' + g.collocation + ' (' + g.count + ')">' + g.collocation + '</div>' +
-      '<div class="bar-track"><div class="bar-fill" style="width:' + (g.count/maxCount*100).toFixed(1) + '%;background:' + palette[i % palette.length] + '"></div></div>' +
-      '<div class="bar-count">' + g.count + '</div>';
-    el.appendChild(row);
-  });
-}
-
-function renderTable() {
-  var list = allGroups.slice();
-
-  if (activePrepFilter) {
-    list = list.filter(function(g){ return g.collocation === activePrepFilter; });
   }
+  wcFloat.raf=requestAnimationFrame(wcStep);
+}
 
-  var search = document.getElementById('searchInput').value.toLowerCase();
-  if (search) {
-    list = list.filter(function(g) {
-      return g.collocation.indexOf(search) !== -1 ||
-        g.words.some(function(w){ return w.word.toLowerCase().indexOf(search) !== -1 || w.sentence.toLowerCase().indexOf(search) !== -1; });
+function wcStartFloat(){
+  if(wcFloat.running) return;
+  if(!wcFloat.words.length){ if(!wcBuildFloat()) return; }
+  wcFloat.running=true;
+  wcFloat.raf=requestAnimationFrame(wcStep);
+}
+
+function wcStopFloat(){
+  wcFloat.running=false;
+  if(wcFloat.raf){ cancelAnimationFrame(wcFloat.raf); wcFloat.raf=0; }
+}
+
+function renderWordCloud(){
+  var floatBox=document.getElementById('wordCloudFloat');
+  var wc=(extrasData()||{}).wordCloud||[];
+  var sb=document.getElementById('wcSpeakBtn');
+  if(sb && !sb._bound){
+    sb._bound=true;
+    sb.addEventListener('click', function(){
+      if(window.speechSynthesis && window.speechSynthesis.speaking){ ttsStop(); sb.classList.remove('layui-btn-normal'); sb.classList.add('layui-btn-primary'); return; }
+      var list=(extrasData()||{}).wordCloud||[];
+      var words=list.slice(0,15).map(function(d){ return d.name; });
+      if(!words.length){ toast('没有可朗读的词'); return; }
+      speakSeq(words, 0.9);
     });
   }
-
-  list.sort(function(a,b){ return b.count - a.count; });
-  filteredGroups = list;
-
-  var showing = list.slice(0, tableLimit);
-  var tbody = document.getElementById('tableBody');
-  tbody.innerHTML = '';
-
-  showing.forEach(function(g) {
-    var preview = g.words.slice(0, 4).map(function(w){ return w.word; }).join(', ');
-    if (g.words.length > 4) preview += ' +' + (g.words.length - 4);
-    var bd = g.catBreakdown || {};
-    var badges = CATEGORIES.filter(function(c){ return bd[c.id]; }).map(function(c){
-      return '<span class="cat-badge" style="background:' + c.color + '20;color:' + c.color + '" title="' + c.label + '">' + c.icon + ' ' + bd[c.id] + '</span>';
-    }).join(' ');
-    var tr = document.createElement('tr');
-    tr.onclick = function(){ openModal(g); };
-    tr.innerHTML = '<td class="collocation-cell">' + g.collocation + '</td>' +
-      '<td><strong>' + g.count + '</strong></td>' +
-      '<td class="comp-cell">' + badges + '</td>' +
-      '<td class="example-cell">' + preview + '</td>' +
-      '<td class="example-cell">' + highlight(g.words[0].sentence, g.words[0].word.split(/\s+/)[0]) + '</td>';
-    tbody.appendChild(tr);
-  });
-
-  document.getElementById('tableCount').textContent = 'Showing ' + showing.length + ' of ' + list.length + ' groups';
-  document.getElementById('loadMore').style.display = tableLimit < list.length ? '' : 'none';
-}
-
-function populateFilter() {
-  var sel = document.getElementById('catFilter');
-  sel.innerHTML = '<option value="">All Prepositions</option>';
-  var sorted = allGroups.slice().sort(function(a,b){ return b.count - a.count; });
-  sorted.forEach(function(g) {
-    var opt = document.createElement('option');
-    opt.value = g.collocation;
-    opt.textContent = g.collocation + ' (' + g.count + ')';
-    sel.appendChild(opt);
-  });
-}
-
-function openModal(group) {
-  var cat = CAT_MAP[group.category] || { label: group.category, color: '#64748b' };
-  document.getElementById('modalTitle').textContent = group.collocation;
-  var wordSet = new Set();
-  group.words.forEach(function(w){ wordSet.add(w.word.toLowerCase()); });
-  var subCats = Object.keys(group.catBreakdown || {});
-  document.getElementById('modalStats').innerHTML =
-    '<div class="modal-stat"><div class="modal-stat-label">Count</div><div class="modal-stat-value">' + group.count + '</div></div>' +
-    '<div class="modal-stat"><div class="modal-stat-label">Sub-types</div><div class="modal-stat-value">' + subCats.length + '</div></div>' +
-    '<div class="modal-stat"><div class="modal-stat-label">Words</div><div class="modal-stat-value">' + wordSet.size + '</div></div>';
-
-  var listEl = document.getElementById('modalExamples');
-  listEl.innerHTML = '';
-
-  // Group words by their grammatical category (second-level classification)
-  var order = CATEGORIES.map(function(c){ return c.id; });
-  var byCat = {};
-  group.words.forEach(function(w) {
-    var cid = w.category || 'other';
-    if (!byCat[cid]) byCat[cid] = [];
-    byCat[cid].push(w);
-  });
-  var catIds = order.filter(function(id){ return byCat[id]; });
-  Object.keys(byCat).forEach(function(id){ if (catIds.indexOf(id) === -1) catIds.push(id); });
-
-  catIds.forEach(function(cid) {
-    var c = CAT_MAP[cid] || { label: 'Other', color: '#64748b' };
-    var items = byCat[cid];
-    var hdr = document.createElement('div');
-    hdr.className = 'subcat-header';
-    hdr.innerHTML = '<span class="subcat-dot" style="background:' + c.color + '"></span>' +
-      '<span class="subcat-label">' + c.label + '</span>' +
-      '<span class="subcat-count" style="color:' + c.color + '">' + items.length + '</span>';
-    listEl.appendChild(hdr);
-    items.forEach(function(w) {
-      var div = document.createElement('div');
-      div.className = 'example-item';
-      div.style.borderLeftColor = c.color;
-      div.innerHTML = '<div class="example-word" style="color:' + c.color + '">' + w.word + '</div><div class="example-sentence">' + highlight(w.sentence, w.word.split(/\s+/)[0]) + '</div>';
-      listEl.appendChild(div);
-    });
-  });
-  document.getElementById('modalOverlay').classList.add('active');
-}
-
-function closeModal() { document.getElementById('modalOverlay').classList.remove('active'); }
-
-document.getElementById('searchInput').addEventListener('input', function(){ tableLimit = 50; renderTable(); });
-document.getElementById('catFilter').addEventListener('change', function(e){ activePrepFilter = e.target.value; tableLimit = 50; renderTable(); });
-document.getElementById('loadMore').addEventListener('click', function(){ tableLimit += 50; renderTable(); });
-document.getElementById('modalClose').addEventListener('click', closeModal);
-document.getElementById('modalOverlay').addEventListener('click', function(e){ if (e.target === e.currentTarget) closeModal(); });
-document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeModal(); });
-document.getElementById('sidebarToggle').addEventListener('click', function(){ document.body.classList.toggle('collapsed'); });
-document.getElementById('expandHandle').addEventListener('click', function(){ document.body.classList.toggle('collapsed'); });
-document.addEventListener('keydown', function(e){
-  if ((e.ctrlKey || e.metaKey) && (e.key === 'b' || e.key === 'B')) {
-    e.preventDefault();
-    document.body.classList.toggle('collapsed');
-  }
-});
-document.getElementById('barSort').addEventListener('click', function(e) {
-  var btn = e.target.closest('button');
-  if (!btn) return;
-  document.querySelectorAll('#barSort button').forEach(function(b){ b.classList.remove('active'); });
-  btn.classList.add('active');
-  currentSort = btn.dataset.sort;
-  renderBarChart(currentSort);
-});
-
-renderStats();
-renderCatChart();
-renderBarChart('count');
-populateFilter();
-renderTable();
-
-// ============ 页面切换（Overview / Roots / Spelling Traps） ============
-function switchPage(page) {
-  ['overview', 'roots', 'traps'].forEach(function(p) {
-    var el = document.getElementById('page-' + p);
-    if (el) el.style.display = p === page ? '' : 'none';
-  });
-  document.querySelectorAll('.nav-item').forEach(function(a){
-    a.classList.toggle('active', a.dataset.page === page);
-  });
-  if (page === 'roots') renderRootsPage(true);
-  if (page === 'traps') renderTrapsPage(true);
-  try { history.replaceState(null, '', '#' + page); } catch (err) {}
-}
-
-document.querySelectorAll('.nav-item').forEach(function(a){
-  a.addEventListener('click', function(e){ e.preventDefault(); switchPage(a.dataset.page); });
-});
-
-// ---------- 通用：根据 word 找词条 ----------
-var ENTRY_MAP = {};
-var ENTRY_FULL = {};
-parsed.forEach(function(p, i) {
-  ENTRY_MAP[String(p.word).toLowerCase()] = RAW_DATA[i];
-});
-(window.VOCAB || []).forEach(function(v) {
-  if (v && v.word) ENTRY_FULL[String(v.word).toLowerCase()] = { word: v.word, sentence: v.sentence, meaning: v.meaning || '' };
-});
-
-function lookupEntry(word) {
-  var w = String(word).toLowerCase();
-  if (ENTRY_FULL[w]) return ENTRY_FULL[w];
-  var cands = [w.replace(/ies$/, 'y'), w.replace(/es$/, ''), w.replace(/s$/, ''), w.replace(/ed$/, ''), w.replace(/d$/, '')];
-  for (var i = 0; i < cands.length; i++) {
-    if (cands[i] && ENTRY_FULL[cands[i]]) return ENTRY_FULL[cands[i]];
-  }
-  var pair = ENTRY_MAP[w];
-  return pair ? { word: pair[0], sentence: pair[1], meaning: pair[2] || '' } : null;
-}
-
-// ---------- 通用：词条下钻弹窗（复用 overview 的 modal 样式） ----------
-function openWordDetail(title, subtitle, words, notes) {
-  document.getElementById('modalTitle').textContent = title;
-  var uniq = [];
-  var seen = {};
-  words.forEach(function(w){ var k = String(w).toLowerCase(); if (!seen[k]) { seen[k] = 1; uniq.push(w); } });
-
-  document.getElementById('modalStats').innerHTML =
-    '<div class="modal-stat"><div class="modal-stat-label">Words</div><div class="modal-stat-value">' + uniq.length + '</div></div>' +
-    (subtitle ? '<div class="modal-stat"><div class="modal-stat-label">Note</div><div class="modal-stat-value" style="font-size:14px">' + subtitle + '</div></div>' : '');
-
-  var listEl = document.getElementById('modalExamples');
-  listEl.innerHTML = '';
-  uniq.forEach(function(w) {
-    var e = lookupEntry(w);
-    var div = document.createElement('div');
-    div.className = 'example-item';
-    div.style.borderLeftColor = '#6366f1';
-    var note = notes && notes[w] ? '<span style="font-size:11px;color:#94a3b8;margin-left:8px">' + notes[w] + '</span>' : '';
-    var sentHtml = '', meanHtml = '';
-    if (e && e.sentence) {
-      try { sentHtml = highlight(String(e.sentence), String(e.word).split(/\s+/)[0]); } catch (err) { sentHtml = String(e.sentence); }
-    }
-    if (e && e.meaning) meanHtml = '<div style="font-size:12px;color:#94a3b8;margin-top:4px">' + e.meaning + '</div>';
-    div.innerHTML = '<div class="example-word" style="color:#4f46e5">' + w + note + '</div>' +
-      (sentHtml ? '<div class="example-sentence">' + sentHtml + '</div>' + meanHtml
-                : '<div class="example-sentence" style="color:#94a3b8">（词库中未找到例句）</div>');
-    listEl.appendChild(div);
-  });
-  document.getElementById('modalOverlay').classList.add('active');
-}
-
-// ============ Roots & Affixes 页 ============
-var ROOT_COLORS = { root: '#6366f1', prefix: '#f59e0b', suffix: '#10b981' };
-var ROOT_TYPE_LABEL = { root: '词根', prefix: '前缀', suffix: '后缀' };
-var rootTypeChart = null;
-var rootTypeFilter = 'all';
-var rootSearch = '';
-var rootLimit = 50;
-var rootsRendered = false;
-
-function rootsData() { return window.VOCAB_ROOTS || null; }
-
-function allAffixGroups(d) {
-  return [].concat(d.groups || [], d.suffixGroups || []);
-}
-
-function renderRootsPage(force) {
-  var d = rootsData();
-  if (!d) {
-    document.getElementById('rootStatsGrid').innerHTML = '';
-    document.getElementById('rootTableBody').innerHTML = '<tr><td colspan="6" style="padding:20px;color:#b91c1c">未加载 js/roots.js（请先运行 tools/gen_roots.py --write 并部署）</td></tr>';
+  if(!wc.length){
+    if(floatBox) floatBox.innerHTML='<div style="padding:24px;color:#b91c1c;font-size:13px">未加载 js/extras.js 词云数据（请运行 node tools/gen_extras.js）。</div>';
     return;
   }
-  if (rootsRendered && !force) return;
-  rootsRendered = true;
-  renderRootStats(d);
-  renderRootTypeChart(d);
-  renderRootBars(d);
-  renderRootTable(d);
+  wcStopFloat();
+  if(floatBox){ floatBox.style.display=''; wcBuildFloat(); }
+  if(wcPageVisible()) wcStartFloat();
+}
+function renderBarChart(sort){
+  var list=allGroups.slice();
+  if(sort==='count')list.sort(function(a,b){return b.count-a.count;}); else list.sort(function(a,b){return a.collocation.localeCompare(b.collocation);});
+  var top=list.slice(0,30); var max=top.length?top[0].count:1;
+  var pal=['#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#f97316','#14b8a6','#a855f7','#e11d48','#84cc16','#6366f1'];
+  document.getElementById('barList').innerHTML = top.map(function(g,i){ return '<div class="bar-row" data-k="'+g.collocation+'"><div class="bar-label" title="'+g.collocation+' ('+g.count+')">'+g.collocation+'</div><div class="bar-track"><div class="bar-fill" style="width:'+(g.count/max*100).toFixed(1)+'%;background:'+pal[i%pal.length]+'"></div></div><div class="bar-count">'+g.count+'</div></div>'; }).join('');
+  document.querySelectorAll('#barList .bar-row').forEach(function(row,idx){ row.onclick=function(){ openModal(top[idx]); }; });
 }
 
-function renderRootStats(d) {
-  var all = allAffixGroups(d);
-  var roots = all.filter(function(g){ return g.type === 'root'; });
-  var prefixes = all.filter(function(g){ return g.type === 'prefix'; });
-  var suffixes = all.filter(function(g){ return g.type === 'suffix'; });
-  function cov(list) { var s = {}; list.forEach(function(g){ g.words.forEach(function(w){ s[w.toLowerCase()] = 1; }); }); return Object.keys(s).length; }
-  var cards = [
-    { label: 'Total Vocabulary', value: d.total, sub: 'words in data.js' },
-    { label: 'Root Groups', value: roots.length, sub: cov(roots) + ' words covered' },
-    { label: 'Prefix Groups', value: prefixes.length, sub: cov(prefixes) + ' words covered' },
-    { label: 'Suffix Groups', value: suffixes.length, sub: cov(suffixes) + ' words covered' }
+function renderTable(){
+  var list=allGroups.slice();
+  if(activePrepFilter) list=list.filter(function(g){ return g.collocation===activePrepFilter; });
+  var search=document.getElementById('searchInput').value.toLowerCase();
+  if(search) list=list.filter(function(g){ return g.collocation.indexOf(search)!==-1 || g.words.some(function(w){ return w.word.toLowerCase().indexOf(search)!==-1||w.sentence.toLowerCase().indexOf(search)!==-1; }); });
+  list.sort(function(a,b){return b.count-a.count;});
+  var showing=list.slice(0,tableLimit);
+  document.getElementById('tableBody').innerHTML = showing.map(function(g){
+    var prev=g.words.slice(0,4).map(function(w){return w.word;}).join(', '); if(g.words.length>4)prev+=' +'+(g.words.length-4);
+    var bd=g.catBreakdown||{};
+    var badges=CATEGORIES.filter(function(c){return bd[c.id];}).map(function(c){ return '<span class="cat-badge" style="background:'+c.color+'20;color:'+c.color+'" title="'+c.label+'">'+c.icon+' '+bd[c.id]+'</span>'; }).join(' ');
+    return '<tr data-c="'+g.collocation+'"><td class="colloc-cell">'+g.collocation+'</td><td><b>'+g.count+'</b></td><td class="comp-cell">'+badges+'</td><td class="example-cell">'+prev+'</td><td class="example-cell">'+highlight(g.words[0].sentence, g.words[0].word.split(/\s+/)[0])+'</td></tr>';
+  }).join('');
+  document.querySelectorAll('#tableBody tr').forEach(function(tr,i){ tr.onclick=function(){ openModal(showing[i]); }; });
+  document.getElementById('tableCount').textContent='Showing '+showing.length+' of '+list.length+' groups';
+  document.getElementById('loadMore').style.display = tableLimit<list.length?'':'none';
+}
+
+function populateFilter(){
+  var sel=document.getElementById('catFilter'); sel.innerHTML='<option value="">All Prepositions</option>';
+  allGroups.slice().sort(function(a,b){return b.count-a.count;}).forEach(function(g){ var o=document.createElement('option'); o.value=g.collocation; o.textContent=g.collocation+' ('+g.count+')'; sel.appendChild(o); });
+}
+
+/* ============ Layui Modal (via layer.open) ============ */
+function openModal(group){
+  if(!window.layer){ alert('layer.js 未加载，无法打开详情'); return; }
+  var cat=CAT_MAP[group.category]||{label:group.category,color:'#7a8699'};
+  var wordSet=new Set(); group.words.forEach(function(w){ wordSet.add(w.word.toLowerCase()); });
+  var subCats=Object.keys(group.catBreakdown||{});
+  var order=CATEGORIES.map(function(c){return c.id;});
+  var byCat={};
+  group.words.forEach(function(w){ var cid=w.category||'other'; (byCat[cid]=byCat[cid]||[]).push(w); });
+  var catIds=order.filter(function(id){return byCat[id];});
+  Object.keys(byCat).forEach(function(id){ if(catIds.indexOf(id)===-1)catIds.push(id); });
+  var html='<div class="layer-body"><div class="layer-stats">'+
+    '<div class="layer-stat"><div class="l">Count</div><div class="v">'+group.count+'</div></div>'+
+    '<div class="layer-stat"><div class="l">Sub-types</div><div class="v">'+subCats.length+'</div></div>'+
+    '<div class="layer-stat"><div class="l">Words</div><div class="v">'+wordSet.size+'</div></div></div>';
+  catIds.forEach(function(cid){
+    var c=CAT_MAP[cid]||{label:'Other',color:'#7a8699'}; var items=byCat[cid];
+    html+='<div class="subcat-header"><span class="subcat-dot" style="background:'+c.color+'"></span><span class="subcat-label">'+c.label+'</span><span class="subcat-count" style="color:'+c.color+'">'+items.length+'</span></div>';
+    items.forEach(function(w){ html+='<div class="example-item" style="border-left-color:'+c.color+'"><div class="example-word" style="color:'+c.color+'">'+w.word+'</div><div class="example-sentence">'+highlight(w.sentence, w.word.split(/\s+/)[0])+'</div></div>'; });
+  });
+  html+='</div>';
+  layer.open({ type:1, title:'<b>'+group.collocation+'</b>', area:['720px','78%'], content:html, shadeClose:true });
+}
+
+/* ============ Init calls (each guarded so no cascade crash) ============ */
+try{ renderStats(); }catch(e){ console.error('renderStats failed', e); }
+try{ renderCatChart(); }catch(e){ console.error('renderCatChart failed', e); }
+try{ renderWordCloud(); }catch(e){ console.error('renderWordCloud failed', e); }
+try{ renderBarChart('count'); }catch(e){ console.error('renderBarChart failed', e); }
+try{ populateFilter(); }catch(e){ console.error('populateFilter failed', e); }
+try{ renderTable(); }catch(e){ console.error('renderTable failed', e); }
+
+/* ============ Event bindings ============ */
+document.getElementById('searchInput').addEventListener('input', function(){ tableLimit=50; renderTable(); });
+document.getElementById('catFilter').addEventListener('change', function(e){ activePrepFilter=e.target.value; tableLimit=50; renderTable(); });
+document.getElementById('loadMore').addEventListener('click', function(){ tableLimit+=50; renderTable(); });
+document.getElementById('barSort').addEventListener('click', function(e){
+  var btn=e.target.closest('button'); if(!btn)return;
+  document.querySelectorAll('#barSort button').forEach(function(b){ b.classList.remove('layui-btn'); b.classList.add('layui-btn-primary'); });
+  btn.classList.remove('layui-btn-primary'); btn.classList.add('layui-btn');
+  currentSort=btn.dataset.sort; renderBarChart(currentSort);
+});
+document.getElementById('toggleSide').addEventListener('click', function(){ document.body.classList.toggle('dash-collapsed'); });
+
+/* ============ Entry lookup + word detail (used by roots/traps/extras) ============ */
+var ENTRY_FULL={};
+(window.VOCAB||[]).forEach(function(v){ if(v&&v.word) ENTRY_FULL[String(v.word).toLowerCase()]={ word:v.word, sentence:v.sentence, meaning:v.meaning||'' }; });
+function lookupEntry(w){ var k=String(w).toLowerCase(); if(ENTRY_FULL[k])return ENTRY_FULL[k]; var cands=[k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/ed$/,''),k.replace(/d$/,'')]; for(var i=0;i<cands.length;i++){ if(cands[i]&&ENTRY_FULL[cands[i]])return ENTRY_FULL[cands[i]]; } return null; }
+/* ---- per-word profile + radar (for word detail modal) ---- */
+function syllEst(v){
+  if(v&&v.phonetic){ var g=String(v.phonetic).replace(/[ˈˌ]/g,'').match(/[aeiouəɛæɒɔʊɪuːɜ]/g); if(g&&g.length) return g.length; }
+  var w=String((v&&v.word)||'').toLowerCase(); var m=w.match(/[aeiouy]+/g); var n=m?m.length:0; if(/[^aeiou]e$/.test(w)&&n>1)n--; return Math.max(1,n);
+}
+function famSizeOf(wl){
+  var d=rootsData(); if(!d) return 0; var n=0;
+  allAffixGroups(d).forEach(function(g){ if((g.words||[]).some(function(x){ return String(x).toLowerCase()===wl; })) n+=(g.count||0); });
+  return n;
+}
+function confCount(wl){
+  var cs=(extrasData()||{}).confusables||[]; var n=0;
+  cs.forEach(function(p){ if(String(p.a).toLowerCase()===wl||String(p.b).toLowerCase()===wl) n++; });
+  return n;
+}
+function proxyScore(word, fam){
+  var w=String(word).toLowerCase(); var COMMON='etaoinshrdlucmfwypvbgkjqxz'; var lp=Math.pow(w.length,1.6); var ls=0;
+  for(var i=0;i<w.length;i++){ ls+=(COMMON.indexOf(w.charAt(i))>=0?2:1); }
+  return (ls*3+Math.min(60,fam||0))/lp*100;
+}
+function wordProfile(word){
+  var e=lookupEntry(word)||{word:word}; var wl=String(word).toLowerCase();
+  var len=String(e.word||word).replace(/\s/g,'').length;
+  var syl=syllEst(e); var fam=famSizeOf(wl); var conf=confCount(wl);
+  var commonN=Math.min(100, Math.round(proxyScore(e.word||word, fam)));
+  var norm=[ Math.min(100,Math.round(len/16*100)), Math.min(100,Math.round(syl/6*100)),
+             Math.min(100,Math.round(fam/40*100)), commonN, Math.min(100,Math.round(conf/4*100)) ];
+  var tip='<b>'+(e.word||word)+'</b><br/>词长 '+len+' 字母 · 音节 '+syl+'<br/>词族规模 '+fam+' 词 · 常用度 '+commonN+'<br/>易混词 '+conf+' 对';
+  return { word:e.word||word, norm:norm, tip:tip };
+}
+function renderWordRadar(word){
+  var chart=mkChart('wordRadar'); if(!chart) return;
+  var p=wordProfile(word);
+  chart.setOption({
+    tooltip:{ formatter:function(){ return p.tip; } },
+    radar:{ triggerEvent:false, indicator:[{name:'词长',max:100},{name:'音节',max:100},{name:'家族规模',max:100},{name:'常用度',max:100},{name:'易混词',max:100}],
+      radius:'64%', center:['50%','55%'], splitNumber:4,
+      axisName:{ color:'#475569', fontSize:11 }, splitArea:{ areaStyle:{ color:['#f8fafc','#eef2ff'] } },
+      axisLine:{ lineStyle:{ color:'#e2e8f0' } }, splitLine:{ lineStyle:{ color:'#e2e8f0' } } },
+    series:[{ type:'radar', symbolSize:4, lineStyle:{ color:'#6366f1', width:2 }, itemStyle:{ color:'#6366f1' },
+      areaStyle:{ color:'rgba(99,102,241,.25)' }, data:[{ value:p.norm, name:p.word }] }]
+  });
+}
+function openWordDetail(title,subtitle,words,notes){
+  if(!window.layer){ alert('layer.js 未加载'); return; }
+  var uniq=[], seen={}; words.forEach(function(w){ var k=String(w).toLowerCase(); if(!seen[k]){seen[k]=1;uniq.push(w);} });
+  var html='<div class="layer-body"><div class="layer-stats">'+
+    '<div class="layer-stat"><div class="l">Words</div><div class="v">'+uniq.length+'</div></div>'+
+    (subtitle?'<div class="layer-stat"><div class="l">Note</div><div class="v" style="font-size:14px">'+subtitle+'</div></div>':'')+'</div>';
+  var primary=uniq.length?uniq[0]:null;
+  var hasRadar=primary && window.echarts;
+  if(hasRadar){ html+='<div style="border:1px solid #e8edf5;border-radius:8px;padding:6px 8px 2px;margin-bottom:12px"><div style="font-size:12px;color:#64748b;font-weight:600;padding:4px 2px 0">词形画像 · '+esc(primary)+' <button type="button" class="spk spk-lg" data-say="'+esc(primary)+'" title="朗读单词">🔊</button></div><div id="wordRadar" style="width:100%;height:270px"></div></div>'; }
+  uniq.forEach(function(w){
+    var e=lookupEntry(w); var note=(notes&&notes[w])?'<span style="font-size:11px;color:#94a3b8;margin-left:8px">'+notes[w]+'</span>':'';
+    var sentHtml='', meanHtml='';
+    if(e&&e.sentence){ try{ sentHtml=highlight(String(e.sentence), String(e.word).split(/\s+/)[0]); }catch(err){ sentHtml=String(e.sentence); } }
+    if(e&&e.meaning) meanHtml='<div class="example-meaning">'+e.meaning+'</div>';
+    var wSpk='<button type="button" class="spk" data-say="'+esc(w)+'" title="朗读">🔊</button>';
+    var sSpk=(e&&e.sentence)?'<button type="button" class="spk" data-say="'+esc(e.sentence)+'" title="朗读例句">🔊</button>':'';
+    html+='<div class="example-item" style="border-left-color:#1e9fff"><div class="example-word" style="color:#1e293b">'+w+wSpk+note+'</div>'+(sentHtml?'<div class="example-sentence">'+sentHtml+' '+sSpk+'</div>'+meanHtml:'<div class="example-sentence" style="color:#94a3b8">（词库中未找到例句）</div>')+'</div>';
+  });
+  html+='</div>';
+  layer.open({ type:1, title:'<b>'+title+'</b>', area:['680px','78%'], content:html, shadeClose:true,
+    success:function(){ if(hasRadar){ try{ renderWordRadar(primary); }catch(err){ console.error('radar failed', err); } } } });
+}
+
+/* ============ Page switcher (nav) ============ */
+function switchPage(page){
+  ['overview','roots','traps','wordweb','soundlab','errorlab','practice','review'].forEach(function(p){
+    var el=document.getElementById('page-'+p); if(el) el.classList.toggle('active', p===page);
+  });
+  document.querySelectorAll('.layui-nav-tree .layui-nav-item').forEach(function(li){
+    li.classList.toggle('layui-this', li.dataset.page===page);
+  });
+  if(page==='roots') renderRootsPage(true);
+  if(page==='traps') renderTrapsPage(true);
+  if(page==='wordweb') renderWordWeb();
+  if(page==='soundlab') renderSoundLab();
+  if(page==='errorlab') renderErrorLab();
+  if(page==='practice') renderPractice();
+  if(page==='review') renderReview();
+  if(page!=='overview'){ wcStopFloat(); }
+  else { wcStartFloat(); }
+  try{ history.replaceState(null,'','#'+page); }catch(err){}
+  var body=document.querySelector('.layui-body'); if(body) body.scrollTop=0;
+}
+document.querySelectorAll('.layui-nav-tree .layui-nav-item').forEach(function(li){
+  var a=li.querySelector('a'); if(a) a.addEventListener('click', function(e){ e.preventDefault(); switchPage(li.dataset.page); });
+});
+document.getElementById('homeLink').addEventListener('click', function(){ switchPage('overview'); });
+
+/* ============ Roots page logic (unchanged from before) ============ */
+var ROOT_COLORS={root:'#6366f1',prefix:'#f59e0b',suffix:'#10b981'};
+var ROOT_TYPE_LABEL={root:'词根',prefix:'前缀',suffix:'后缀'};
+var rootTypeChart=null, rootTypeFilter='all', rootSearch='', rootLimit=50, rootsRendered=false;
+function rootsData(){ return window.VOCAB_ROOTS||null; }
+function allAffixGroups(d){ return [].concat(d.groups||[],d.suffixGroups||[]); }
+function renderRootsPage(force){
+  var d=rootsData();
+  if(!d){ document.getElementById('rootStatsGrid').innerHTML=''; document.getElementById('rootTableBody').innerHTML='<tr><td colspan="6" style="padding:20px;color:#b91c1c">未加载 js/roots.js（请先运行 node tools/gen_roots.py --write 并部署）</td></tr>'; return; }
+  if(rootsRendered&&!force)return; rootsRendered=true;
+  renderRootStats(d); renderRootTypeChart(d); renderSankey(); renderRootBars(d); renderRootTable(d);
+}
+function renderRootStats(d){
+  var all=allAffixGroups(d);
+  var roots=all.filter(function(g){return g.type==='root';}), prefixes=all.filter(function(g){return g.type==='prefix';}), suffixes=all.filter(function(g){return g.type==='suffix';});
+  function cov(l){ var s={}; l.forEach(function(g){ g.words.forEach(function(w){ s[w.toLowerCase()]=1; }); }); return Object.keys(s).length; }
+  var cards=[
+    {label:'Total Vocabulary',value:d.total,sub:'words in data.js'},
+    {label:'Root Groups',value:roots.length,sub:cov(roots)+' words covered'},
+    {label:'Prefix Groups',value:prefixes.length,sub:cov(prefixes)+' words covered'},
+    {label:'Suffix Groups',value:suffixes.length,sub:cov(suffixes)+' words covered'}
   ];
-  document.getElementById('rootStatsGrid').innerHTML = cards.map(function(s) {
-    return '<div class="stat-card"><div class="stat-label">' + s.label + '</div><div class="stat-value">' + Number(s.value).toLocaleString() + '</div><div class="stat-sub">' + s.sub + '</div></div>';
+  document.getElementById('rootStatsGrid').innerHTML=cards.map(function(s){ return '<div class="layui-col-md3"><div class="layui-card"><div class="layui-card-body stat-card"><div class="lbl">'+s.label+'</div><div class="val">'+Number(s.value).toLocaleString()+'</div><div class="sub">'+s.sub+'</div></div></div></div>'; }).join('');
+}
+function renderRootTypeChart(d){
+  var all=allAffixGroups(d); var sets={root:{},prefix:{},suffix:{}};
+  all.forEach(function(g){ (g.words||[]).forEach(function(w){ sets[g.type]&&(sets[g.type][w.toLowerCase()]=1); }); });
+  var r=Object.keys(sets.root).filter(function(w){return !sets.prefix[w]&&!sets.suffix[w];});
+  var p=Object.keys(sets.prefix).filter(function(w){return !sets.root[w]&&!sets.suffix[w];});
+  var s=Object.keys(sets.suffix).filter(function(w){return !sets.root[w]&&!sets.prefix[w];});
+  var labels=['仅词根','仅前缀','仅后缀']; var data=[r.length,p.length,s.length]; var colors=[ROOT_COLORS.root,ROOT_COLORS.prefix,ROOT_COLORS.suffix];
+  if(!window.Chart){ document.getElementById('rootTypePills').innerHTML='<span style="color:#b91c1c">未加载 Chart.js</span>'; return; }
+  if(rootTypeChart)rootTypeChart.destroy();
+  rootTypeChart=new Chart(document.getElementById('rootTypeChart'),{ type:'doughnut', data:{labels:labels,datasets:[{data:data,backgroundColor:colors,borderWidth:2,borderColor:'#fff',hoverOffset:6}]}, options:{ responsive:true, maintainAspectRatio:false, cutout:'60%', onClick:function(evt,els){ if(!els||!els.length)return; var t=['root','prefix','suffix'][els[0].index]; openTypeGroupDetail(t,d); }, plugins:{legend:{position:'bottom',labels:{padding:12,font:{size:11}}}} } });
+  document.getElementById('rootTypePills').innerHTML=labels.map(function(l,i){ return '<button class="pill" data-type="'+['root','prefix','suffix'][i]+'"><span class="dot" style="background:'+colors[i]+'"></span>'+l+' '+data[i]+'</button>'; }).join('');
+  document.querySelectorAll('#rootTypePills .pill').forEach(function(pl){ pl.onclick=function(){ openTypeGroupDetail(pl.dataset.type,d); }; });
+}
+function openTypeGroupDetail(type,d){ var list=allAffixGroups(d).filter(function(g){return g.type===type;}); var words=[]; list.forEach(function(g){ words=words.concat(g.words||[]); }); openWordDetail(ROOT_TYPE_LABEL[type]+' 覆盖的全部单词（'+type+'）',list.length+' 组',words,null); }
+function renderSankey(){
+  var el=document.getElementById('rootSankey'); if(!el) return;
+  var sk=(extrasData()||{}).sankey||{nodes:[],links:[]};
+  if(!window.echarts){ notReady('rootSankey','未加载 ECharts（CDN 不可达）。'); return; }
+  if(!sk.links||!sk.links.length){ notReady('rootSankey','未加载 js/extras.js 构词流向数据（请运行 node tools/gen_extras.js）。'); return; }
+  var chart=mkChart('rootSankey'); if(!chart) return;
+  chart.setOption({
+    tooltip:{ trigger:'item', triggerOn:'mousemove', formatter:function(p){ return p.dataType==='edge'?(p.data.source+' → '+p.data.target+'（'+p.data.value+'）'):('<b>'+p.name+'</b>'); } },
+    series:[{ type:'sankey', left:16, right:140, top:16, bottom:16, nodeWidth:16, nodeGap:10,
+      draggable:true, emphasis:{ focus:'adjacency' },
+      lineStyle:{ color:'gradient', curveness:0.5, opacity:0.42 },
+      label:{ fontSize:11, color:'#334155' },
+      levels:[{ depth:0, itemStyle:{color:'#6366f1'} },{ depth:1, itemStyle:{color:'#f59e0b'} },{ depth:2, itemStyle:{color:'#10b981'} }],
+      data:sk.nodes, links:sk.links }]
+  });
+}
+function rootList(d){ var list=allAffixGroups(d).slice(); if(rootTypeFilter!=='all')list=list.filter(function(g){return g.type===rootTypeFilter;}); if(rootSearch){ var s=rootSearch.toLowerCase(); list=list.filter(function(g){ return g.form.indexOf(s)!==-1||(g.gloss||'').indexOf(s)!==-1||g.words.some(function(w){return w.toLowerCase().indexOf(s)!==-1;}); }); } list.sort(function(a,b){return b.count-a.count;}); return list; }
+function posLabel(g){ if(g.type!=='suffix')return g.source||''; var m={n:'名词',v:'动词',adj:'形容词',adv:'副词'}; return m[g.source]||g.source||''; }
+function lengthBars(ld){ if(!ld)return '—'; var keys=['3-5','6-8','9-11','12+']; var max=Math.max.apply(null,keys.map(function(k){return ld[k]||0;}))||1; return keys.map(function(k){ var v=ld[k]||0; if(!v)return ''; var w=Math.max(3,Math.round(v/max*34)); return '<span title="'+k+' 字母：'+v+' 词" style="display:inline-block;background:#6366f1;opacity:.75;height:9px;width:'+w+'px;border-radius:2px;margin-right:3px;vertical-align:middle"></span>'; }).join('')+'<span style="margin-left:4px">'+g_total(ld)+'</span>'; }
+function g_total(ld){ return (ld['3-5']||0)+(ld['6-8']||0)+(ld['9-11']||0)+(ld['12+']||0); }
+function renderRootBars(d){
+  var top=rootList(d).slice(0,20); var max=top.length?top[0].count:1;
+  document.getElementById('rootBarList').innerHTML = top.map(function(g){
+    return '<div class="bar-row" data-f="'+g.form+'"><div class="bar-label" title="'+g.form+' — '+g.gloss+'">'+g.form+'<span style="font-size:11px;color:#94a3b8;margin-left:6px">'+(g.gloss||'')+'</span></div><div class="bar-track"><div class="bar-fill" style="width:'+(g.count/max*100).toFixed(1)+'%;background:'+(ROOT_COLORS[g.type]||'#7a8699')+'"></div></div><div class="bar-count">'+g.count+'</div></div>';
   }).join('');
+  document.querySelectorAll('#rootBarList .bar-row').forEach(function(row,i){ row.onclick=function(){ var g=top[i]; openWordDetail(g.form+'  ·  '+(g.gloss||ROOT_TYPE_LABEL[g.type]), g.count+' 个词', g.words||[], null); }; });
 }
-
-function renderRootTypeChart(d) {
-  var all = allAffixGroups(d);
-  var sets = { root: {}, prefix: {}, suffix: {} };
-  all.forEach(function(g) {
-    (g.words || []).forEach(function(w){ sets[g.type] && (sets[g.type][w.toLowerCase()] = 1); });
-  });
-  var rootOnly = Object.keys(sets.root).filter(function(w){ return !sets.prefix[w] && !sets.suffix[w]; });
-  var prefixOnly = Object.keys(sets.prefix).filter(function(w){ return !sets.root[w] && !sets.suffix[w]; });
-  var suffixOnly = Object.keys(sets.suffix).filter(function(w){ return !sets.root[w] && !sets.prefix[w]; });
-  var labels = ['仅词根', '仅前缀', '仅后缀'];
-  var data = [rootOnly.length, prefixOnly.length, suffixOnly.length];
-  var colors = [ROOT_COLORS.root, ROOT_COLORS.prefix, ROOT_COLORS.suffix];
-
-  if (rootTypeChart) rootTypeChart.destroy();
-  var el = document.getElementById('rootTypeChart');
-  if (window.Chart && el) {
-    rootTypeChart = new Chart(el, {
-      type: 'doughnut',
-      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }] },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '60%', onClick: function(evt, els) {
-          if (!els || !els.length) return;
-          var i = els[0].index;
-          var typeMap = ['root', 'prefix', 'suffix'];
-          openTypeGroupDetail(typeMap[i], d);
-        },
-        plugins: { legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } } } }
-    });
-  }
-  document.getElementById('rootTypePills').innerHTML = labels.map(function(l, i) {
-    return '<button class="pill" data-type="' + ['root','prefix','suffix'][i] + '"><span class="dot" style="background:' + colors[i] + '"></span>' + l + ' ' + data[i] + '</button>';
+function renderRootTable(d){
+  var list=rootList(d); var showing=list.slice(0,rootLimit);
+  document.getElementById('rootTableBody').innerHTML = showing.map(function(g){
+    var color=ROOT_COLORS[g.type]||'#7a8699';
+    return '<tr data-f="'+g.form+'"><td class="colloc-cell">'+g.form+'</td><td><span class="cat-badge" style="background:'+color+'20;color:'+color+'">'+(ROOT_TYPE_LABEL[g.type]||g.type)+'</span></td><td>'+(g.gloss||'—')+' <span style="color:#94a3b8;font-size:11px">'+posLabel(g)+'</span></td><td><b>'+g.count+'</b></td><td style="white-space:nowrap;font-size:12px;color:#5c6a80">'+lengthBars(g.lengthDist)+'</td><td class="example-cell">'+(g.words||[]).slice(0,10).join(', ')+((g.words||[]).length>10?' +'+(g.words.length-10):'')+'</td></tr>';
   }).join('');
-  document.querySelectorAll('#rootTypePills .pill').forEach(function(p){
-    p.onclick = function(){ openTypeGroupDetail(p.dataset.type, d); };
-  });
+  document.querySelectorAll('#rootTableBody tr').forEach(function(tr,i){ tr.onclick=function(){ var g=showing[i]; openWordDetail(g.form+'  ·  '+(g.gloss||ROOT_TYPE_LABEL[g.type]), g.count+' 个词', g.words||[], null); }; });
+  document.getElementById('rootTableCount').textContent='Showing '+showing.length+' of '+list.length+' groups';
+  document.getElementById('rootLoadMore').style.display=rootLimit<list.length?'':'none';
 }
-
-function openTypeGroupDetail(type, d) {
-  var list = allAffixGroups(d).filter(function(g){ return g.type === type; });
-  var words = [];
-  list.forEach(function(g){ words = words.concat(g.words || []); });
-  openWordDetail(ROOT_TYPE_LABEL[type] + ' 覆盖的全部单词（' + type + '）', list.length + ' 组', words, null);
-}
-
-function rootList(d) {
-  var list = allAffixGroups(d).slice();
-  if (rootTypeFilter !== 'all') list = list.filter(function(g){ return g.type === rootTypeFilter; });
-  if (rootSearch) {
-    var s = rootSearch.toLowerCase();
-    list = list.filter(function(g){
-      return g.form.indexOf(s) !== -1 || (g.gloss || '').indexOf(s) !== -1 ||
-        g.words.some(function(w){ return w.toLowerCase().indexOf(s) !== -1; });
-    });
-  }
-  list.sort(function(a, b){ return b.count - a.count; });
-  return list;
-}
-
-function posLabel(g) {
-  if (g.type !== 'suffix') return g.source || '';
-  var m = { n: '名词', v: '动词', adj: '形容词', adv: '副词' };
-  return m[g.source] || g.source || '';
-}
-
-function lengthBars(ld) {
-  if (!ld) return '—';
-  var keys = ['3-5', '6-8', '9-11', '12+'];
-  var max = Math.max.apply(null, keys.map(function(k){ return ld[k] || 0; })) || 1;
-  return keys.map(function(k) {
-    var v = ld[k] || 0;
-    if (!v) return '';
-    var w = Math.max(3, Math.round(v / max * 34));
-    return '<span title="' + k + ' 字母：' + v + ' 词" style="display:inline-block;background:#6366f1;opacity:.75;height:9px;width:' + w + 'px;border-radius:2px;margin-right:3px;vertical-align:middle"></span>';
-  }).join('') + '<span style="margin-left:4px">' + g_total(ld) + '</span>';
-}
-
-function g_total(ld) {
-  return (ld['3-5'] || 0) + (ld['6-8'] || 0) + (ld['9-11'] || 0) + (ld['12+'] || 0);
-}
-
-function renderRootBars(d) {
-  var top = rootList(d).slice(0, 20);
-  var max = top.length ? top[0].count : 1;
-  var el = document.getElementById('rootBarList');
-  el.innerHTML = '';
-  top.forEach(function(g) {
-    var row = document.createElement('div');
-    row.className = 'bar-row';
-    row.style.cursor = 'pointer';
-    row.innerHTML = '<div class="bar-label" title="' + g.form + ' — ' + g.gloss + '">' + g.form +
-      '<span style="font-size:11px;color:#94a3b8;margin-left:6px">' + (g.gloss || '') + '</span></div>' +
-      '<div class="bar-track"><div class="bar-fill" style="width:' + (g.count / max * 100).toFixed(1) + '%;background:' + (ROOT_COLORS[g.type] || '#64748b') + '"></div></div>' +
-      '<div class="bar-count">' + g.count + '</div>';
-    row.onclick = function(){ openWordDetail(g.form + '  ·  ' + (g.gloss || ROOT_TYPE_LABEL[g.type]), g.count + ' 个词', g.words || [], null); };
-    el.appendChild(row);
-  });
-}
-
-function renderRootTable(d) {
-  var list = rootList(d);
-  var body = document.getElementById('rootTableBody');
-  body.innerHTML = '';
-  var showing = list.slice(0, rootLimit);
-  showing.forEach(function(g) {
-    var color = ROOT_COLORS[g.type] || '#64748b';
-    var tr = document.createElement('tr');
-    tr.style.cursor = 'pointer';
-    tr.onclick = function(){ openWordDetail(g.form + '  ·  ' + (g.gloss || ROOT_TYPE_LABEL[g.type]), g.count + ' 个词', g.words || [], null); };
-    tr.innerHTML = '<td class="collocation-cell">' + g.form + '</td>' +
-      '<td><span class="cat-badge" style="background:' + color + '20;color:' + color + '">' + (ROOT_TYPE_LABEL[g.type] || g.type) + '</span></td>' +
-      '<td>' + (g.gloss || '—') + ' <span style="color:#94a3b8;font-size:11px">' + posLabel(g) + '</span></td>' +
-      '<td><strong>' + g.count + '</strong></td>' +
-      '<td style="white-space:nowrap;font-size:12px;color:#64748b">' + lengthBars(g.lengthDist) + '</td>' +
-      '<td class="example-cell">' + (g.words || []).slice(0, 10).join(', ') + ((g.words || []).length > 10 ? ' +' + (g.words.length - 10) : '') + '</td>';
-    body.appendChild(tr);
-  });
-  document.getElementById('rootTableCount').textContent = 'Showing ' + showing.length + ' of ' + list.length + ' groups';
-  document.getElementById('rootLoadMore').style.display = rootLimit < list.length ? '' : 'none';
-}
-
-document.getElementById('rootTypeFilter').addEventListener('click', function(e) {
-  var btn = e.target.closest('button');
-  if (!btn) return;
-  document.querySelectorAll('#rootTypeFilter button').forEach(function(b){ b.classList.remove('active'); });
-  btn.classList.add('active');
-  rootTypeFilter = btn.dataset.type;
-  var d = rootsData();
-  if (d) { renderRootBars(d); renderRootTable(d); }
+document.getElementById('rootTypeFilter').addEventListener('click', function(e){
+  var btn=e.target.closest('button'); if(!btn)return;
+  document.querySelectorAll('#rootTypeFilter button').forEach(function(b){ b.classList.remove('layui-btn'); b.classList.add('layui-btn-primary'); });
+  btn.classList.remove('layui-btn-primary'); btn.classList.add('layui-btn');
+  rootTypeFilter=btn.dataset.type; var d=rootsData(); if(d){ renderRootBars(d); renderRootTable(d); }
 });
-document.getElementById('rootTypeSelect').addEventListener('change', function(e) {
-  rootTypeFilter = e.target.value || 'all';
-  rootLimit = 50;
-  var d = rootsData();
-  if (d) { renderRootBars(d); renderRootTable(d); }
-});
-document.getElementById('rootSearchInput').addEventListener('input', function(e) {
-  rootSearch = e.target.value.trim();
-  rootLimit = 50;
-  var d = rootsData();
-  if (d) { renderRootBars(d); renderRootTable(d); }
-});
-document.getElementById('rootLoadMore').addEventListener('click', function() {
-  rootLimit += 50;
-  var d = rootsData();
-  if (d) renderRootTable(d);
-});
+document.getElementById('rootTypeSelect').addEventListener('change', function(e){ rootTypeFilter=e.target.value||'all'; rootLimit=50; var d=rootsData(); if(d){ renderRootBars(d); renderRootTable(d); } });
+document.getElementById('rootSearchInput').addEventListener('input', function(e){ rootSearch=e.target.value.trim(); rootLimit=50; var d=rootsData(); if(d){ renderRootBars(d); renderRootTable(d); } });
+document.getElementById('rootLoadMore').addEventListener('click', function(){ rootLimit+=50; var d=rootsData(); if(d) renderRootTable(d); });
 
-// ============ Spelling Traps 页 ============
-var TRAP_COLORS = { '双字母': '#ef4444', '不发音': '#8b5cf6', '易错组合': '#f59e0b' };
-var trapTypeChart = null;
-var trapFilter = '';
-var trapSearch = '';
-var trapsRendered = false;
-
-function trapsData() { return (rootsData() || {}).trapGroups || []; }
-
-function renderTrapsPage(force) {
-  var gs = trapsData();
-  if (trapsRendered && !force) return;
-  trapsRendered = true;
-  renderTrapStats(gs);
-  renderTrapChart(gs);
-  renderTrapBars(gs);
-  populateTrapFilter(gs);
-  renderTrapTable(gs);
+/* ============ Traps page logic ============ */
+var TRAP_COLORS={'双字母':'#ef4444','不发音':'#8b5cf6','易错组合':'#f59e0b'};
+var trapTypeChart=null, trapFilter='', trapSearch='', trapsRendered=false;
+function trapsData(){ return (rootsData()||{}).trapGroups||[]; }
+function renderTrapsPage(force){
+  var gs=trapsData();
+  if(trapsRendered&&!force)return; trapsRendered=true;
+  renderTrapStats(gs); renderTrapChart(gs); renderTrapBars(gs); populateTrapFilter(gs); renderTrapTable(gs);
 }
-
-function renderTrapStats(gs) {
-  var all = {};
-  gs.forEach(function(g){ (g.words || []).forEach(function(w){ all[w.toLowerCase()] = 1; }); });
-  var cards = [
-    { label: 'Trap Groups', value: gs.length, sub: '双字母 / 不发音 / 易错组合' },
-    { label: 'Trap Words', value: Object.keys(all).length, sub: 'words flagged' },
-    { label: 'Coverage', value: ((Object.keys(all).length / 8000) * 100).toFixed(1) + '%', sub: 'of vocabulary' }
+function renderTrapStats(gs){
+  var all={}; gs.forEach(function(g){ (g.words||[]).forEach(function(w){ all[w.toLowerCase()]=1; }); });
+  var cards=[
+    {label:'Trap Groups',value:gs.length,sub:'双字母 / 不发音 / 易错组合'},
+    {label:'Trap Words',value:Object.keys(all).length,sub:'words flagged'},
+    {label:'Coverage',value:((Object.keys(all).length/8000)*100).toFixed(1)+'%',sub:'of vocabulary'}
   ];
-  document.getElementById('trapStatsGrid').innerHTML = cards.map(function(s) {
-    return '<div class="stat-card"><div class="stat-label">' + s.label + '</div><div class="stat-value">' + s.value + '</div><div class="stat-sub">' + s.sub + '</div></div>';
-  }).join('');
+  document.getElementById('trapStatsGrid').innerHTML=cards.map(function(s){ return '<div class="layui-col-md4"><div class="layui-card"><div class="layui-card-body stat-card"><div class="lbl">'+s.label+'</div><div class="val">'+s.value+'</div><div class="sub">'+s.sub+'</div></div></div></div>'; }).join('');
 }
+function renderTrapChart(gs){
+  if(!window.Chart){ document.getElementById('trapTypePills').innerHTML='<span style="color:#b91c1c">未加载 Chart.js</span>'; return; }
+  var labels=gs.map(function(g){return g.form;}); var data=gs.map(function(g){return g.count;}); var colors=gs.map(function(g){return TRAP_COLORS[g.form]||'#7a8699';});
+  if(trapTypeChart)trapTypeChart.destroy();
+  trapTypeChart=new Chart(document.getElementById('trapTypeChart'),{ type:'doughnut', data:{labels:labels,datasets:[{data:data,backgroundColor:colors,borderWidth:2,borderColor:'#fff',hoverOffset:6}]}, options:{ responsive:true, maintainAspectRatio:false, cutout:'60%', onClick:function(evt,els){ if(!els||!els.length)return; var g=gs[els[0].index]; openWordDetail(g.form+' 拼写陷阱',g.count+' 个词',g.words||[],g.notes||null); }, plugins:{legend:{position:'bottom',labels:{padding:12,font:{size:11}}}} } });
+  document.getElementById('trapTypePills').innerHTML=gs.map(function(g){ return '<button class="pill" data-form="'+g.form+'"><span class="dot" style="background:'+(TRAP_COLORS[g.form]||'#7a8699')+'"></span>'+g.form+' '+g.count+'</button>'; }).join('');
+  document.querySelectorAll('#trapTypePills .pill').forEach(function(pl){ pl.onclick=function(){ var g=gs.filter(function(x){return x.form===pl.dataset.form;})[0]; if(g)openWordDetail(g.form+' 拼写陷阱',g.count+' 个词',g.words||[],g.notes||null); }; });
+}
+function renderTrapBars(gs){
+  var rows=[]; gs.forEach(function(g){ (g.words||[]).forEach(function(w){ rows.push({word:w,t:g.form,note:(g.notes||{})[w]||''}); }); });
+  if(trapFilter) rows=rows.filter(function(r){return r.t===trapFilter;});
+  rows=rows.slice(0,20);
+  document.getElementById('trapBarList').innerHTML = rows.length? rows.map(function(r){ return '<div class="bar-row"><div class="bar-label">'+r.word+'<span style="font-size:11px;color:#94a3b8;margin-left:8px">'+r.note+'</span></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:'+(TRAP_COLORS[r.t]||'#7a8699')+'"></div></div><div class="bar-count" style="font-size:11px">'+r.t+'</div></div>'; }).join('') : '<div style="padding:16px;color:#94a3b8">无数据</div>';
+  document.querySelectorAll('#trapBarList .bar-row').forEach(function(row,i){ row.onclick=function(){ var r=rows[i]; openWordDetail(r.word, r.t+' · '+r.note, [r.word], null); }; });
+}
+function populateTrapFilter(gs){ document.getElementById('trapTypeSelect').innerHTML='<option value="">All Traps</option>'+gs.map(function(g){ return '<option value="'+g.form+'">'+g.form+' ('+g.count+')</option>'; }).join(''); }
+function renderTrapTable(gs){
+  var rows=[]; gs.forEach(function(g){ if(trapFilter&&g.form!==trapFilter)return; (g.words||[]).forEach(function(w){ rows.push({word:w,t:g.form,note:(g.notes||{})[w]||''}); }); });
+  if(trapSearch){ var s=trapSearch.toLowerCase(); rows=rows.filter(function(r){ return r.word.toLowerCase().indexOf(s)!==-1||r.note.toLowerCase().indexOf(s)!==-1; }); }
+  var rowsShow=rows.slice(0,200);
+  document.getElementById('trapTableBody').innerHTML=rowsShow.map(function(r){
+    var e=lookupEntry(r.word); var sentCell='—';
+    if(e&&e.sentence){ try{ sentCell=highlight(String(e.sentence),String(e.word).split(/\s+/)[0]); }catch(err){ sentCell=String(e.sentence); } }
+    return '<tr><td class="colloc-cell">'+r.word+'</td><td><span class="cat-badge" style="background:'+(TRAP_COLORS[r.t]||'#7a8699')+'20;color:'+(TRAP_COLORS[r.t]||'#7a8699')+'">'+r.t+'</span></td><td>'+r.note+'</td><td class="example-cell">'+(e&&e.meaning?String(e.meaning).slice(0,60):'—')+'</td><td class="example-cell">'+sentCell+'</td></tr>';
+  }).join('');
+  document.querySelectorAll('#trapTableBody tr').forEach(function(tr,i){ tr.onclick=function(){ var r=rowsShow[i]; openWordDetail(r.word,r.t+' · '+r.note,[r.word],null); }; });
+  document.getElementById('trapTableCount').textContent='Showing '+Math.min(rows.length,200)+' of '+rows.length+' trap words';
+}
+document.getElementById('trapTypeSelect').addEventListener('change', function(e){ trapFilter=e.target.value||''; renderTrapBars(trapsData()); renderTrapTable(trapsData()); });
+document.getElementById('trapSearchInput').addEventListener('input', function(e){ trapSearch=e.target.value.trim(); renderTrapTable(trapsData()); });
 
-function renderTrapChart(gs) {
-  var labels = gs.map(function(g){ return g.form; });
-  var data = gs.map(function(g){ return g.count; });
-  var colors = gs.map(function(g){ return TRAP_COLORS[g.form] || '#64748b'; });
-  if (trapTypeChart) trapTypeChart.destroy();
-  var el = document.getElementById('trapTypeChart');
-  if (window.Chart && el) {
-    trapTypeChart = new Chart(el, {
-      type: 'doughnut',
-      data: { labels: labels, datasets: [{ data: data, backgroundColor: colors, borderWidth: 2, borderColor: '#fff', hoverOffset: 6 }] },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '60%',
-        onClick: function(evt, els) {
-          if (!els || !els.length) return;
-          var g = gs[els[0].index];
-          openWordDetail(g.form + ' 拼写陷阱', g.count + ' 个词', g.words || [], g.notes || null);
-        },
-        plugins: { legend: { position: 'bottom', labels: { padding: 12, font: { size: 11 } } } } }
+/* ============ Extras: Word Web / Sound Lab / Error Lab ============ */
+function extrasData(){ return window.VOCAB_EXTRAS||null; }
+var EC = (typeof EC==='object' && EC) ? EC : [];
+function mkChart(domId){ if(!window.echarts)return null; var el=document.getElementById(domId); if(!el)return null; var inst=(echarts.getInstanceByDom&&echarts.getInstanceByDom(el))||echarts.init(el); if(!Array.isArray(EC))EC=[]; if(EC.indexOf(inst)===-1)EC.push(inst); return inst; }
+function notReady(id,msg){ var el=document.getElementById(id); if(el)el.innerHTML='<div style="padding:24px;color:#b91c1c;font-size:13px">'+msg+'</div>'; }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];}); }
+
+function renderWordWeb(){
+  var d=extrasData();
+  if(!d){ notReady('wordWebChart','未加载 js/extras.js（请运行 node tools/gen_extras.js 并部署）'); notReady('confuseGrid','未加载 js/extras.js'); return; }
+  var wf=d.wordFamilies||{nodes:[],links:[]};
+  var nWords=wf.nodes.filter(function(n){return n.category===3;}).length;
+  var nRoots=wf.nodes.filter(function(n){return n.category!==3;}).length;
+  document.getElementById('webStats').innerHTML=[
+    {val:nRoots,lbl:'Family Centers'},{val:nWords,lbl:'Linked Words'},{val:wf.links.length,lbl:'Connections'},{val:d.confusables.length,lbl:'Confusable Pairs'}
+  ].map(function(s){ return '<div class="layui-col-md3"><div class="layui-card"><div class="layui-card-body stat-card"><div class="val">'+s.val+'</div><div class="lbl">'+s.lbl+'</div></div></div></div>'; }).join('');
+
+  if(!window.echarts) notReady('wordWebChart','未加载 ECharts（CDN 不可达）。下方易混词对仍可用。');
+  else {
+    var chart=mkChart('wordWebChart');
+    if(chart)chart.setOption({
+      tooltip:{ formatter:function(p){ if(p.dataType==='edge')return ''; if(p.data.gloss)return '<b>'+esc(p.data.name)+'</b><br/>'+esc(p.data.gloss); return '<b>'+esc(p.data.name)+'</b>'+(p.data.cat?'<br/>'+esc(p.data.cat):''); } },
+      legend:{ show:false },
+      series:[{ type:'graph', layout:'force', roam:true, draggable:true,
+        label:{ show:true, position:'right', fontSize:11, formatter:function(p){ return p.data.category===3?'':p.data.name; } },
+        force:{ repulsion:120, edgeLength:[40,90], gravity:0.06 },
+        categories:[{name:'Root',itemStyle:{color:'#6366f1'}},{name:'Prefix',itemStyle:{color:'#f59e0b'}},{name:'Suffix',itemStyle:{color:'#10b981'}},{name:'Word',itemStyle:{color:'#94a3b8'}}],
+        lineStyle:{ color:'source', curveness:0.15, opacity:0.45 },
+        emphasis:{ focus:'adjacency', lineStyle:{width:2} },
+        data:wf.nodes, links:wf.links }]
     });
   }
-  document.getElementById('trapTypePills').innerHTML = gs.map(function(g) {
-    return '<button class="pill" data-form="' + g.form + '"><span class="dot" style="background:' + (TRAP_COLORS[g.form] || '#64748b') + '"></span>' + g.form + ' ' + g.count + '</button>';
-  }).join('');
-  document.querySelectorAll('#trapTypePills .pill').forEach(function(p){
-    p.onclick = function(){
-      var g = gs.filter(function(x){ return x.form === p.dataset.form; })[0];
-      if (g) openWordDetail(g.form + ' 拼写陷阱', g.count + ' 个词', g.words || [], g.notes || null);
-    };
-  });
-}
-
-function renderTrapBars(gs) {
-  var rows = [];
-  gs.forEach(function(g){ (g.words || []).forEach(function(w){ rows.push({ word: w, t: g.form, note: (g.notes || {})[w] || '' }); }); });
-  if (trapFilter) rows = rows.filter(function(r){ return r.t === trapFilter; });
-  rows = rows.slice(0, 20);
-  var el = document.getElementById('trapBarList');
-  el.innerHTML = '';
-  if (!rows.length) { el.innerHTML = '<div style="padding:16px;color:#94a3b8">无数据</div>'; return; }
-  rows.forEach(function(r) {
-    var row = document.createElement('div');
-    row.className = 'bar-row';
-    row.style.cursor = 'pointer';
-    row.innerHTML = '<div class="bar-label">' + r.word + '<span style="font-size:11px;color:#94a3b8;margin-left:8px">' + r.note + '</span></div>' +
-      '<div class="bar-track"><div class="bar-fill" style="width:100%;background:' + (TRAP_COLORS[r.t] || '#64748b') + '"></div></div>' +
-      '<div class="bar-count" style="font-size:11px">' + r.t + '</div>';
-    row.onclick = function(){ openWordDetail(r.word, r.t + ' · ' + r.note, [r.word], null); };
-    el.appendChild(row);
-  });
-}
-
-function populateTrapFilter(gs) {
-  var sel = document.getElementById('trapTypeSelect');
-  sel.innerHTML = '<option value="">All Traps</option>' + gs.map(function(g){
-    return '<option value="' + g.form + '">' + g.form + ' (' + g.count + ')</option>';
+  document.getElementById('confuseGrid').innerHTML=(d.confusables||[]).map(function(p){
+    return '<div class="pair-card"><div class="pair-head"><span class="pair-word">'+esc(p.a)+'</span><span class="pair-vs">vs</span><span class="pair-word">'+esc(p.b)+'</span></div><div class="pair-meanings"><span>'+esc(p.aMean)+'</span><span>'+esc(p.bMean)+'</span></div><div class="pair-tip">'+esc(p.tip)+'</div></div>';
   }).join('');
 }
 
-function renderTrapTable(gs) {
-  var rows = [];
-  gs.forEach(function(g){
-    if (trapFilter && g.form !== trapFilter) return;
-    (g.words || []).forEach(function(w){ rows.push({ word: w, t: g.form, note: (g.notes || {})[w] || '' }); });
+var boxMetric='length';
+function renderBoxplot(metric){
+  if(metric) boxMetric=metric;
+  var el=document.getElementById('boxChart'); if(!el) return;
+  if(!window.echarts){ notReady('boxChart','未加载 ECharts（CDN 不可达）。'); return; }
+  var bp=(extrasData()||{}).boxplot||{cats:[],length:[],syll:[]};
+  if(!bp.cats||!bp.cats.length){ notReady('boxChart','未加载 js/extras.js 分布数据（请运行 node tools/gen_extras.js）。'); return; }
+  var chart=mkChart('boxChart'); if(!chart) return;
+  var data=(boxMetric==='syll')?bp.syll:bp.length;
+  var yName=(boxMetric==='syll')?'音节数':'字母数';
+  chart.setOption({
+    tooltip:{ trigger:'item', formatter:function(p){ if(p.name==='')return ''; return '<b>'+p.name+'</b><br/>上须 '+p.value[5]+' · Q3 '+p.value[4]+'<br/>中位 '+p.value[3]+' · Q1 '+p.value[2]+'<br/>下须 '+p.value[1]; } },
+    grid:{left:60,right:30,top:30,bottom:96},
+    xAxis:{ type:'category', data:bp.cats, axisLabel:{ interval:0, rotate:38, fontSize:10, color:'#475569' }, axisTick:{alignWithLabel:true} },
+    yAxis:{ type:'value', name:yName, nameTextStyle:{color:'#64748b',fontSize:11}, splitLine:{lineStyle:{color:'#eef2f7'}} },
+    series:[{ type:'boxplot', data:data, boxWidth:['12%','46%'],
+      itemStyle:{ color:'#eef2ff', borderColor:'#6366f1', borderWidth:1.4 },
+      emphasis:{ itemStyle:{ borderColor:'#4338ca', shadowBlur:8, shadowColor:'rgba(99,102,241,.3)' } } }]
   });
-  if (trapSearch) {
-    var s = trapSearch.toLowerCase();
-    rows = rows.filter(function(r){ return r.word.toLowerCase().indexOf(s) !== -1 || r.note.toLowerCase().indexOf(s) !== -1; });
-  }
-  var body = document.getElementById('trapTableBody');
-  body.innerHTML = '';
-  rows.slice(0, 200).forEach(function(r) {
-    var e = lookupEntry(r.word);
-    var tr = document.createElement('tr');
-    tr.onclick = function(){ openWordDetail(r.word, r.t + ' · ' + r.note, [r.word], null); };
-    var sentCell = '—';
-    if (e && e.sentence) {
-      try { sentCell = highlight(String(e.sentence), String(e.word).split(/\s+/)[0]); } catch (err) { sentCell = String(e.sentence); }
+}
+(function(){ var bm=document.getElementById('boxMetric'); if(bm) bm.addEventListener('click', function(e){
+  var btn=e.target.closest('button'); if(!btn)return;
+  bm.querySelectorAll('button').forEach(function(b){ b.classList.remove('layui-btn'); b.classList.add('layui-btn-primary'); });
+  btn.classList.remove('layui-btn-primary'); btn.classList.add('layui-btn');
+  renderBoxplot(btn.dataset.m);
+}); })();
+document.addEventListener('visibilitychange', function(){
+  if(document.hidden) wcStopFloat();
+  else if(wcPageVisible()) wcStartFloat();
+});
+
+/* ============ TTS (Web Speech API) ============ */
+var TTS={ voice:null, ready:false };
+function ttsSupported(){ return (typeof window!=='undefined') && ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window); }
+function ttsInit(){
+  if(!ttsSupported()) return;
+  var load=function(){
+    try{
+      var vs=window.speechSynthesis.getVoices(); if(!vs||!vs.length) return;
+      var en=vs.filter(function(v){ return /^en/i.test(v.lang||''); });
+      TTS.voice = en.filter(function(v){return v.lang==='en-US'&&v.localService;})[0] ||
+                  en.filter(function(v){return v.lang==='en-US';})[0] ||
+                  en.filter(function(v){return v.localService;})[0] || en[0] || null;
+      TTS.ready=true;
+    }catch(e){}
+  };
+  load();
+  try{ window.speechSynthesis.addEventListener('voiceschanged', load); }catch(e){}
+}
+function speak(text, rate){
+  if(!ttsSupported()){ toast('当前浏览器不支持语音朗读（Web Speech API）'); return; }
+  try{
+    var s=window.speechSynthesis; s.cancel();
+    var u=new SpeechSynthesisUtterance(String(text));
+    u.lang='en-US'; if(TTS.voice) u.voice=TTS.voice;
+    u.rate=rate||0.95; u.pitch=1; u.volume=1;
+    s.speak(u);
+  }catch(e){ console.error('speak failed', e); }
+}
+function speakSeq(texts, rate){
+  if(!ttsSupported()){ toast('当前浏览器不支持语音朗读（Web Speech API）'); return; }
+  try{
+    var s=window.speechSynthesis; s.cancel();
+    (texts||[]).forEach(function(t){
+      var u=new SpeechSynthesisUtterance(String(t));
+      u.lang='en-US'; if(TTS.voice) u.voice=TTS.voice; u.rate=rate||0.9;
+      s.speak(u);
+    });
+  }catch(e){ console.error('speakSeq failed', e); }
+}
+function ttsStop(){ try{ if(ttsSupported()) window.speechSynthesis.cancel(); }catch(e){} }
+var _toastT=0;
+function toast(msg){
+  var el=document.getElementById('dashToast');
+  if(!el){ el=document.createElement('div'); el.id='dashToast'; el.className='toast'; document.body.appendChild(el); }
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(_toastT); _toastT=setTimeout(function(){ el.classList.remove('show'); },1800);
+}
+// delegated speaker buttons (works for dynamically injected .spk)
+document.addEventListener('click', function(e){
+  var btn=e.target.closest && e.target.closest('.spk'); if(!btn) return;
+  e.preventDefault(); e.stopPropagation();
+  var txt=btn.getAttribute('data-say')||btn.textContent;
+  if(window.speechSynthesis && window.speechSynthesis.speaking){ ttsStop(); document.querySelectorAll('.spk.speaking').forEach(function(b){b.classList.remove('speaking');}); return; }
+  speak(txt);
+  btn.classList.add('speaking');
+  setTimeout(function(){ btn.classList.remove('speaking'); }, Math.min(4000, 400+String(txt).length*70));
+});
+ttsInit();
+
+/* ============ Practice: example-sentence cloze ============ */
+var PZ={ pool:[], collocPool:[], cur:null, mode:'type', target:'colloc', locked:false, bound:false, answered:false,
+  stats:{ correct:0, total:0, streak:0, best:0 } };
+
+function pzEscRe(s){ return String(s).replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+
+function pzLoadStats(){
+  try{ var raw=localStorage.getItem('collocAtlasPz'); if(raw){ var o=JSON.parse(raw); if(o&&typeof o.correct==='number') PZ.stats=o; } }catch(e){}
+}
+function pzSaveStats(){ try{ localStorage.setItem('collocAtlasPz', JSON.stringify(PZ.stats)); }catch(e){} }
+
+var COMMON_PREPS=['about','at','by','for','from','in','into','of','off','on','onto','out','over','to','up','with','within','without','down','away','back','through','against','between','among','after','before','during','beyond','upon','under','near','like','as','toward','past','along','beyond'];
+
+function pzBuildPool(){
+  if(PZ.pool.length) return;
+  var seen={};
+  (window.VOCAB||[]).forEach(function(v){
+    if(!v||!v.word||!v.sentence) return;
+    var w=String(v.word).trim();
+    if(!w || w.split(/\s+/).length>3) return;
+    var s=String(v.sentence).trim();
+    if(s.split(/\s+/).length<4) return;
+    var re=new RegExp('\\b'+pzEscRe(w)+'\\b','i');
+    if(!re.test(s)) return;
+    var key=w.toLowerCase(); if(seen[key]) return; seen[key]=1;
+    PZ.pool.push({ word:w, sentence:s, meaning:v.meaning||'' });
+  });
+}
+
+function pzBuildCollocPool(){
+  if(PZ.collocPool.length) return;
+  allGroups.forEach(function(g){
+    var prep=g.collocation;
+    if(!prep || prep.split(/\s+/).length>1) return;
+    if(!(PREPS.has(prep)||PHRASAL_PARTICLES.has(prep))) return;
+    var re=new RegExp('\\b'+pzEscRe(prep)+'\\b','i');
+    g.words.forEach(function(w){
+      if(!w.sentence || !re.test(w.sentence)) return;
+      var e=lookupEntry(w.word);
+      PZ.collocPool.push({ word:prep, sentence:String(w.sentence).trim(), head:w.word, meaning:(e&&e.meaning)||'' });
+    });
+  });
+}
+
+function pzNewQuestion(){
+  if(PZ.target==='colloc'){
+    pzBuildCollocPool();
+    if(PZ.collocPool.length<5) return null;
+    var q=PZ.collocPool[Math.floor(Math.random()*PZ.collocPool.length)];
+    var re=new RegExp('\\b'+pzEscRe(q.word)+'\\b','i');
+    var opts=[q.word]; var guard=0;
+    while(opts.length<4 && guard<120){
+      guard++;
+      var p=COMMON_PREPS[Math.floor(Math.random()*COMMON_PREPS.length)];
+      if(p.toLowerCase()===q.word.toLowerCase()) continue;
+      if(new RegExp('\\b'+pzEscRe(p)+'\\b','i').test(q.sentence)) continue; // avoid multiple valid blanks
+      if(opts.map(function(x){return x.toLowerCase();}).indexOf(p.toLowerCase())!==-1) continue;
+      opts.push(p);
     }
-    tr.innerHTML = '<td class="collocation-cell">' + r.word + '</td>' +
-      '<td><span class="cat-badge" style="background:' + (TRAP_COLORS[r.t] || '#64748b') + '20;color:' + (TRAP_COLORS[r.t] || '#64748b') + '">' + r.t + '</span></td>' +
-      '<td>' + r.note + '</td>' +
-      '<td class="example-cell">' + (e && e.meaning ? String(e.meaning).slice(0, 60) : '—') + '</td>' +
-      '<td class="example-cell">' + sentCell + '</td>';
-    body.appendChild(tr);
+    for(var i=opts.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=opts[i]; opts[i]=opts[j]; opts[j]=t; }
+    return { word:q.word, sentence:q.sentence, meaning:q.meaning, head:q.head, choices:opts };
+  }
+  if(PZ.pool.length<5) return null;
+  var wq=PZ.pool[Math.floor(Math.random()*PZ.pool.length)];
+  var opts2=[wq.word]; var guard2=0;
+  while(opts2.length<4 && guard2<80){
+    guard2++;
+    var c=PZ.pool[Math.floor(Math.random()*PZ.pool.length)];
+    if(c.word.toLowerCase()===wq.word.toLowerCase()) continue;
+    if(new RegExp('\\b'+pzEscRe(c.word)+'\\b','i').test(wq.sentence)) continue;
+    if(opts2.map(function(x){return x.toLowerCase();}).indexOf(c.word.toLowerCase())!==-1) continue;
+    opts2.push(c.word);
+  }
+  for(var k=opts2.length-1;k>0;k--){ var m=Math.floor(Math.random()*(k+1)); var tmp=opts2[k]; opts2[k]=opts2[m]; opts2[m]=tmp; }
+  return { word:wq.word, sentence:wq.sentence, meaning:wq.meaning, head:null, choices:opts2 };
+}
+
+function pzRenderStats(){
+  var el=document.getElementById('pzStats'); if(!el) return;
+  var acc=PZ.stats.total? Math.round(PZ.stats.correct/PZ.stats.total*100):0;
+  var cards=[
+    {val:PZ.stats.correct, lbl:'答对 Correct'},
+    {val:PZ.stats.total, lbl:'已答 Answered'},
+    {val:acc+'%', lbl:'正确率 Accuracy'},
+    {val:PZ.stats.streak+' / '+PZ.stats.best, lbl:'连对 / 最佳 Streak'}
+  ];
+  el.innerHTML=cards.map(function(c){ return '<div class="layui-col-md3 layui-col-xs6"><div class="layui-card"><div class="layui-card-body stat-card"><div class="val">'+c.val+'</div><div class="lbl">'+c.lbl+'</div></div></div></div>'; }).join('');
+}
+
+function pzRenderQuestion(){
+  var q=PZ.cur;
+  var sentEl=document.getElementById('pzSentence');
+  var fb=document.getElementById('pzFeedback');
+  var hint=document.getElementById('pzHint');
+  if(!q){ sentEl.innerHTML='<span style="color:#b91c1c">词库例句不足，暂时无法出题。</span>'; return; }
+  PZ.answered=false; PZ.locked=false;
+  if(fb) fb.innerHTML='';
+  if(hint){ hint.style.display='none'; hint.innerHTML=''; }
+  var re=new RegExp('\\b'+pzEscRe(q.word)+'\\b','i');
+  var label=(PZ.target==='colloc' && q.head)?('<div style="font-size:12px;color:#94a3b8;margin-bottom:6px">搭配动词 / 词头：<b style="color:#6366f1">'+esc(q.head)+'</b> ＋ ___</div>'):'';
+  sentEl.innerHTML=label+q.sentence.replace(re, '<span class="pz-blank" id="pzBlank">＿＿</span>');
+  var sb=document.getElementById('pzSpeakBtn'); if(sb) sb.setAttribute('data-say', q.sentence);
+  var input=document.getElementById('pzInput'); if(input){ input.value=''; input.disabled=false; input.placeholder=(PZ.target==='colloc')?'填入介词/小品词后回车检查':'输入答案后回车检查'; }
+  var choices=document.getElementById('pzChoices');
+  if(PZ.mode==='type'){
+    if(input) input.style.display='';
+    if(choices) choices.style.display='none';
+  } else {
+    if(input) input.style.display='none';
+    if(choices){
+      choices.style.display='';
+      choices.innerHTML=q.choices.map(function(c){ return '<button type="button" class="pz-choice" data-a="'+esc(c)+'">'+esc(c)+'</button>'; }).join('');
+    }
+  }
+}
+
+function pzFillBlank(text, cls){
+  var b=document.getElementById('pzBlank');
+  if(b){ b.textContent=text; b.className='pz-blank'+(cls?(' '+cls):''); }
+}
+
+function pzCheck(ans){
+  if(PZ.locked || !PZ.cur) return;
+  var given=String(ans||'').trim();
+  if(!given) return;
+  PZ.locked=true; PZ.answered=true;
+  var q=PZ.cur;
+  var correct = given.toLowerCase()===q.word.toLowerCase();
+  var fb=document.getElementById('pzFeedback');
+  var headTag=(PZ.target==='colloc'&&q.head)?('<div class="mean">'+esc(q.head)+' <b style="color:#6366f1">'+esc(q.word)+'</b>'+(q.meaning?' · '+esc(q.meaning):'')+'</div>'):'';
+  if(correct){
+    PZ.stats.correct++; PZ.stats.streak++; if(PZ.stats.streak>PZ.stats.best) PZ.stats.best=PZ.stats.streak;
+    pzFillBlank(q.word,'');
+    var b=document.getElementById('pzBlank'); if(b){ b.style.borderBottomColor='#10b981'; b.style.color='#047857'; }
+    if(fb) fb.innerHTML='<div class="ok">✓ 正确！</div><div class="ans">'+highlight(q.sentence, q.word)+'</div>'+headTag+((PZ.target==='word'&&q.meaning)?'<div class="mean">'+esc(q.meaning)+'</div>':'');
+  } else {
+    PZ.stats.streak=0;
+    pzFillBlank(q.word,'filled');
+    var b2=document.getElementById('pzBlank'); if(b2){ b2.style.borderBottomColor='#ef4444'; b2.style.color='#b91c1c'; }
+    if(fb) fb.innerHTML='<div class="no">✗ 正确答案：<b>'+esc(q.word)+'</b>（你填：'+esc(given)+'）</div><div class="ans">'+highlight(q.sentence, q.word)+'</div>'+headTag+((PZ.target==='word'&&q.meaning)?'<div class="mean">'+esc(q.meaning)+'</div>':'');
+  }
+  PZ.stats.total++; pzSaveStats(); pzRenderStats();
+  // lock choices
+  var input=document.getElementById('pzInput'); if(input) input.disabled=true;
+  if(PZ.mode==='choice'){
+    var choices=document.getElementById('pzChoices');
+    if(choices) choices.querySelectorAll('.pz-choice').forEach(function(btn){
+      btn.disabled=true;
+      if(btn.dataset.a.toLowerCase()===q.word.toLowerCase()) btn.classList.add('correct');
+      else if(!correct && btn.dataset.a.toLowerCase()===given.toLowerCase()) btn.classList.add('wrong');
+    });
+  }
+}
+
+function pzShowHint(){
+  if(!PZ.cur) return;
+  var hint=document.getElementById('pzHint'); if(!hint) return;
+  var w=PZ.cur.word;
+  var masked=w.charAt(0)+' '+w.slice(1).replace(/[^\s]/g,'·');
+  var parts=[];
+  if(PZ.target==='colloc'){ parts.push('填一个<b>介词 / 小品词</b>'); parts.push('答案 '+w.length+' 个字母，首字母 <b>'+esc(w.charAt(0).toUpperCase())+'</b>'); if(PZ.cur.meaning) parts.push('词头释义：'+esc(PZ.cur.meaning)); }
+  else { parts.push('首字母 <b>'+esc(w.charAt(0).toUpperCase())+'</b>'); parts.push('长度 '+w.length+' 字母'); parts.push('词组含 '+w.split(/\s+/).length+' 个词'); if(PZ.cur.meaning) parts.push('释义：'+esc(PZ.cur.meaning)); }
+  hint.innerHTML='提示 · '+esc(masked)+'　·　'+parts.join('　·　');
+  hint.style.display='';
+}
+
+function renderPractice(){
+  pzLoadStats(); pzBuildPool(); pzBuildCollocPool();
+  if(!PZ.bound){
+    PZ.bound=true;
+    var pm=document.getElementById('pzMode');
+    if(pm) pm.addEventListener('click', function(e){
+      var btn=e.target.closest('button'); if(!btn) return;
+      pm.querySelectorAll('button').forEach(function(b){ b.classList.remove('layui-btn'); b.classList.add('layui-btn-primary'); });
+      btn.classList.remove('layui-btn-primary'); btn.classList.add('layui-btn');
+      PZ.mode=btn.dataset.m; pzRenderQuestion();
+    });
+    var pt=document.getElementById('pzTarget');
+    if(pt) pt.addEventListener('click', function(e){
+      var btn=e.target.closest('button'); if(!btn) return;
+      pt.querySelectorAll('button').forEach(function(b){ b.classList.remove('layui-btn'); b.classList.add('layui-btn-primary'); });
+      btn.classList.remove('layui-btn-primary'); btn.classList.add('layui-btn');
+      PZ.target=btn.dataset.t; PZ.cur=pzNewQuestion(); pzRenderQuestion();
+    });
+    var input=document.getElementById('pzInput');
+    if(input) input.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); pzCheck(input.value); } });
+    var hb=document.getElementById('pzHintBtn'); if(hb) hb.addEventListener('click', pzShowHint);
+    var cb=document.getElementById('pzCheckBtn'); if(cb) cb.addEventListener('click', function(){ if(PZ.mode==='type') pzCheck((document.getElementById('pzInput')||{}).value); });
+    var nb=document.getElementById('pzNextBtn'); if(nb) nb.addEventListener('click', function(){ PZ.cur=pzNewQuestion(); pzRenderQuestion(); });
+    var choices=document.getElementById('pzChoices');
+    if(choices) choices.addEventListener('click', function(e){ var btn=e.target.closest('.pz-choice'); if(!btn) return; pzCheck(btn.dataset.a); });
+    document.addEventListener('keydown', function(e){
+      var pg=document.getElementById('page-practice');
+      if(!pg || !pg.classList.contains('active')) return;
+      if(e.key>='1' && e.key<='4'){
+        if(PZ.mode!=='choice' || PZ.locked) return;
+        var btns=document.querySelectorAll('#pzChoices .pz-choice');
+        if(btns[parseInt(e.key,10)-1]){ e.preventDefault(); pzCheck(btns[parseInt(e.key,10)-1].dataset.a); }
+        return;
+      }
+      if(e.key==='Enter'){
+        var inInput=document.activeElement && document.activeElement.tagName==='INPUT';
+        if(inInput) return;
+        if(PZ.locked){ e.preventDefault(); PZ.cur=pzNewQuestion(); pzRenderQuestion(); }
+        else if(PZ.mode==='type'){ e.preventDefault(); pzCheck((document.getElementById('pzInput')||{}).value); }
+      }
+    });
+  }
+  if(!PZ.cur) PZ.cur=pzNewQuestion();
+  pzRenderStats(); pzRenderQuestion();
+}
+
+/* ============ Review: Leitner flashcards ============ */
+var FC={ deck:[], queue:[], idx:0, revealed:false, bound:false };
+var FC_KEY='collocAtlasFc';
+var FC_INTERVAL={1:1,2:2,3:4,4:7,5:15};
+function fcPad(n){ return (n<10?'0':'')+n; }
+function fcDate(offset){ var d=new Date(); d.setDate(d.getDate()+(offset||0)); return d.getFullYear()+'-'+fcPad(d.getMonth()+1)+'-'+fcPad(d.getDate()); }
+function fcLoadProg(){ try{ var r=localStorage.getItem(FC_KEY); var o=r?JSON.parse(r):null; return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+function fcSaveProg(p){ try{ localStorage.setItem(FC_KEY, JSON.stringify(p)); }catch(e){} }
+
+function fcBuildDeck(){
+  if(FC.deck.length) return;
+  var seen={};
+  (window.VOCAB||[]).forEach(function(v){
+    if(!v||!v.word||!v.sentence) return;
+    var w=String(v.word).trim(); if(!w||seen[w.toLowerCase()]) return; seen[w.toLowerCase()]=1;
+    FC.deck.push({ word:w, meaning:v.meaning||'', sentence:String(v.sentence).trim(), phon:v.phonetic||'' });
   });
-  document.getElementById('trapTableCount').textContent = 'Showing ' + Math.min(rows.length, 200) + ' of ' + rows.length + ' trap words';
 }
 
-document.getElementById('trapTypeSelect').addEventListener('change', function(e) {
-  trapFilter = e.target.value || '';
-  renderTrapBars(trapsData());
-  renderTrapTable(trapsData());
-});
-document.getElementById('trapSearchInput').addEventListener('input', function(e) {
-  trapSearch = e.target.value.trim();
-  renderTrapTable(trapsData());
-});
-
-// 初始页：支持 #roots / #traps 直达
-if (location.hash === '#roots' || location.hash === '#traps') {
-  switchPage(location.hash.slice(1));
+function fcBuildQueue(){
+  fcBuildDeck();
+  var prog=fcLoadProg(), today=fcDate(0), due=[], fresh=[];
+  FC.deck.forEach(function(c){
+    var s=prog[c.word.toLowerCase()];
+    if(!s || !s.box) fresh.push(c);
+    else if(s.due && s.due<=today) due.push(c);
+  });
+  var nd=parseInt((document.getElementById('fcNewPerDay')||{}).value||'10',10); if(isNaN(nd)||nd<0)nd=10;
+  for(var fi=fresh.length-1;fi>0;fi--){ var fj=Math.floor(Math.random()*(fi+1)); var ft=fresh[fi]; fresh[fi]=fresh[fj]; fresh[fj]=ft; }
+  FC.queue=due.concat(fresh.slice(0, nd));
+  FC.idx=0; FC.revealed=false;
 }
 
+function fcBoxLabel(word){ var s=fcLoadProg()[word.toLowerCase()]; return (s&&s.box)?('第 '+s.box+' 箱 · 下次 '+s.due):'新词'; }
+
+function fcRenderStats(){
+  var el=document.getElementById('fcStats'); if(!el) return;
+  var prog=fcLoadProg(), today=fcDate(0), learned=0, due=0;
+  for(var k in prog){ if(prog[k]&&prog[k].box){ learned++; if(prog[k].due<=today) due++; } }
+  var cards=[
+    {val:FC.deck.length, lbl:'词库 Cards'},
+    {val:learned, lbl:'已学 Learned'},
+    {val:due, lbl:'今日待复习 Due'},
+    {val:Math.max(0,FC.queue.length-FC.idx), lbl:'本次剩余 Left'}
+  ];
+  el.innerHTML=cards.map(function(c){ return '<div class="layui-col-md3 layui-col-xs6"><div class="layui-card"><div class="layui-card-body stat-card"><div class="val">'+c.val+'</div><div class="lbl">'+c.lbl+'</div></div></div></div>'; }).join('');
+}
+
+function fcRenderBoxChart(){
+  var el=document.getElementById('fcBoxChart'); if(!el) return;
+  if(!window.echarts){ notReady('fcBoxChart','未加载 ECharts（CDN 不可达）。'); return; }
+  var prog=fcLoadProg();
+  var boxes=[0,0,0,0,0], fresh=0;
+  FC.deck.forEach(function(c){
+    var s=prog[c.word.toLowerCase()];
+    if(s && s.box>=1 && s.box<=5) boxes[s.box-1]++; else fresh++;
+  });
+  var labels=['新词','箱1','箱2','箱3','箱4','箱5'];
+  var data=[{value:fresh,itemStyle:{color:'#cbd5e1'}}].concat(boxes.map(function(v,i){ return {value:v,itemStyle:{color:['#c7d2fe','#a5b4fc','#818cf8','#6366f1','#4338ca'][i]}}; }));
+  var c=mkChart('fcBoxChart'); if(!c) return;
+  c.setOption({ tooltip:{trigger:'axis',axisPointer:{type:'shadow'}}, grid:{left:40,right:20,top:20,bottom:30},
+    xAxis:{type:'category',data:labels,axisLabel:{fontSize:12}}, yAxis:{type:'value',minInterval:1},
+    series:[{ type:'bar', data:data, barMaxWidth:56, label:{show:true,position:'top',fontSize:11,color:'#475569'}, itemStyle:{borderRadius:[4,4,0,0]} }] });
+}
+
+function fcBackHtml(c){
+  return '<div class="fc-back"><div class="fc-meaning">'+esc(c.meaning||'（无释义）')+'</div>'+
+    (c.sentence?'<div class="fc-sent">'+highlight(c.sentence, c.word.split(/\s+/)[0])+' <button type="button" class="spk" data-say="'+esc(c.sentence)+'" title="朗读例句">🔊</button></div>':'')+
+    '<div class="fc-actions">'+
+      '<button type="button" class="layui-btn layui-btn-danger" data-rate="0">忘了</button>'+
+      '<button type="button" class="layui-btn" data-rate="1">记得</button>'+
+      '<button type="button" class="layui-btn layui-btn-normal" data-rate="2">很简单</button>'+
+    '</div><div class="fc-box">进度：'+esc(fcBoxLabel(c.word))+'</div></div>';
+}
+
+function fcRender(){
+  var area=document.getElementById('fcArea'); if(!area) return;
+  if(!FC.queue.length){ area.innerHTML='<div class="fc-empty">词库暂无可复习的卡片。</div>'; fcRenderStats(); return; }
+  if(FC.idx>=FC.queue.length){ area.innerHTML='<div class="fc-empty">🎉 今日复习完成！<br><span style="font-size:13px;color:#94a3b8">明天再来，或调高「每日新词」继续。</span></div>'; fcRenderStats(); return; }
+  var c=FC.queue[FC.idx];
+  var html='<div class="fc-card"><div class="fc-inner">'+
+    '<div><span class="fc-word">'+esc(c.word)+'</span>'+(c.phon?'<span class="fc-phon">'+esc(c.phon)+'</span>':'')+
+    ' <button type="button" class="spk spk-lg" data-say="'+esc(c.word)+'" title="朗读">🔊</button></div>'+
+    '<div class="fc-front-sub">第 '+(FC.idx+1)+' / '+FC.queue.length+' 张 · 先回想释义，再翻开对照</div>'+
+    (FC.revealed? fcBackHtml(c) : '<div style="margin-top:26px"><button type="button" class="layui-btn" data-reveal="1">显示答案</button></div>')+
+  '</div></div>';
+  area.innerHTML=html;
+}
+
+function fcRate(level){
+  if(FC.idx>=FC.queue.length) return;
+  var c=FC.queue[FC.idx], prog=fcLoadProg(), key=c.word.toLowerCase();
+  var cur=prog[key]||{box:0};
+  var nb = level===0 ? 1 : Math.min(5,(cur.box||1)+(level===2?2:1));
+  prog[key]={ box:nb, due:fcDate(FC_INTERVAL[nb]||1), last:fcDate(0) };
+  fcSaveProg(prog);
+  FC.idx++; FC.revealed=false;
+  fcRender(); fcRenderStats(); fcRenderBoxChart();
+}
+
+function renderReview(){
+  fcBuildDeck();
+  if(!FC.bound){
+    FC.bound=true;
+    var area=document.getElementById('fcArea');
+    if(area) area.addEventListener('click', function(e){
+      var r=e.target.closest && e.target.closest('[data-rate]');
+      if(r){ fcRate(parseInt(r.dataset.rate,10)); return; }
+      var rv=e.target.closest && e.target.closest('[data-reveal]');
+      if(rv){ FC.revealed=true; fcRender(); }
+    });
+    var nd=document.getElementById('fcNewPerDay'); if(nd) nd.addEventListener('change', function(){ fcBuildQueue(); fcRender(); fcRenderStats(); });
+    var rb=document.getElementById('fcResetBtn'); if(rb) rb.addEventListener('click', function(){ if(confirm('确定清空所有复习进度？此操作不可撤销。')){ try{localStorage.removeItem(FC_KEY);}catch(e){} fcBuildQueue(); fcRender(); fcRenderStats(); fcRenderBoxChart(); toast('复习进度已重置'); } });
+  }
+  fcBuildQueue(); fcRender(); fcRenderStats(); fcRenderBoxChart();
+}
+function renderSoundLab(){
+  var d=extrasData();
+  if(!d){ notReady('stressChart','未加载 js/extras.js'); notReady('syllableChart',''); notReady('zipfChart',''); return; }
+  var st=d.stress||{pos:{},syllDist:{},covered:0};
+  var zp=d.zipf||{points:[],total:0,bands:[]};
+  document.getElementById('soundStats').innerHTML=[
+    {val:st.covered,lbl:'Words w/ IPA'},{val:st.pos.initial||0,lbl:'Initial Stress'},{val:st.pos.medial||0,lbl:'Medial Stress'},{val:st.pos.final||0,lbl:'Final Stress'},{val:zp.total.toLocaleString(),lbl:'Zipf Sampled'}
+  ].map(function(s){ return '<div class="layui-col-md2 layui-col-xs4"><div class="layui-card"><div class="layui-card-body stat-card"><div class="val">'+s.val+'</div><div class="lbl">'+s.lbl+'</div></div></div></div>'; }).join('');
+  if(!window.echarts){ notReady('stressChart','未加载 ECharts（CDN 不可达）。'); notReady('zipfChart',''); notReady('syllableChart',''); return; }
+  var sc=mkChart('stressChart');
+  if(sc)sc.setOption({ tooltip:{trigger:'item',formatter:'{b}: {c} ({d}%)'}, legend:{bottom:0}, color:['#6366f1','#f59e0b','#10b981'],
+    series:[{ type:'pie', radius:['45%','70%'], data:[{name:'首音节重音',value:st.pos.initial||0},{name:'中间音节重音',value:st.pos.medial||0},{name:'尾音节重音',value:st.pos.final||0}], label:{formatter:'{b}\n{d}%',fontSize:11} }] });
+  var sk=Object.keys(st.syllDist||{});
+  var bc=mkChart('syllableChart');
+  if(bc)bc.setOption({ tooltip:{trigger:'axis'}, grid:{left:50,right:20,top:20,bottom:40},
+    xAxis:{type:'category',data:sk.map(function(k){return k+' 音节';}),axisLabel:{fontSize:11}}, yAxis:{type:'value'},
+    series:[{ type:'bar', data:sk.map(function(k){return st.syllDist[k];}), itemStyle:{color:'#6366f1',borderRadius:[4,4,0,0]}, barMaxWidth:48 }] });
+  var zc=mkChart('zipfChart');
+  if(zc)zc.setOption({ tooltip:{trigger:'axis',formatter:function(ps){var p=ps[0];return 'rank '+p.value[0]+'<br/>'+p.value[2]+'<br/>est. score '+p.value[1].toFixed(1);}},
+    grid:{left:60,right:30,top:30,bottom:50},
+    xAxis:{type:'log',name:'Frequency Rank (log)',nameLocation:'middle',nameGap:30,min:1},
+    yAxis:{type:'log',name:'Estimated Frequency (log)',min:1},
+    series:[{ type:'scatter', symbolSize:6, data:(zp.points||[]).map(function(pt){return [pt[0],Math.max(1,pt[1]),pt[2]];}), itemStyle:{color:'#8b5cf6',opacity:0.6} }] });
+  renderBoxplot(boxMetric);
+}
+
+function renderErrorLab(){
+  var d=extrasData();
+  if(!d){ notReady('chinglishList','未加载 js/extras.js'); notReady('heatmapChart',''); return; }
+  var cl=d.chinglish||[];
+  var hm=d.heatmap||{cats:[],preps:[],data:[]};
+  document.getElementById('errStats').innerHTML=[
+    {val:cl.length,lbl:'Chinglish Fixes'},{val:hm.cats.length,lbl:'Categories'},{val:hm.preps.length,lbl:'Top Preps'},{val:hm.total,lbl:'Collocations'}
+  ].map(function(s){ return '<div class="layui-col-md3"><div class="layui-card"><div class="layui-card-body stat-card"><div class="val">'+s.val+'</div><div class="lbl">'+s.lbl+'</div></div></div></div>'; }).join('');
+  document.getElementById('chinglishList').innerHTML=cl.map(function(r){
+    return '<div class="err-card"><div class="err-row"><span class="err-wrong">✗ '+esc(r.wrong)+'</span><span class="err-arrow">→</span><span class="err-right">✓ '+esc(r.right)+'</span></div><div class="err-note">'+esc(r.note)+'</div>'+(r.zh&&r.zh!=='—'?'<div class="err-zh">中文：'+esc(r.zh)+'</div>':'')+'</div>';
+  }).join('');
+  if(!window.echarts){ notReady('heatmapChart','未加载 ECharts（CDN 不可达）。上方错误纠正仍可用。'); return; }
+  var hc=mkChart('heatmapChart');
+  if(hc){
+    var maxV=hm.data.reduce(function(m,x){return Math.max(m,x[2]);},0);
+    hc.setOption({ tooltip:{position:'top',formatter:function(p){return hm.cats[p.value[1]]+' · '+hm.preps[p.value[0]]+': '+p.value[2];}},
+      grid:{left:110,right:40,top:20,bottom:60},
+      xAxis:{type:'category',data:hm.preps,splitArea:{show:true},axisLabel:{fontSize:12,fontWeight:600}},
+      yAxis:{type:'category',data:hm.cats,splitArea:{show:true},axisLabel:{fontSize:12}},
+      visualMap:{min:0,max:maxV,calculable:true,orient:'horizontal',left:'center',bottom:8,inRange:{color:['#eef2ff','#c7d2fe','#818cf8','#6366f1','#4338ca']}},
+      series:[{ name:'collocations', type:'heatmap', data:hm.data, label:{show:true,fontSize:10,formatter:function(p){return p.value[2]>=2?p.value[2]:'';}}, emphasis:{itemStyle:{shadowBlur:8,shadowColor:'rgba(0,0,0,0.4)'}} }] });
+  }
+}
+var _rzT; window.addEventListener('resize', function(){ clearTimeout(_rzT); _rzT=setTimeout(function(){ EC.forEach(function(c){ try{c.resize();}catch(e){} }); },200); });
+
+/* ============ Layui init (nav, escape close) ============ */
+if(window.layui && layui.element){ layui.element.render('nav'); }
+document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(window.layer) layer.closeAll('page'); } });
+
+/* ============ Deep-link support ============ */
+var initialHash=location.hash.replace('#','');
+if(['roots','traps','wordweb','soundlab','errorlab'].indexOf(initialHash)!==-1){
+  switchPage(initialHash);
+}
 })();
 </script>
 </body>
