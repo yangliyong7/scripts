@@ -1598,7 +1598,7 @@ frantically: She searched frantically for her passport an hour before the flight
 fraught: The negotiations were fraught with tension from the start.
 freelancer: A freelancer can deduct equipment costs from taxable income.
 freezer: Stock the freezer with home-cooked meals for busy weeks.
-freight: The port handles both passenger ferries and freight.
+freight: Air freight is faster but more expensive than sea freight.
 frigate: The navy dispatched a frigate to patrol the strait.
 fright: The loud thunderclap gave the horses a fright.
 frill: The report cuts every frill and states only the facts.
