@@ -212,6 +212,26 @@ body.dash-collapsed .side-expand-tab { display:flex; }
 .live-transcript[data-empty="1"] { height:auto; min-height:0; padding:8px 12px; color:#94a3b8; text-align:center; font-size:12px; }
 .live-transcript .lt-line { margin-bottom:6px; }
 .live-transcript .lt-ts { color:#94a3b8; font-size:11px; font-variant-numeric:tabular-nums; margin-right:6px; }
+/* Synonym replacement block (word detail) */
+.syn-wrap { margin-top:14px; border-top:1px dashed #dce3ec; padding-top:12px; }
+.syn-hd { font-size:13px; font-weight:700; color:#1e293b; margin-bottom:4px; }
+.syn-hd .syn-sub { font-weight:400; color:#94a3b8; font-size:11px; margin-left:6px; }
+.syn-list { display:flex; flex-wrap:wrap; gap:8px; }
+.syn-chip { display:inline-flex; align-items:center; gap:6px; padding:6px 10px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; cursor:pointer; transition:all .12s ease; max-width:100%; }
+.syn-chip:hover { border-color:#6366f1; background:#eef2ff; transform:translateY(-1px); }
+.syn-chip .syn-w { font-weight:700; color:#1e293b; font-size:14px; }
+.syn-chip .syn-sim { font-size:10px; color:#4338ca; background:#e0e7ff; border-radius:10px; padding:1px 6px; font-variant-numeric:tabular-nums; }
+.syn-chip .syn-g { font-size:11px; color:#64748b; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.syn-chip .spk { border:none; background:transparent; cursor:pointer; font-size:12px; padding:0 2px; }
+.syn-empty, .syn-loading { font-size:12px; color:#94a3b8; padding:4px 0; }
+.syn-note { font-size:11px; color:#b0b8c4; margin-top:8px; }
+.syn-grp { margin-bottom:10px; }
+.syn-grp-h { font-size:12px; font-weight:600; color:#475569; margin-bottom:5px; display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.syn-tag { font-size:10px; font-weight:400; color:#7c3aed; background:#f3e8ff; border-radius:8px; padding:1px 7px; }
+.syn-more { border:1px solid #dce3ec; background:#fff; color:#4338ca; border-radius:8px; padding:5px 12px; font-size:12px; cursor:pointer; }
+.syn-more:hover { border-color:#6366f1; background:#eef2ff; }
+.syn-chip.syn-form { cursor:default; background:#f8fafc; border-style:dashed; }
+.syn-chip.syn-form:hover { transform:none; border-color:#e2e8f0; background:#f8fafc; }
 </style>
 </head>
 <body class="layui-layout-body">
@@ -675,6 +695,7 @@ body.dash-collapsed .side-expand-tab { display:flex; }
 <script src="js/data.js"></script>
 <script src="js/roots.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/paraphrase.js"></script>
 <script>
 (function(){
 'use strict';
@@ -1028,8 +1049,10 @@ function wordProfile(word){
   var tip='<b>'+(e.word||word)+'</b><br/>词长 '+len+' 字母 · 音节 '+syl+'<br/>词族规模 '+fam+' 词 · 常用度 '+commonN+'<br/>易混词 '+conf+' 对';
   return { word:e.word||word, norm:norm, tip:tip };
 }
-function renderWordRadar(word){
-  var chart=mkChart('wordRadar'); if(!chart) return;
+function renderWordRadar(word, el){
+  if(!window.echarts || !el) return;
+  var chart=(echarts.getInstanceByDom&&echarts.getInstanceByDom(el))||echarts.init(el);
+  if(!Array.isArray(EC))EC=[]; if(EC.indexOf(chart)===-1)EC.push(chart);
   var p=wordProfile(word);
   chart.setOption({
     tooltip:{ formatter:function(){ return p.tip; } },
@@ -1041,6 +1064,92 @@ function renderWordRadar(word){
       areaStyle:{ color:'rgba(99,102,241,.25)' }, data:[{ value:p.norm, name:p.word }] }]
   });
 }
+function synPos(m){ m=String(m||''); var h=m.match(/^\s*(n|v|vt|vi|a|adj|adv|prep|conj|pron|num|int|aux|art)\./i); return h?h[1].toLowerCase():''; }
+function synPosNorm(p){ return ({vt:'v',vi:'v',adj:'a'})[p]||p; }
+function synIndexOf(word){ var V=window.VOCAB||[], wl=String(word).toLowerCase(); for(var i=0;i<V.length;i++){ if(String(V[i].word).toLowerCase()===wl) return i; } return -1; }
+function ensureVectors(){ return freqEnsureVecs(); }
+/* Get same-POS semantic neighbours for a word that already exists in VOCAB (fully offline via vectors.js). */
+function synNeighbors(word, limit){
+  limit = limit || 8;
+  var V=window.VOCAB||[]; var qi=synIndexOf(word);
+  if(qi<0) return Promise.resolve({found:false});
+  return ensureVectors().then(function(){
+    var dim=SEM.dim, i8=SEM.vecs, n=SEM.n||V.length;
+    var qpos=synPosNorm(synPos(V[qi].meaning));
+    var qb=qi*dim, scored=[];
+    for(var k=0;k<n;k++){
+      if(k===qi) continue;
+      if(qpos && synPosNorm(synPos(V[k].meaning))!==qpos) continue;
+      var kb=k*dim, dot=0;
+      for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[kb+d]; }
+      var sim=dot/127/127;
+      if(sim<0.55) continue;
+      scored.push({ word:V[k].word, meaning:V[k].meaning||'', sim:sim });
+    }
+    scored.sort(function(a,b){ return b.sim-a.sim; });
+    return { found:true, qpos:qpos, list:scored.slice(0,limit) };
+  });
+}
+/* ---- curated IELTS paraphrase clusters (window.IELTS_PARA) ---- */
+var PARA_IDX=null;
+function paraIndex(){ if(PARA_IDX) return PARA_IDX; PARA_IDX={}; var P=window.IELTS_PARA; if(!P||!P.clusters) return PARA_IDX;
+  P.clusters.forEach(function(c,ci){ c.en.forEach(function(w){ String(w).split('↔').forEach(function(s){ var k=s.trim().toLowerCase(); if(k) (PARA_IDX[k]||(PARA_IDX[k]=[])).push(ci); }); }); });
+  return PARA_IDX; }
+function paraClusters(word){ var P=window.IELTS_PARA; if(!P||!P.clusters) return []; var cs=paraIndex()[String(word).toLowerCase()]||[]; var out=[],seen={}; cs.forEach(function(i){ if(!seen[i]){seen[i]=1;out.push(P.clusters[i]);} }); return out; }
+function synChip(w,sim,gloss){
+  var g=gloss?('<span class="syn-g">'+esc(String(gloss).replace(/^\s*[a-z]+\.\s*/i,'').split(/[；;（(]/)[0].trim().slice(0,14))+'</span>'):'';
+  return '<span class="syn-chip syn-syn" data-word="'+esc(w)+'" title="'+esc(w)+'"><span class="syn-w">'+esc(w)+'</span>'+
+    '<button type="button" class="spk" data-say="'+esc(w)+'" title="朗读">🔊</button>'+g+(sim?'<span class="syn-sim">'+esc(sim)+'</span>':'')+'</span>';
+}
+function bindSynChips(box, fromWord){
+  box.querySelectorAll('.syn-chip[data-word]').forEach(function(c){
+    c.addEventListener('click', function(e){ if(e.target.classList.contains('spk')) return; var w=c.dataset.word; try{ openWordDetail(w,'同义替换 · 来自「'+fromWord+'」',[w]); }catch(err){ console.error(err); } });
+  });
+}
+function synSemanticInto(word, mount, done){
+  mount.innerHTML='<div class="syn-loading">加载语义向量…</div>';
+  synNeighbors(word, 8).then(function(r){
+    if(!r.found || !r.list.length){ mount.innerHTML='<div class="syn-empty">没有足够相近的同词性语义近邻。</div>'; if(done)done(); return; }
+    mount.innerHTML='<div class="syn-list">'+r.list.map(function(x){ return synChip(x.word, Math.round(x.sim*100)+'%', x.meaning); }).join('')+'</div>';
+    bindSynChips(mount, word); if(done)done();
+  }).catch(function(e){ mount.innerHTML='<div class="syn-empty">语义近邻加载失败：'+esc(e.message||e)+'</div>'; if(done)done(); });
+}
+function renderSynBlock(word, box){
+  if(!box) return;
+  var wl=String(word).toLowerCase();
+  var clusters=paraClusters(word);
+  var curatedWords={};
+  var curatedHtml='';
+  clusters.forEach(function(c){
+    var tags=(c.tag&&c.tag.length)?'<span class="syn-tag">'+esc(c.tag.join(' · '))+'</span>':'';
+    if(c.pos==='form'){
+      var rows=c.en.map(function(s){ return '<span class="syn-chip syn-form">'+esc(s)+'</span>'; }).join('');
+      curatedHtml+='<div class="syn-grp"><div class="syn-grp-h">🔀 词形转换 · '+esc(c.zh)+' '+tags+'</div><div class="syn-list">'+rows+'</div></div>';
+      return;
+    }
+    var others=c.en.filter(function(w){ return String(w).toLowerCase()!==wl; });
+    others.forEach(function(w){ curatedWords[w.toLowerCase()]=1; });
+    var chips=others.map(function(w){ return synChip(w,'',''); }).join('');
+    curatedHtml+='<div class="syn-grp"><div class="syn-grp-h">📘 替换簇「'+esc(c.zh)+'」 '+tags+'</div><div class="syn-list">'+chips+'</div></div>';
+  });
+
+  // Case A: no curated cluster → try semantic automatically
+  if(!curatedHtml){
+    if(synIndexOf(word)<0){ box.innerHTML='<div class="syn-empty">这个词暂无同义替换（可在 js/paraphrase.js 增加替换簇）。</div>'; return; }
+    box.innerHTML='<div class="syn-grp"><div class="syn-grp-h">🧩 语义近义（同词性·仅供参考）</div><div class="synSem"><div class="syn-loading">正在准备向量…</div></div></div>';
+    synSemanticInto(word, box.querySelector('.synSem')); return;
+  }
+
+  // Case B: curated exists → render it, plus optional lazy "展开语义近义"
+  var extra='';
+  if(synIndexOf(word)>=0){
+    extra='<div style="margin-top:8px"><button type="button" class="syn-more">🧠 展开更多语义近义</button><div class="synSem" style="margin-top:8px"></div></div>';
+  }
+  box.innerHTML=curatedHtml+extra+'<div class="syn-note">替换簇来自人工整理的雅思改写库（js/paraphrase.js），请按语境取舍。</div>';
+  bindSynChips(box, word);
+  var mb=box.querySelector('.syn-more');
+  if(mb){ mb.addEventListener('click', function(){ mb.remove(); synSemanticInto(word, box.querySelector('.synSem')); }); }
+}
 function openWordDetail(title,subtitle,words,notes){
   if(!window.layer){ alert('layer.js 未加载'); return; }
   var uniq=[], seen={}; words.forEach(function(w){ var k=String(w).toLowerCase(); if(!seen[k]){seen[k]=1;uniq.push(w);} });
@@ -1049,7 +1158,7 @@ function openWordDetail(title,subtitle,words,notes){
     (subtitle?'<div class="layer-stat"><div class="l">备注</div><div class="v" style="font-size:14px">'+subtitle+'</div></div>':'')+'</div>';
   var primary=uniq.length?uniq[0]:null;
   var hasRadar=primary && window.echarts;
-  if(hasRadar){ var bgWord=String(primary).replace(/["\\]/g,''); var imgUrl='images/'+bgWord+'.webp'; html+='<div style="position:relative;overflow:hidden;border:1px solid #e8edf5;border-radius:8px;padding:6px 8px 2px;margin-bottom:12px;background:#fff"><div style="position:absolute;top:0;left:0;right:0;bottom:0;background:url(\"'+imgUrl+'\") center/cover no-repeat;opacity:.5"></div><div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:4px 2px 0"><div style="font-size:12px;color:#64748b;font-weight:600">词形画像 · '+esc(primary)+' <button type="button" class="spk spk-lg" data-say="'+esc(primary)+'" title="朗读单词">🔊</button></div><img src="'+imgUrl+'" alt="'+esc(primary)+'" onerror="this.style.display=\'none\'" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:#fff;flex:0 0 auto"></div><div id="wordRadar" style="position:relative;width:100%;height:270px"></div></div>'; }
+  if(hasRadar){ var bgWord=String(primary).replace(/["\\]/g,''); var imgUrl='images/'+bgWord+'.webp'; html+='<div style="position:relative;overflow:hidden;border:1px solid #e8edf5;border-radius:8px;padding:6px 8px 2px;margin-bottom:12px;background:#fff"><div style="position:absolute;top:0;left:0;right:0;bottom:0;background:url(\"'+imgUrl+'\") center/cover no-repeat;opacity:.5"></div><div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:4px 2px 0"><div style="font-size:12px;color:#64748b;font-weight:600">词形画像 · '+esc(primary)+' <button type="button" class="spk spk-lg" data-say="'+esc(primary)+'" title="朗读单词">🔊</button></div><img src="'+imgUrl+'" alt="'+esc(primary)+'" onerror="this.style.display=\'none\'" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:#fff;flex:0 0 auto"></div><div class="wordRadar" style="position:relative;width:100%;height:270px"></div></div>'; }
   uniq.forEach(function(w){
     var e=lookupEntry(w); var note=(notes&&notes[w])?'<span style="font-size:11px;color:#94a3b8;margin-left:8px">'+notes[w]+'</span>':'';
     var sentHtml='', meanHtml='';
@@ -1059,9 +1168,12 @@ function openWordDetail(title,subtitle,words,notes){
     var sSpk=(e&&e.sentence)?'<button type="button" class="spk" data-say="'+esc(e.sentence)+'" title="朗读例句">🔊</button>':'';
     html+='<div class="example-item" style="border-left-color:#1e9fff"><div class="example-word" style="color:#1e293b">'+w+wSpk+note+'</div>'+(sentHtml?'<div class="example-sentence">'+sentHtml+' '+sSpk+'</div>'+meanHtml:'<div class="example-sentence" style="color:#94a3b8">（词库中未找到例句）</div>')+'</div>';
   });
+  if(primary){ html+='<div class="syn-wrap"><div class="syn-hd">🔄 同义替换<span class="syn-sub">语义近义 · 同词性优先</span></div><div class="synBlock"><div class="syn-loading">正在准备向量…</div></div></div>'; }
   html+='</div>';
   layer.open({ type:1, title:'<b>'+title+'</b>', area:['680px','78%'], content:html, shadeClose:true,
-    success:function(){ if(hasRadar){ try{ renderWordRadar(primary); }catch(err){ console.error('radar failed', err); } } } });
+    success:function(layero){ var root=(layero&&layero[0])?layero[0]:document;
+      if(hasRadar){ var rel=root.querySelector('.wordRadar'); try{ renderWordRadar(primary, rel); }catch(err){ console.error('radar failed', err); } }
+      if(primary){ var sb=root.querySelector('.synBlock'); try{ renderSynBlock(primary, sb); }catch(err){ console.error('synBlock failed', err); } } } });
 }
 
 /* ============ Page switcher (nav) ============ */

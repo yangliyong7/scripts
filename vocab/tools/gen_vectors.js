@@ -30,16 +30,36 @@ function loadVocab() {
   const out = new Int8Array(V.length * dim);
   const t0 = Date.now();
   for (let start = 0; start < V.length; start += BATCH) {
-    const slice = V.slice(start, start + BATCH).map(e => (e.meaning || e.word || '').slice(0, 512));
+    const batch = V.slice(start, start + BATCH);
+    const slice = batch.map(e => (e.meaning || e.word || '').slice(0, 512));
     const res = await extractor(slice, { pooling: 'mean', normalize: true });
-    // res: for array input -> array of {data}
-    const items = Array.isArray(res) ? res : [res];
-    for (let j = 0; j < items.length; j++) {
-      const vec = items[j].data || items[j]; // Tensor with .data
-      const arr = (vec && vec.length) ? vec : (items[j].data);
+
+    // Flatten whatever the pipeline returns into one numeric array.
+    // Single Tensor [batch, dim] -> res.data; array of Tensors -> concat each .data.
+    let flat;
+    if (Array.isArray(res)) {
+      const parts = res.map(r => (r && r.data) ? r.data : r);
+      const total = parts.reduce((a, p) => a + p.length, 0);
+      flat = new Float32Array(total);
+      let off = 0;
+      for (const p of parts) { flat.set(p, off); off += p.length; }
+    } else if (res && res.data) {
+      flat = res.data;
+    } else {
+      flat = res; // already a flat array of numbers
+    }
+
+    const vecs = Math.floor(flat.length / dim);
+    if (vecs !== batch.length) {
+      throw new Error('batch shape mismatch at start=' + start + ': got ' + vecs +
+        ' vectors of dim ' + dim + ' from ' + flat.length + ' floats, expected ' + batch.length +
+        '. The model may have returned unpooled [batch,seq,dim]; check pooling option.');
+    }
+    for (let j = 0; j < vecs; j++) {
       const base = (start + j) * dim;
+      const off = j * dim;
       for (let d = 0; d < dim; d++) {
-        let v = arr[d] || 0;
+        let v = flat[off + d] || 0;
         let q = Math.round(v * SCALE);
         if (q > 127) q = 127; if (q < -127) q = -127;
         out[base + d] = q;
@@ -51,6 +71,19 @@ function loadVocab() {
       console.log('  ' + done + '/' + V.length + '  (' + el.toFixed(0) + 's, ' + (el / done * 1000).toFixed(0) + 'ms/text)');
     }
   }
+
+  // Validate: every vector must be non-zero
+  let zeroVecs = 0;
+  for (let i = 0; i < V.length; i++) {
+    let s = 0; const base = i * dim;
+    for (let d = 0; d < dim; d++) { const x = out[base + d]; s += x * x; }
+    if (s === 0) zeroVecs++;
+  }
+  if (zeroVecs > 0) {
+    console.error('WARNING: ' + zeroVecs + ' zero vectors after generation — aborting write to avoid corrupt output.');
+    process.exit(1);
+  }
+  console.log('validation: all ' + V.length + ' vectors populated.');
 
   // base64 (handle >64KB chunks safely)
   const b64 = Buffer.from(out.buffer, out.byteOffset, out.byteLength).toString('base64');

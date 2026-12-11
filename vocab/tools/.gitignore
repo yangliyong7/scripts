@@ -1,0 +1,3 @@
+# 本地依赖与模型缓存，勿入库
+node_modules/
+hf-cache/
