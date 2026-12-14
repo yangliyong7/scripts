@@ -152,10 +152,17 @@ done
 
 ## 6. 关于 git（给 openclaw / CI 的说明）
 
-`model/` 里有 118MB 的 `model_quantized.onnx`，**超过 GitHub 单文件 100MB 限制**，Bitbucket 等也有类似限制。建议：
+`model/` 里的 `model_quantized.onnx` 实测 **112.8MB**（`model/` 合计约 205MB、`vendor/` 约 38MB），**超过 GitHub 单文件 100MB 限制**，Bitbucket 等也有类似限制。因此本仓库按下面的约定处理：
 
 - **代码入库**：`dashboard.html`、`js/`、`tools/`、本手册。
-- **大文件不入库**：把 `vocab/model/`、`vocab/vendor/` 加进 `.gitignore`，改用第 2 节方式 A/B 单独部署到服务器。
+- **大文件不入库**：`vocab/model/`、`vocab/vendor/` 已写入 `.gitignore`，改用第 2 节方式 A/B 单独部署到服务器。
 - 若一定要版本化，用 Git LFS（需额外配置，克隆会变慢）。
 
-也就是说：**部署工具只 clone 代码是不够的，必须额外保证 model/ 和 vendor/ 落到网站根目录**（用 scp 上传，或在服务器上跑第 2 节方式 B 的 curl 脚本）。
+也就是说：**部署工具只 clone 代码是不够的，必须额外保证 `model/` 和 `vendor/` 落到网站根目录**。clone 之后固定先跑一次：
+
+```bash
+cd vocab && bash tools/fetch_models.sh
+```
+
+脚本默认走 hf-mirror，失败自动回退 huggingface.co；已存在的文件会跳过，可反复执行。跑完会打印 `model` 和 `vendor` 的体积，正常约 205MB / 38MB —— 对不上就是有文件没下全，按第 1 节补齐。
+服务器无法出外网时改用第 2 节方式 A（scp 整目录上传）。
