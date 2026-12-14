@@ -152,13 +152,12 @@ if os.path.isfile(dh):
         wrn(f"dashboard.html 体积 {size_kb:.0f}KB，偏大，可能又内嵌了数据")
 
     # 关键结构检查
+    # 注：固定搭配统计（Verb + Prep / Phrasal Verb / Fixed Expression）已在
+    # db6da215 重写 dashboard.html 时下线，故不再检查这三项。
     for kw, label in [
         ("chart", "Chart.js 图表"),
         ("PREPS", "介词集合 PREPS"),
         ("CATEGORIES", "二级分类 CATEGORIES"),
-        ("Verb + Prep", "动词+介词分类"),
-        ("Phrasal Verb", "短语动词分类"),
-        ("Fixed Expression", "固定搭配分类"),
     ]:
         if kw in html:
             ok(f"dashboard.html 含 {label}")
