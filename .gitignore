@@ -16,3 +16,8 @@ __pycache__/
 # 百科安全备份副本（改动前的同级备份，不入库）
 vocab/encyclopedia.before-*.html
 vocab/encyclopedia.*.backup.html
+
+# 离线模型权重与 ONNX 推理库（共约 254MB，model_quantized.onnx 单文件 112.8MB 超 GitHub 100MB 限制）
+# 部署机用 vocab/tools/fetch_models.sh 补齐，或从本地 scp 上传（见 vocab/DEPLOY.md 第 6 节）
+vocab/model/
+vocab/vendor/

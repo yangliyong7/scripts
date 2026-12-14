@@ -37,11 +37,11 @@ body.dash-collapsed .layui-body { left: 0; }
 .layui-side-scroll { width: 240px !important; }
 .layui-nav-tree .layui-nav-item a { cursor: pointer; }
 /* Sidebar collapse controls */
-.dash-logo { position:relative; padding-right:52px; }
-.side-collapse-btn { position:absolute; top:16px; right:14px; width:30px; height:30px; border:1px solid rgba(255,255,255,.28); background:rgba(255,255,255,.14); color:#fff; border-radius:8px; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:16px; line-height:1; }
-.side-collapse-btn:hover { background:rgba(255,255,255,.26); color:#fff; }
-.side-expand-tab { position:fixed; top:14px; left:0; z-index:1100; width:30px; height:40px; border:1px solid rgba(255,255,255,.18); border-left:none; border-radius:0 10px 10px 0; background:#1e293b; color:#fff; cursor:pointer; display:none; align-items:center; justify-content:center; font-size:16px; line-height:1; box-shadow:2px 2px 10px rgba(0,0,0,.3); }
-.side-expand-tab:hover { color:#fff; background:#334155; }
+.dash-logo { position:relative; }
+.side-collapse-btn { position:absolute; top:16px; right:14px; width:30px; height:30px; border-radius:50%; background:#3b82f6; color:#fff; border:none; box-shadow:0 2px 8px rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; cursor:pointer; transition:transform .15s ease, background .15s ease; }
+.side-collapse-btn:hover { background:#2563eb; transform:scale(1.08); }
+.side-expand-tab { position:fixed; top:14px; left:0; z-index:1100; width:30px; height:40px; border:none; border-radius:0 10px 10px 0; background:#3b82f6; color:#fff; cursor:pointer; display:none; align-items:center; justify-content:center; font-size:16px; line-height:1; box-shadow:2px 2px 10px rgba(0,0,0,.3); }
+.side-expand-tab:hover { color:#fff; background:#2563eb; }
 body.dash-collapsed .side-expand-tab { display:flex; }
 
 /* Header buttons */
@@ -267,21 +267,21 @@ body.dash-collapsed .side-expand-tab { display:flex; }
           <div class="title">Vocabulary Atlas</div>
           <div class="sub">词汇与搭配数据分析</div>
         </div>
-        <button type="button" id="sideCollapse" class="side-collapse-btn" title="收起菜单" aria-label="收起菜单">❮</button>
       </div>
       <ul class="layui-nav layui-nav-tree" lay-filter="side">
         <li class="layui-nav-item layui-this" data-page="overview"><a href="javascript:;"><i class="layui-icon layui-icon-home"></i> 概览</a></li>
         <li class="layui-nav-item" data-page="roots"><a href="javascript:;"><i class="layui-icon layui-icon-component"></i> 词根词缀</a></li>
+        <li class="layui-nav-item" data-page="freq"><a href="javascript:;"><i class="layui-icon layui-icon-chart"></i> 词频排名</a></li>
+        <li class="layui-nav-item" data-page="soundlab"><a href="javascript:;"><i class="layui-icon layui-icon-headset"></i> 发音与词频</a></li>
         <li class="layui-nav-item" data-page="traps"><a href="javascript:;"><i class="layui-icon layui-icon-fire"></i> 拼写陷阱</a></li>
         <li class="layui-nav-item" data-page="wordweb"><a href="javascript:;"><i class="layui-icon layui-icon-username"></i> 单词网络</a></li>
-        <li class="layui-nav-item" data-page="soundlab"><a href="javascript:;"><i class="layui-icon layui-icon-headset"></i> 发音与词频</a></li>
         <li class="layui-nav-item" data-page="errorlab"><a href="javascript:;"><i class="layui-icon layui-icon-survey"></i> 易错诊所</a></li>
         <li class="layui-nav-item" data-page="practice"><a href="javascript:;"><i class="layui-icon layui-icon-edit"></i> 填空练习</a></li>
         <li class="layui-nav-item" data-page="review"><a href="javascript:;"><i class="layui-icon layui-icon-star"></i> 复习卡片</a></li>
-        <li class="layui-nav-item" data-page="freq"><a href="javascript:;"><i class="layui-icon layui-icon-chart"></i> 词频排名</a></li>
       </ul>
       <div class="side-stats" id="sidebarStats"></div>
     </div>
+    <button type="button" id="sideCollapse" class="side-collapse-btn" title="收起菜单" aria-label="收起菜单">❮</button>
   </div>
 
   <!-- ============ Body ============ -->
@@ -293,16 +293,6 @@ body.dash-collapsed .side-expand-tab { display:flex; }
         <div class="page-title">搭配统计</div>
         <div class="page-subtitle">从 3,916 条例句中提炼出的介词与小品词搭配规律</div>
         <div class="layui-row layui-col-space12 stat-row" id="statsGrid"></div>
-        <div class="layui-card">
-          <div class="layui-card-header">
-            <span>当日电台命中词云</span>
-            <button type="button" id="wcSpeakBtn" class="layui-btn layui-btn-sm layui-btn-primary" style="float:right"><span class="wc-spk-ico">🔊</span> 朗读命中词</button>
-          </div>
-          <div class="layui-card-body">
-            <div id="wordCloudFloat" class="wc-float" style="width:100%;height:360px"></div>
-            <p style="font-size:12px;color:#7a8699;margin-top:8px">展示「当日实时电台字幕」里命中词库（data.js）的单词，取前 50 个；命中次数越多，字号越大、字体越粗。缓慢漂浮、碰边反弹，点击单词查词、鼠标悬停点 🔊 朗读。需在「实时收听」开 📝 实时字幕听电台才会累积。</p>
-          </div>
-        </div>
         <div class="layui-row layui-col-space12">
           <div class="layui-col-md5">
             <div class="layui-card">
@@ -476,6 +466,16 @@ body.dash-collapsed .side-expand-tab { display:flex; }
         <div class="layui-row layui-col-space12 stat-row" id="soundStats"></div>
         <div class="layui-card">
           <div class="layui-card-header">
+            <span>当日电台命中词云</span>
+            <button type="button" id="wcSpeakBtn" class="layui-btn layui-btn-sm layui-btn-primary" style="float:right"><span class="wc-spk-ico">🔊</span> 朗读命中词</button>
+          </div>
+          <div class="layui-card-body">
+            <div id="wordCloudFloat" class="wc-float" style="width:100%;height:360px"></div>
+            <p style="font-size:12px;color:#7a8699;margin-top:8px">展示「当日实时电台字幕」里命中词库（data.js）的单词，取前 50 个；命中次数越多，字号越大、字体越粗。缓慢漂浮、碰边反弹，点击单词查词、鼠标悬停点 🔊 朗读。在下方「实时收听」点 ▶ 播放并开 📝 实时字幕，听电台时才会累积命中词。</p>
+          </div>
+        </div>
+        <div class="layui-card">
+          <div class="layui-card-header">
             <span>实时收听</span>
             <button type="button" id="cardMenuToggle" class="layui-btn layui-btn-sm layui-btn-primary" style="float:right" title="收起 / 展开菜单"><span style="margin-right:4px">☰</span>收起菜单</button>
           </div>
@@ -500,7 +500,6 @@ body.dash-collapsed .side-expand-tab { display:flex; }
               <span id="liveAsrStatus" style="font-size:12px;color:#7a8699">字幕关闭</span>
             </div>
             <audio id="liveAudio" preload="none" controls style="width:100%;margin-top:12px"></audio>
-            <p style="font-size:12px;color:#7a8699;margin-top:8px">HLS 频道（CGTN/DW/半岛/France24）经 hls.js 播放；BBC World Service 为 MP3 直连流，浏览器原生播放。切换频道会自动重连；离开本页会暂停。📝 实时字幕用浏览器端 Whisper（base.en，识别英文）本地转写，首次会下载数十 MB 模型，之后可离线使用。</p>
             <div id="liveTranscript" class="live-transcript" data-empty="1">先点 ▶ 播放，再开 📝 实时字幕。</div>
           </div>
         </div>
@@ -516,7 +515,6 @@ body.dash-collapsed .side-expand-tab { display:flex; }
               <span id="podStatus" style="font-size:12px;color:#7a8699">加载节目…</span>
             </div>
             <audio id="podAudio" preload="none" controls style="width:100%;margin-top:12px"></audio>
-            <p style="font-size:12px;color:#7a8699;margin-top:8px">已接入 8 个节目：BBC 6 Minute English / News Review / The English We Speak / In Our Time（英音，学术讲座练 Section 4）、All Ears English / ESL Pod（美音日常对话 Section 1/3）、TED Talks Daily（演讲）、VOA Learning English（美音慢速·数字拼写，存档至约 2024）。TED 与 VOA 的 RSS 源不给浏览器跨域头，需先运行本地代理 <code>node proxy.js</code>（默认 http://127.0.0.1:8777），并用该地址打开本页；其余 6 个直连即可。📝 转写全文本地 Whisper base.en，超过 10 分钟只跑前 10 分钟；点"官方文稿"看原文对照。</p>
             <div id="podTranscript" class="live-transcript" data-empty="1">选节目 → 选期 → ▶ 精听；点 📝 转写全文，本地 Whisper 出整段文本。</div>
           </div>
         </div>
@@ -1096,8 +1094,20 @@ function paraIndex(){ if(PARA_IDX) return PARA_IDX; PARA_IDX={}; var P=window.IE
   P.clusters.forEach(function(c,ci){ c.en.forEach(function(w){ String(w).split('↔').forEach(function(s){ var k=s.trim().toLowerCase(); if(k) (PARA_IDX[k]||(PARA_IDX[k]=[])).push(ci); }); }); });
   return PARA_IDX; }
 function paraClusters(word){ var P=window.IELTS_PARA; if(!P||!P.clusters) return []; var cs=paraIndex()[String(word).toLowerCase()]||[]; var out=[],seen={}; cs.forEach(function(i){ if(!seen[i]){seen[i]=1;out.push(P.clusters[i]);} }); return out; }
+/* Robustly extract a short Chinese gloss for a synonym chip. Handles definitions
+   that begin with a bracketed qualifier (（法律）/（多含贬义）/ <正式> …), which previously
+   made the split return an empty string. */
+function synGloss(gloss){
+  if(!gloss) return '';
+  var s=String(gloss).replace(/^\s*[a-z]+\.\s*/i,'');
+  var m;
+  while((m=s.match(/^\s*[（(【\[<][^）)】\]>]*[）)】\]>]\s*/))){ s=s.slice(m[0].length); }
+  var parts=s.split(/[；;（(]/), seg='';
+  for(var i=0;i<parts.length;i++){ if(parts[i].trim()){ seg=parts[i].trim(); break; } }
+  return seg.slice(0,14);
+}
 function synChip(w,sim,gloss){
-  var g=gloss?('<span class="syn-g">'+esc(String(gloss).replace(/^\s*[a-z]+\.\s*/i,'').split(/[；;（(]/)[0].trim().slice(0,14))+'</span>'):'';
+  var g=gloss?('<span class="syn-g">'+esc(synGloss(gloss))+'</span>'):'';
   return '<span class="syn-chip syn-syn" data-word="'+esc(w)+'" title="'+esc(w)+'"><span class="syn-w">'+esc(w)+'</span>'+
     '<button type="button" class="spk" data-say="'+esc(w)+'" title="朗读">🔊</button>'+g+(sim?'<span class="syn-sim">'+esc(sim)+'</span>':'')+'</span>';
 }
@@ -1129,7 +1139,10 @@ function renderSynBlock(word, box){
     }
     var others=c.en.filter(function(w){ return String(w).toLowerCase()!==wl; });
     others.forEach(function(w){ curatedWords[w.toLowerCase()]=1; });
-    var chips=others.map(function(w){ return synChip(w,'',''); }).join('');
+    var chips=others.map(function(w){
+      var gi=synIndexOf(w), gl=(gi>=0&&window.VOCAB[gi])?(window.VOCAB[gi].meaning||''):(c.zh||'');
+      return synChip(w,'',gl);
+    }).join('');
     curatedHtml+='<div class="syn-grp"><div class="syn-grp-h">📘 替换簇「'+esc(c.zh)+'」 '+tags+'</div><div class="syn-list">'+chips+'</div></div>';
   });
 
@@ -1168,12 +1181,10 @@ function openWordDetail(title,subtitle,words,notes){
     var sSpk=(e&&e.sentence)?'<button type="button" class="spk" data-say="'+esc(e.sentence)+'" title="朗读例句">🔊</button>':'';
     html+='<div class="example-item" style="border-left-color:#1e9fff"><div class="example-word" style="color:#1e293b">'+w+wSpk+note+'</div>'+(sentHtml?'<div class="example-sentence">'+sentHtml+' '+sSpk+'</div>'+meanHtml:'<div class="example-sentence" style="color:#94a3b8">（词库中未找到例句）</div>')+'</div>';
   });
-  if(primary){ html+='<div class="syn-wrap"><div class="syn-hd">🔄 同义替换<span class="syn-sub">语义近义 · 同词性优先</span></div><div class="synBlock"><div class="syn-loading">正在准备向量…</div></div></div>'; }
   html+='</div>';
   layer.open({ type:1, title:'<b>'+title+'</b>', area:['680px','78%'], content:html, shadeClose:true,
     success:function(layero){ var root=(layero&&layero[0])?layero[0]:document;
-      if(hasRadar){ var rel=root.querySelector('.wordRadar'); try{ renderWordRadar(primary, rel); }catch(err){ console.error('radar failed', err); } }
-      if(primary){ var sb=root.querySelector('.synBlock'); try{ renderSynBlock(primary, sb); }catch(err){ console.error('synBlock failed', err); } } } });
+      if(hasRadar){ var rel=root.querySelector('.wordRadar'); try{ renderWordRadar(primary, rel); }catch(err){ console.error('radar failed', err); } } } });
 }
 
 /* ============ Page switcher (nav) ============ */
@@ -1193,7 +1204,7 @@ function switchPage(page){
   if(page==='practice') renderPractice();
   if(page==='review') renderReview();
   if(page==='freq') renderFreqPage();
-  if(page!=='overview'){ wcStopFloat(); }
+  if(page!=='soundlab'){ wcStopFloat(); }
   else { try{ renderWordCloud(); }catch(e){ console.error(e); } wcStartFloat(); }
   try{ history.replaceState(null,'','#'+page); }catch(err){}
   var body=document.querySelector('.layui-body'); if(body) body.scrollTop=0;
@@ -1866,20 +1877,37 @@ function liveEnsureGraph(){
 function liveEnsureModel(){
   if(A.pipe) return Promise.resolve(A.pipe);
   if(A.loadingP) return A.loadingP;
-  A.loading=true; A.loadingP=new Promise(function(resolve,reject){
-    liveAsrStatus('加载模型中…(首次约数十 MB)','#f59e0b');
-    import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2').then(function(mod){
-      var env=mod.env; env.allowLocalModels=false; env.allowRemoteModels=true;
-      var hosts=['https://hf-mirror.com/','https://huggingface.co/']; var idx=0;
-      function attempt(){
-        env.remoteHost=hosts[idx];
-        return mod.pipeline('automatic-speech-recognition',A.model,{ quantized:true }).then(resolve).catch(function(err){
-          idx++; if(idx<hosts.length){ liveAsrStatus('换源重试中…','#f59e0b'); return attempt(); } throw err;
-        });
-      }
-      return attempt();
-    }).catch(reject);
-  });
+  A.loading=true;
+  var base=location.href.replace(/[^/]*$/,'');               // .../vocab/
+  var libUrl=base+'vendor/transformers/transformers.min.js';
+  var wasmUrl=base+'vendor/transformers/';
+  var modelUrl=base+'model/';
+  liveAsrStatus('加载本地模型中…(首次约 76MB，之后走缓存)','#f59e0b');
+  // 1) Self-hosted: same-origin library + model, no jsdelivr / huggingface needed.
+  A.loadingP=import(libUrl).then(function(mod){
+    var env=mod.env;
+    env.allowRemoteModels=false; env.allowLocalModels=true; env.useBrowserCache=true;
+    env.localModelPath=modelUrl;
+    try{ var w=env.backends.onnx.wasm; w.wasmPaths=wasmUrl; w.numThreads=1; w.proxy=false; }catch(e){}
+    return mod.pipeline('automatic-speech-recognition',A.model,{ quantized:true });
+  }).then(function(pipe){ liveAsrStatus('字幕模型就绪 ✓（本地）','#16a34a'); return pipe; })
+    // 2) Fallback: self-hosted files missing on server → try CDN + mirror.
+    .catch(function(err){
+      console.error('[asr] local model load failed, trying remote:', err);
+      liveAsrStatus('本地模型不可用，尝试联网…','#f59e0b');
+      return new Promise(function(resolve,reject){
+        import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2').then(function(mod){
+          var env=mod.env; env.allowLocalModels=false; env.allowRemoteModels=true;
+          var hosts=['https://hf-mirror.com/','https://huggingface.co/']; var idx=0;
+          (function attempt(){
+            env.remoteHost=hosts[idx];
+            return mod.pipeline('automatic-speech-recognition',A.model,{ quantized:true }).then(resolve).catch(function(e2){
+              idx++; if(idx<hosts.length){ liveAsrStatus('换源重试中…','#f59e0b'); return attempt(); } reject(e2);
+            });
+          })();
+        }).catch(reject);
+      });
+    });
   A.loadingP.then(function(p){ A.pipe=p; A.loading=false; }).catch(function(){ A.loading=false; A.loadingP=null; });
   return A.loadingP;
 }
@@ -2236,7 +2264,7 @@ function freqToggleSemantic(){
   var sb=document.getElementById('freqSemanticBtn');
   if(sb){ sb.classList.toggle('layui-btn-primary',!SEM.on); sb.classList.toggle('layui-btn-normal',SEM.on); }
   var si=document.getElementById('freqSearchInput');
-  if(si){ si.placeholder = SEM.on ? '语义搜索：输入中文描述，如「皮肤发炎发痒」' : '搜索单词或释义…'; }
+  if(si){ si.placeholder = SEM.on ? '输入中文，如「责备」' : '搜索单词或释义…'; }
   if(SEM.on){ semStatus('准备中…'); freqEnsureVecs().then(function(){ if(si&&si.value.trim()) freqSemanticSearch(si.value.trim()); }).catch(function(e){ semStatus('向量加载失败：'+e.message,'#b91c1c'); }); }
   else { semStatus(''); freqPage=1; renderFreqTable(freqData()); }
 }
@@ -2268,32 +2296,83 @@ function semDecodeVecs(){
 }
 function freqEnsureModel(){
   if(SEM.modelReady) return Promise.resolve();
-  semStatus('加载模型中（首次约 50MB）…');
-  var hosts=[ 'https://huggingface.co', 'https://hf-mirror.com' ];
+  if(SEM.modelP) return SEM.modelP;
+  // Self-hosted: load @xenova/transformers and the MiniLM model from same-origin
+  // files inside the vocab project (vendor/ + model/), so no jsdelivr / huggingface
+  // access is required. Only model_quantized.onnx is shipped -> quantized:true.
+  var base=location.href.replace(/[^/]*$/,'');               // .../vocab/
+  var libUrl=base+'vendor/transformers/transformers.min.js';
+  var wasmUrl=base+'vendor/transformers/';
+  var modelUrl=base+'model/';
+  semStatus('加载本地模型中（首次约 130MB，之后走缓存）…');
+  SEM.modelP=import(libUrl).then(function(mod){
+    var env=mod.env;
+    env.allowRemoteModels=false; env.allowLocalModels=true;
+    env.useBrowserCache=true;
+    env.localModelPath=modelUrl;
+    try{ var w=env.backends.onnx.wasm; w.wasmPaths=wasmUrl; w.numThreads=1; w.proxy=false; }catch(e){}
+    return mod.pipeline('feature-extraction','Xenova/paraphrase-multilingual-MiniLM-L12-v2',{ quantized:true });
+  }).then(function(pipe){
+    SEM.extractor=pipe; SEM.modelReady=true; semStatus('语义就绪 ✓（本地模型）','#16a34a');
+  }).catch(function(err){
+    console.error('[sem] local model load failed:', err);
+    // Fallback: if the self-hosted files are missing on the server, retry the CDN/remote route.
+    SEM.modelP=null;
+    return freqEnsureModelRemote().catch(function(e2){ throw new Error('本地模型加载失败：'+(err&&err.message||err)); });
+  });
+  return SEM.modelP;
+}
+function freqEnsureModelRemote(){
+  var lib='https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/+esm';
+  var remotes=[ 'huggingface.co', 'hf-mirror.com' ];
   var tryHost=function(k){
-    if(k>=hosts.length) return Promise.reject(new Error('模型下载失败（网络受限）'));
-    return import('https://cdn.jsdelivr.net/npm/@xenova/transformers@2.17.2/+esm').then(function(mod){
-      var env=mod.env; env.allowLocalModels=false; env.useBrowserCache=true; env.remoteHost=hosts[k].replace(/^https?:\/\//,'');
+    if(k>=remotes.length) return Promise.reject(new Error('本地模型缺失且联网下载失败'));
+    semStatus('本地模型不可用，尝试联网（'+remotes[k]+'）…');
+    return import(lib).then(function(mod){
+      var env=mod.env; env.allowLocalModels=false; env.allowRemoteModels=true; env.useBrowserCache=true; env.remoteHost=remotes[k];
       return mod.pipeline('feature-extraction','Xenova/paraphrase-multilingual-MiniLM-L12-v2',{ quantized:true });
-    }).then(function(pipe){ SEM.extractor=pipe; SEM.modelReady=true; semStatus('语义就绪 ✓','#16a34a'); })
-      .catch(function(err){ return tryHost(k+1); });
+    }).then(function(pipe){ SEM.extractor=pipe; SEM.modelReady=true; semStatus('语义就绪 ✓（联网模型）','#16a34a'); })
+      .catch(function(){ return tryHost(k+1); });
   };
   return tryHost(0);
 }
 function freqSemanticSearch(q){
   if(!q){ return; }
-  if(SEM.busy) return; SEM.busy=true;
+  if(SEM.busy) return;
+  var V=window.VOCAB||[];
+  var qi=synIndexOf(String(q).trim().toLowerCase());
+
+  // Fast offline path: query is an exact dictionary word → reuse its precomputed vector, no model.
+  if(qi>=0){
+    SEM.busy=true;
+    freqEnsureVecs().then(function(){
+      var dim=SEM.dim, i8=SEM.vecs, n=SEM.n||V.length, qb=qi*dim, scores=new Array(n);
+      for(var i=0;i<n;i++){
+        if(i===qi){ scores[i]=127*127; continue; }
+        var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[base+d]; } scores[i]=dot;
+      }
+      var idx=[]; for(var i=0;i<n;i++) idx.push(i);
+      idx.sort(function(a,b){ return scores[b]-scores[a]; });
+      var top=idx.slice(0,600).map(function(i,rank){ return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:(scores[i]/127/127) }; });
+      semStatus('离线语义（预算向量）✓','#16a34a');
+      renderFreqSemantic(q,top); SEM.busy=false;
+    }).catch(function(e){ semStatus('向量加载失败：'+e.message,'#b91c1c'); SEM.busy=false; });
+    return;
+  }
+
+  // Out-of-dictionary / free-text query → needs the live model (may fail on restricted networks).
+  SEM.busy=true;
   freqEnsureVecs().then(function(){ return freqEnsureModel(); }).then(function(){
     return SEM.extractor(q,{ pooling:'mean', normalize:true });
   }).then(function(t){
-    var qv=(t&&t.data)?t.data:t; var dim=SEM.dim, i8=SEM.vecs, V=freqData();
-    var scores=new Array(SEM.n);
-    for(var i=0;i<SEM.n;i++){ var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=qv[d]*i8[base+d]; } scores[i]=dot; }
-    var idx=[]; for(var i=0;i<SEM.n;i++) idx.push(i);
+    var qv=(t&&t.data)?t.data:t; var dim=SEM.dim, i8=SEM.vecs, n=SEM.n||V.length;
+    var scores=new Array(n);
+    for(var i=0;i<n;i++){ var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=qv[d]*i8[base+d]; } scores[i]=dot; }
+    var idx=[]; for(var i=0;i<n;i++) idx.push(i);
     idx.sort(function(a,b){ return scores[b]-scores[a]; });
     var top=idx.slice(0,600).map(function(i,rank){ return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:(scores[i]/127) }; });
     renderFreqSemantic(q,top); SEM.busy=false;
-  }).catch(function(e){ semStatus('搜索失败：'+e.message,'#b91c1c'); SEM.busy=false; });
+  }).catch(function(e){ console.error('freqSemanticSearch failed:', e); semStatus('搜索失败：'+(e&&e.message||e),'#b91c1c'); SEM.busy=false; });
 }
 function renderFreqSemantic(q,rows){
   freqRows=rows; freqPage=1;
