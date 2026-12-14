@@ -1924,8 +1924,27 @@ function liveEnsureModel(){
   A.loadingP.then(function(p){ A.pipe=p; A.loading=false; }).catch(function(){ A.loading=false; A.loadingP=null; });
   return A.loadingP;
 }
+// whisper 对空白/纯音乐片段的常见幻觉输出，以及它自己的非语音标注，过滤掉避免刷屏
+var LIVE_NOISE=/^\s*(?:\[.*?\]|\(.*?\))?\s*$/;
+var LIVE_HALLUC=/^(?:(?:you|oh|ah|uh|um|hmm+|hee+|heh+|yeah|ok(?:ay)?|thank(?:s)?(?: for watching)?|bye|bye\s*bye|music|blank_audio|\(.*?\)|\[.*?\])\s*[.,!?]*\s*)+$/i;
+function liveIsNoise(t){
+  var s=(t||'').trim();
+  if(!s) return true;
+  if(/^\[.*\]$/.test(s) || /^\(.*\)$/.test(s) || /^\*.*\*$/.test(s)) return true;  // [Music] / (music) / *Singing*
+  if(LIVE_HALLUC.test(s)) return true;                          // you / oh / hee hee / thank you 等
+  if(s.replace(/[\s.,!?]/g,'').length < 2) return true;          // 单字符
+  // 连续重复词（如 "what what what what"）：去重后只剩一个词 -> 视为幻觉
+  var words=s.toLowerCase().replace(/[.,!?;:]/g,'').split(/\s+/).filter(Boolean);
+  if(words.length>=3){
+    var uniq={}, distinct=0;
+    for(var i=0;i<words.length;i++){ if(!uniq[words[i]]){ uniq[words[i]]=1; distinct++; } }
+    if(distinct<=2 && words.length>=4) return true;            // 4+ 词但只有 1-2 个不同词
+  }
+  return false;
+}
 function liveAppendText(t){
   t=(t||'').trim(); if(!t) return;
+  if(liveIsNoise(t)) return;                                    // 静音片段幻觉，不显示
   var box=document.getElementById('liveTranscript'); if(!box) return;
   if(box.getAttribute('data-empty')==='1'){ box.removeAttribute('data-empty'); box.innerHTML=''; }
   var secs=Math.floor(A.taken/16000);
