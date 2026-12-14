@@ -1835,6 +1835,11 @@ function livePlay(){
   }
 }
 function liveAsrStatus(t,c){ var el=document.getElementById('liveAsrStatus'); if(el){ el.textContent=t; el.style.color=c||'#7a8699'; } }
+// Cache Storage API is only available in secure contexts (https / localhost).
+// On plain http (e.g. www.easybuyvip.com) `caches` is undefined and transformers.js
+// throws "Browser cache is not available in this environment"; disabling it falls back
+// to plain HTTP fetch/cache, which works fine for same-origin vendor/ + model/.
+function canUseCache(){ try{ return typeof caches !== 'undefined' && !!caches && typeof caches.open === 'function'; }catch(e){ return false; } }
 function liveAsrBtn(){ var b=document.getElementById('liveAsrBtn'); if(!b) return; if(LIVE.asr.on){ b.textContent='📝 字幕开启中'; b.className='layui-btn layui-btn-sm layui-btn-normal'; } else { b.textContent='📝 实时字幕'; b.className='layui-btn layui-btn-sm layui-btn-primary'; } }
 function liveDownsample(input,inRate,outRate){
   if(outRate>=inRate) return input.slice();
@@ -1886,7 +1891,7 @@ function liveEnsureModel(){
   // 1) Self-hosted: same-origin library + model, no jsdelivr / huggingface needed.
   A.loadingP=import(libUrl).then(function(mod){
     var env=mod.env;
-    env.allowRemoteModels=false; env.allowLocalModels=true; env.useBrowserCache=true;
+    env.allowRemoteModels=false; env.allowLocalModels=true; env.useBrowserCache=canUseCache();
     env.localModelPath=modelUrl;
     try{ var w=env.backends.onnx.wasm; w.wasmPaths=wasmUrl; w.numThreads=1; w.proxy=false; }catch(e){}
     return mod.pipeline('automatic-speech-recognition',A.model,{ quantized:true });
@@ -2308,7 +2313,7 @@ function freqEnsureModel(){
   SEM.modelP=import(libUrl).then(function(mod){
     var env=mod.env;
     env.allowRemoteModels=false; env.allowLocalModels=true;
-    env.useBrowserCache=true;
+    env.useBrowserCache=canUseCache();
     env.localModelPath=modelUrl;
     try{ var w=env.backends.onnx.wasm; w.wasmPaths=wasmUrl; w.numThreads=1; w.proxy=false; }catch(e){}
     return mod.pipeline('feature-extraction','Xenova/paraphrase-multilingual-MiniLM-L12-v2',{ quantized:true });
@@ -2329,7 +2334,7 @@ function freqEnsureModelRemote(){
     if(k>=remotes.length) return Promise.reject(new Error('本地模型缺失且联网下载失败'));
     semStatus('本地模型不可用，尝试联网（'+remotes[k]+'）…');
     return import(lib).then(function(mod){
-      var env=mod.env; env.allowLocalModels=false; env.allowRemoteModels=true; env.useBrowserCache=true; env.remoteHost=remotes[k];
+      var env=mod.env; env.allowLocalModels=false; env.allowRemoteModels=true; env.useBrowserCache=canUseCache(); env.remoteHost=remotes[k];
       return mod.pipeline('feature-extraction','Xenova/paraphrase-multilingual-MiniLM-L12-v2',{ quantized:true });
     }).then(function(pipe){ SEM.extractor=pipe; SEM.modelReady=true; semStatus('语义就绪 ✓（联网模型）','#16a34a'); })
       .catch(function(){ return tryHost(k+1); });
