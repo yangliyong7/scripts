@@ -1894,7 +1894,15 @@ function liveEnsureModel(){
     env.allowRemoteModels=false; env.allowLocalModels=true; env.useBrowserCache=canUseCache();
     env.localModelPath=modelUrl;
     try{ var w=env.backends.onnx.wasm; w.wasmPaths=wasmUrl; w.numThreads=1; w.proxy=false; }catch(e){}
-    return mod.pipeline('automatic-speech-recognition',A.model,{ quantized:true });
+    // 首次加载约 45MB（gzip 后），给个进度提示，避免用户以为卡住
+    A.loadT0=Date.now();
+    function onProgress(x){
+      if(!x || x.status!=='progress' || !x.total) return;
+      var mb=(x.loaded/1048576).toFixed(1), tot=(x.total/1048576).toFixed(0);
+      var sec=Math.round((Date.now()-A.loadT0)/1000);
+      liveAsrStatus('加载本地模型中… '+mb+'/'+tot+'MB ('+(x.progress||0).toFixed(0)+'%) 已用 '+sec+'s','#f59e0b');
+    }
+    return mod.pipeline('automatic-speech-recognition',A.model,{ quantized:true, progress_callback:onProgress });
   }).then(function(pipe){ liveAsrStatus('字幕模型就绪 ✓（本地）','#16a34a'); return pipe; })
     // 2) Fallback: self-hosted files missing on server → try CDN + mirror.
     .catch(function(err){
