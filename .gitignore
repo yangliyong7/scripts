@@ -31,6 +31,8 @@ target/
 # 100MB per-file hard limit, so these must never be tracked in git.
 models/ggml-*.bin
 models/**/*.onnx
+# Vosk streaming ASR model (~70MB, same runtime-weights policy as the above)
+models/vosk-model-*/
 
 # Scratch logs
 *.log

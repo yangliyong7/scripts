@@ -41,11 +41,13 @@
       <artifactId>lombok</artifactId>
       <scope>provided</scope>
     </dependency>
-    <!-- whisper.cpp JNI binding; ships prebuilt Windows/Linux/macOS natives in the jar -->
+    <!-- Vosk: real-time CPU streaming ASR (bundled natives via JNA). Powers both the live WebSocket
+         subtitles and the podcast full-transcript (the file is streamed through the same /asr socket),
+         replacing the old whisper rolling-window / one-shot approach that couldn't keep up with speech. -->
     <dependency>
-      <groupId>io.github.givimad</groupId>
-      <artifactId>whisper-jni</artifactId>
-      <version>1.7.1</version>
+      <groupId>com.alphacephei</groupId>
+      <artifactId>vosk</artifactId>
+      <version>0.3.45</version>
     </dependency>
     <!-- Server-side sentence embeddings (MiniLM) so the browser no longer loads
          transformers.js + a 118MB ONNX model. ONNX Runtime runs the quantized model;

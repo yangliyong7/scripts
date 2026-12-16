@@ -241,10 +241,10 @@ body.dash-collapsed .side-expand-tab { display:flex; }
 
   <!-- ============ Header ============ -->
   <div class="layui-header">
-    <div class="layui-logo">Vocabulary Atlas</div>
+    <div class="layui-logo">词汇地图</div>
     <ul class="layui-nav layui-layout-left" style="padding-left:16px">
       <li class="layui-nav-item"><a href="javascript:;" id="toggleSide"><i class="layui-icon layui-icon-shrink-right"></i> <span style="font-size:12px;color:#a6b4c9">菜单</span></a></li>
-      <li class="layui-nav-item"><a href="javascript:;" id="homeLink"><i class="layui-icon layui-icon-home"></i> Vocabulary Atlas</a></li>
+      <li class="layui-nav-item"><a href="javascript:;" id="homeLink"><i class="layui-icon layui-icon-home"></i> 词汇地图</a></li>
     </ul>
     <ul class="layui-nav layui-layout-right">
       <li class="layui-nav-item" id="topStats" style="pointer-events:none"></li>
@@ -266,8 +266,7 @@ body.dash-collapsed .side-expand-tab { display:flex; }
           </svg>
         </div>
         <div>
-          <div class="title">Vocabulary Atlas</div>
-          <div class="sub">词汇与搭配数据分析</div>
+          <div class="title">词汇地图</div>
         </div>
       </div>
       <ul class="layui-nav layui-nav-tree" lay-filter="side">
@@ -479,7 +478,6 @@ body.dash-collapsed .side-expand-tab { display:flex; }
         <div class="layui-card">
           <div class="layui-card-header">
             <span>实时收听</span>
-            <button type="button" id="cardMenuToggle" class="layui-btn layui-btn-sm layui-btn-primary" style="float:right" title="收起 / 展开菜单"><span style="margin-right:4px">☰</span>收起菜单</button>
           </div>
           <div class="layui-card-body">
             <div style="display:flex;flex-wrap:wrap;align-items:center;gap:10px">
@@ -517,7 +515,7 @@ body.dash-collapsed .side-expand-tab { display:flex; }
               <span id="podStatus" style="font-size:12px;color:#7a8699">加载节目…</span>
             </div>
             <audio id="podAudio" preload="none" controls style="width:100%;margin-top:12px"></audio>
-            <div id="podTranscript" class="live-transcript" data-empty="1">选节目 → 选期 → ▶ 精听；点 📝 转写全文，本地 Whisper 出整段文本。</div>
+            <div id="podTranscript" class="live-transcript" data-empty="1">选节目 → 选期 → ▶ 精听；点 📝 转写全文，后端 Vosk 流式逐句上屏，点时间戳可跳转。</div>
           </div>
         </div>
         <div class="layui-row layui-col-space12">
@@ -1941,6 +1939,7 @@ function liveEnsureModel(){                 // now = ensure backend ASR socket i
 var LIVE_NOISE=/^\s*(?:\[.*?\]|\(.*?\))?\s*$/;
 var LIVE_HALLUC=/^(?:(?:you|oh|ah|uh|um|hmm+|hee+|heh+|yeah|ok(?:ay)?|thank(?:s)?(?: for watching)?|bye|bye\s*bye|music|blank_audio|\(.*?\)|\[.*?\])\s*[.,!?]*\s*)+$/i;
 function liveIsNoise(t){
+  if(/[?&]debug=1/.test(location.search)) return false;      // ?debug=1: 显示后端原始输出，跳过所有噪声/幻觉过滤
   var s=(t||'').trim();
   if(!s) return true;
   if(/^\[.*\]$/.test(s) || /^\(.*\)$/.test(s) || /^\*.*\*$/.test(s)) return true;  // [Music] / (music) / *Singing*
@@ -2105,7 +2104,7 @@ function podSelect(i){
   if(a){ a.src=POD.cur.url; }
   var dl=document.getElementById('podDocLink');
   if(dl){ if(POD.cur.doc){ dl.href=POD.cur.doc; dl.style.display='inline-block'; } else dl.style.display='none'; }
-  var tb=document.getElementById('podTranscript'); if(tb){ tb.setAttribute('data-empty','1'); tb.textContent='选一期 → ▶ 精听；点 📝 转写全文，本地 Whisper 出整段文本。'; }
+  var tb=document.getElementById('podTranscript'); if(tb){ tb.setAttribute('data-empty','1'); tb.textContent='选一期 → ▶ 精听；点 📝 转写全文，后端 Vosk 流式逐句上屏，点时间戳可跳转。'; }
   podStatus(POD.cur.dur?('就绪 · 时长约 '+podFmtDur(POD.cur.dur)):'就绪');
 }
 function podTogglePlay(){
@@ -2132,10 +2131,70 @@ function podFetchAudio(urls, i){
   return fetch(urls[i], {mode:'cors'}).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.arrayBuffer(); })
     .catch(function(){ return podFetchAudio(urls, i+1); });
 }
-function podTranscribe(){
-  if(!POD.cur){ podStatus('先选一期','#f59e0b'); return; }
-  if(POD.busy) return; POD.busy=true;
+function podFinish(msg,color){ POD.busy=false; POD.streaming=false; POD.ws=null;
+  var b=document.getElementById('podAsrBtn'); if(b) b.textContent='📝 转写全文'; podStatus(msg,color||'#7a8699'); }
+function podStopStream(){ POD.streaming=false; if(POD.ws){ try{ POD.ws.close(); }catch(e){} POD.ws=null; } }
+// Stream a decoded podcast file through the SAME /asr WebSocket the live subtitles use, so the
+// transcript appears progressively (timestamped lines + live tail) instead of one big text dump.
+// The backend Vosk recognizer is fed as fast as the socket allows (with a backpressure guard),
+// so a long episode transcribes well faster than its playing time.
+function podStream(f32){
   var tb=document.getElementById('podTranscript');
+  if(!tb){ podFinish('缺少字幕容器','#b91c1c'); return; }
+  tb.removeAttribute('data-empty'); tb.innerHTML='';
+  var ws;
+  try{ ws=new WebSocket(liveAsrUrl()); }catch(e){ podFinish('连接字幕服务失败','#b91c1c'); return; }
+  ws.binaryType='arraybuffer'; POD.ws=ws; POD.streaming=true;
+  var total=f32.length, pos=0, CH=Math.round(16000*0.3);
+  var sentEof=false, partialEl=null, lastPct=-1, started=false;
+  function setPartial(t){
+    var tx=(t||'').trim();
+    if(!tx || liveIsNoise(tx)){ if(partialEl&&partialEl.parentNode) partialEl.parentNode.removeChild(partialEl); partialEl=null; return; }
+    if(!partialEl||!partialEl.parentNode){ partialEl=document.createElement('div'); partialEl.className='lt-line lt-partial'; tb.appendChild(partialEl); }
+    partialEl.textContent=tx; tb.scrollTop=tb.scrollHeight;
+  }
+  function commit(seg){
+    var t=((seg&&seg.text)||'').trim(); if(!t||liveIsNoise(t)) return;
+    if(partialEl&&partialEl.parentNode){ partialEl.parentNode.removeChild(partialEl); partialEl=null; }
+    var line=document.createElement('div'); line.className='lt-line pod-line'; line.style.cursor='pointer';
+    line.title='点击跳到 '+liveFmtTs(seg.startMs);
+    line.innerHTML='<span class="lt-ts">'+liveFmtTs(seg.startMs)+'</span>'+esc(t);
+    line.setAttribute('data-ms', (seg.startMs||0));
+    line.addEventListener('click', function(){ var a=document.getElementById('podAudio'); if(a){ try{ a.currentTime=(parseInt(line.getAttribute('data-ms'),10)||0)/1000; a.play(); }catch(e){} } });
+    tb.appendChild(line); tb.scrollTop=tb.scrollHeight;
+  }
+  ws.onopen=function(){ podStatus('识别中…（后端 Vosk 初始化）','#f59e0b'); };
+  ws.onclose=function(){ if(POD.streaming) podFinish( (started?'转写完成':'字幕服务未就绪'),'#16a34a'); };
+  ws.onerror=function(){ };
+  ws.onmessage=function(ev){
+    try{ var d=JSON.parse(ev.data);
+      if(d.error){ podFinish('后端错误：'+d.error,'#b91c1c'); try{ws.close();}catch(e){} return; }
+      if(d.ready){ if(!started){ started=true; pump(); } return; }   // recognizer is up — start streaming
+      if(d.done && d.done.length){ for(var i=0;i<d.done.length;i++) commit(d.done[i]); }
+      setPartial(d.partial||'');
+    }catch(e){ console.error('[pod-asr] bad msg', e); }
+  };
+  function pump(){
+    if(!POD.streaming){ try{ ws.close(); }catch(e){} return; }
+    if(pos<total){
+      if(ws.bufferedAmount>8*1024*1024){ setTimeout(pump,60); return; }   // backpressure: don't flood the socket
+      var end=Math.min(pos+CH,total), chunk=f32.slice(pos,end); pos=end;
+      try{ ws.send(chunk.buffer); }
+      catch(e){ console.error('[pod-asr] send',e); podFinish('音频发送失败','#b91c1c'); return; }
+      var pct=Math.floor(pos/total*100); if(pct>=lastPct+5){ lastPct=pct; podStatus('识别中…（后端 Vosk 流式）'+pct+'%','#f59e0b'); }
+      setTimeout(pump,5); return;
+    }
+    if(!sentEof){ sentEof=true; podStatus('收尾中…（等待最后一句）','#f59e0b');
+      try{ ws.send('eof'); }catch(e){}   // server flushes the tail, sends final done, then closes
+      setTimeout(function(){ if(POD.streaming) podFinish('转写完成','#16a34a'); }, 10000);   // fallback if close lost
+    }
+  }
+}
+function podTranscribe(){
+  var b=document.getElementById('podAsrBtn');
+  if(!POD.cur){ podStatus('先选一期','#f59e0b'); return; }
+  if(POD.busy){ podStopStream(); podFinish('已停止转写'); return; }   // second click = stop
+  POD.busy=true; if(b) b.textContent='⏹ 停止转写';
   var show=POD.shows[POD.curShow];
   podStatus('下载音频…','#f59e0b');
   podFetchAudio(podAudioUrls(POD.cur.url, show), 0).then(function(buf){
@@ -2143,18 +2202,11 @@ function podTranscribe(){
     var AC=window.AudioContext||window.webkitAudioContext; var ctx=new AC();
     return ctx.decodeAudioData(buf).then(function(ab){ var f=podTo16k(ab); try{ ctx.close(); }catch(e){} return f; });
   }).then(function(f32){
-    var CAP=16000*600; var cut=f32.length>CAP; if(cut) f32=f32.subarray(0,CAP);
-    podStatus(cut?'识别中…（仅前10分钟，后端 Whisper）':'识别中…（后端 Whisper，请稍候）','#f59e0b');
-    var proto=location.protocol==='https:'?'https:':'http:';
-    return fetch(proto+'//'+location.host+'/asr/transcribe',{ method:'POST', headers:{'Content-Type':'application/octet-stream'}, body:f32.buffer });
-  }).then(function(r){ return r.json(); }).then(function(d){
-    if(d && d.error){ throw new Error(d.error); }
-    var txt=(d && d.text || '').trim();
-    if(tb){ tb.removeAttribute('data-empty'); tb.innerHTML='<div class="lt-line">'+esc(txt||'（未识别到内容）')+'</div>'; tb.scrollTop=0; }
-    podStatus('转写完成','#16a34a'); POD.busy=false;
-  }).catch(function(e){ POD.busy=false; console.error(e); podStatus('转写失败：'+(e&&e.message?String(e.message).slice(0,40):'未知'),'#b91c1c'); });
+    var CAP=16000*60*60; if(f32.length>CAP) f32=f32.subarray(0,CAP);   // safety cap ~60 min
+    podStream(f32);
+  }).catch(function(e){ POD.busy=false; if(b) b.textContent='📝 转写全文'; console.error(e); podStatus('转写失败：'+(e&&e.message?String(e.message).slice(0,40):'未知'),'#b91c1c'); });
 }
-function podStop(){ var a=document.getElementById('podAudio'); if(a){ try{ a.pause(); }catch(e){} } }
+function podStop(){ var a=document.getElementById('podAudio'); if(a){ try{ a.pause(); }catch(e){} } if(POD.streaming){ podStopStream(); podFinish('已停止转写'); } }
 function podBind(){
   if(POD._b) return; POD._b=1;
   var a=document.getElementById('podAudio');

@@ -1,7 +1,7 @@
 package com.icn.scripts.asr;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.icn.scripts.asr.WhisperService.Seg;
 import com.icn.scripts.web.response.AsrSegment;
 import com.icn.scripts.web.response.AsrStreamMessage;
 import com.icn.scripts.web.response.ErrorResponse;
@@ -19,18 +19,20 @@ import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.TextMessage;
 import org.springframework.web.socket.WebSocketSession;
 import org.springframework.web.socket.handler.BinaryWebSocketHandler;
+import org.vosk.Recognizer;
 
 /**
- * Rolling-window streaming subtitles. The browser pipes small continuous PCM chunks (16 kHz mono
- * float32, little-endian binary frames); this handler keeps a per-connection audio buffer, decodes
- * a short trailing window every STEP_MS, and replies with an {@link AsrStreamMessage} JSON message:
+ * Real-time streaming subtitles backed by Vosk. The browser pipes continuous PCM chunks (16 kHz mono
+ * float32, little-endian binary frames); each connection owns a {@link Recognizer} into which the
+ * samples are fed. Vosk returns incremental partials for the in-progress utterance and a final result
+ * when it detects an endpoint (a natural pause), so the reply is an {@link AsrStreamMessage}:
  *   { "done": [ {"startMs":..,"endMs":..,"text":".."}, ... ], "partial": "..." }
- * "done" holds newly-stable segments (their speech ended at least MARGIN_MS ago) to be committed as
- * final caption lines; "partial" is the still-in-progress tail to render as a tentative line.
+ * "done" holds finished utterances to commit as stable caption lines; "partial" is the live tail.
  *
- * Decoding runs on the shared WhisperContext under WhisperService's global lock (the context is not
- * thread-safe); per-connection state is not used. This is a whisper.cpp-style approximation of
- * streaming (whisper is not a true streaming model).
+ * This replaces the earlier whisper rolling-window approach: whisper is not a streaming model and its
+ * per-window decode (several seconds even for tiny.en on CPU) could not keep up with speech. Vosk is
+ * purpose-built for online recognition and tracks speech rate easily. Unlike the single shared whisper
+ * context, each connection has its own recognizer, so multiple streams run in parallel.
  */
 @Component
 public class AsrWebSocketHandler extends BinaryWebSocketHandler {
@@ -38,74 +40,50 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
     private static final Logger log = LoggerFactory.getLogger(AsrWebSocketHandler.class);
 
     private static final int SR = 16000;
-    private static final int WINDOW_MS = 5000;   // audio context decoded each run
-    private static final int STEP_MS = 900;      // decode cadence (new audio since last run)
-    private static final int MARGIN_MS = 1500;   // only commit speech that ended this long ago
-    private static final int MAXBUF_MS = 15000;  // keep at most this much recent audio
-    private static final int MIN_MS = 1200;      // whisper needs >= ~1s of audio per decode
 
-    private final WhisperService whisper;
+    private final VoskService vosk;
     private final ObjectMapper mapper = new ObjectMapper();
     private final Map<String, Stream> streams = new ConcurrentHashMap<>();
 
-    public AsrWebSocketHandler(WhisperService whisper) {
-        this.whisper = whisper;
+    public AsrWebSocketHandler(VoskService vosk) {
+        this.vosk = vosk;
     }
 
-    /** Per-connection rolling PCM buffer + streaming bookkeeping. */
+    /** Per-connection recognizer + stream-time bookkeeping. */
     private static final class Stream {
-        float[] buf = new float[SR * 8];        // ~8s, grows as needed
-        int size = 0;
-        long baseSample = 0;                     // absolute sample index of buf[0]
-        long lastRunMs = -STEP_MS;               // stream time of last decode
-        long committedMs = 0;                    // high-water mark of committed segment end times
-        byte[] carry = new byte[0];              // <4 bytes left over between fragments
-        boolean decoding = false;
+        final Recognizer rec;
+        byte[] carry = new byte[0];      // <4 bytes left over between fragments
+        long fedSamples = 0;             // total samples handed to the recognizer
+        long utterStartMs = -1;          // stream time the current utterance began (-1 = none)
+        String lastPartial = "";         // last partial we forwarded (to avoid redundant sends)
 
-        long totalSamples() { return baseSample + size; }
+        Stream(Recognizer rec) { this.rec = rec; }
 
-        void append(float[] x) {
-            if (size + x.length > buf.length) {
-                int cap = Math.max(buf.length * 2, size + x.length);
-                float[] nb = new float[cap];
-                System.arraycopy(buf, 0, nb, 0, size);
-                buf = nb;
-            }
-            System.arraycopy(x, 0, buf, size, x.length);
-            size += x.length;
-            // trim old audio beyond the window we ever look at
-            int maxSamples = MAXBUF_MS * SR / 1000;
-            if (size > maxSamples) {
-                int drop = size - maxSamples;
-                System.arraycopy(buf, drop, buf, 0, size - drop);
-                size -= drop;
-                baseSample += drop;
-            }
-        }
-
-        float[] window(int startSampleAbs, int endSampleAbs) {
-            int s = Math.max(startSampleAbs, (int) baseSample);
-            int e = Math.min(endSampleAbs, (int) totalSamples());
-            if (e <= s) return new float[0];
-            float[] out = new float[e - s];
-            System.arraycopy(buf, s - (int) baseSample, out, 0, e - s);
-            return out;
-        }
+        long nowMs() { return fedSamples * 1000L / SR; }
     }
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) {
         log.info("ASR socket open: {}", session.getId());
         // Deliver each PCM chunk whole: the default ~8KB limit fragments float32 frames and
-        // corrupts the sample buffer (whisper then hears noise -> [BLANK_AUDIO]).
+        // corrupts the sample stream.
         session.setBinaryMessageSizeLimit(1024 * 1024);
-        if (!whisper.ensureReady()) {
-            String err = whisper.getInitError() != null ? whisper.getInitError() : "ASR unavailable";
+        if (!vosk.ensureReady()) {
+            String err = vosk.getInitError() != null ? vosk.getInitError() : "ASR unavailable";
             sendJson(session, ErrorResponse.builder().error(err).build());
             return;
         }
-        Stream st = new Stream();
-        streams.put(session.getId(), st);
+        try {
+            Recognizer rec = vosk.newRecognizer();
+            rec.setWords(true);          // word-level timings for accurate subtitle timestamps
+            streams.put(session.getId(), new Stream(rec));
+            // Tell the client it may start streaming. Without this a fast sender (e.g. a whole podcast
+            // file) can push PCM before the recognizer exists, and those frames are silently dropped.
+            sendJson(session, java.util.Collections.singletonMap("ready", true));
+        } catch (Throwable e) {
+            log.error("failed to create vosk recognizer", e);
+            sendJson(session, ErrorResponse.builder().error("asr init failed: " + e.getMessage()).build());
+        }
     }
 
     @Override
@@ -115,7 +93,6 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
 
         ByteBuffer payload = message.getPayload().duplicate().order(ByteOrder.LITTLE_ENDIAN);
         int rem = payload.remaining();
-        log.debug("ASR binary frame: bytes={} last={}", rem, message.isLast());
 
         synchronized (st) {
             // Accumulate exact bytes across fragments; parse whole float32 groups only.
@@ -125,47 +102,108 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
             int leftover = combined.length % 4;
             st.carry = (leftover > 0)
                     ? java.util.Arrays.copyOfRange(combined, combined.length - leftover, combined.length)
-                    : java.util.Arrays.copyOf(new byte[0], 0);
+                    : new byte[0];
             int n = (combined.length - leftover) / 4;
             if (n <= 0) return;
-            float[] samples = new float[n];
+            // The browser sends 16 kHz mono float32 PCM in [-1, 1]. Vosk's float API on 0.3.45
+            // expects raw int16-magnitude amplitudes, so [-1, 1] floats are read as silence; convert
+            // to shorts and use the proven int16 acceptWaveForm path.
+            float[] fbuf = new float[n];
             ByteBuffer cb = ByteBuffer.wrap(combined, 0, n * 4).order(ByteOrder.LITTLE_ENDIAN);
-            for (int i = 0; i < n; i++) samples[i] = cb.getFloat();
-
-            st.append(samples);
-            if (st.decoding) return;                       // coalesce: next chunk re-triggers
-            long nowMs = st.totalSamples() * 1000L / SR;
-            if (nowMs - st.lastRunMs < STEP_MS) return;    // not enough new audio yet
-
-            int windowStartMs = (int) Math.max(0, nowMs - WINDOW_MS);
-            int startSampleAbs = windowStartMs * SR / 1000;
-            int endSampleAbs = (int) st.totalSamples();
-            float[] win = st.window(startSampleAbs, endSampleAbs);
-
-            // Whisper needs at least ~1s of audio; wait until the window is long enough.
-            if (win.length * 1000L / SR < MIN_MS) return;
-
-            st.decoding = true;
-            st.lastRunMs = nowMs;
-            int actualWindowStartMs = (int) ((long) Math.max(startSampleAbs, (int) st.baseSample) * 1000 / SR);
-
-            List<Seg> segs = whisper.decodeWindow(win, actualWindowStartMs);
-
-            List<AsrSegment> done = new ArrayList<>();
-            StringBuilder partial = new StringBuilder();
-            long commitThreshold = nowMs - MARGIN_MS;
-            for (Seg s : segs) {
-                if (s.endMs <= commitThreshold && s.endMs > st.committedMs) {
-                    done.add(AsrSegment.builder().startMs(s.startMs).endMs(s.endMs).text(s.text).build());
-                    st.committedMs = s.endMs;
-                } else if (s.endMs > commitThreshold) {
-                    if (partial.length() > 0) partial.append(' ');
-                    partial.append(s.text);
-                }
+            for (int i = 0; i < n; i++) fbuf[i] = cb.getFloat();
+            short[] samples = new short[n];
+            for (int i = 0; i < n; i++) {
+                float v = fbuf[i] * 32768.0f;
+                samples[i] = (short) Math.max(-32768, Math.min(32767, Math.round(v)));
             }
 
-            st.decoding = false;
-            sendJson(session, AsrStreamMessage.builder().done(done).partial(partial.toString()).build());
+            boolean endpoint = st.rec.acceptWaveForm(samples, n);
+            st.fedSamples += n;
+            long nowMs = st.nowMs();
+
+            if (endpoint) {
+                List<AsrSegment> done = finishUtterance(st, nowMs);
+                st.rec.reset();
+                st.utterStartMs = -1;
+                st.lastPartial = "";
+                sendJson(session, AsrStreamMessage.builder().done(done).partial("").build());
+            } else {
+                String partial = readPartial(st.rec);
+                if (!partial.isEmpty() && st.utterStartMs < 0) st.utterStartMs = nowMs;
+                // Forward only when the live tail actually changed (keeps the socket light).
+                if (!partial.equals(st.lastPartial)) {
+                    st.lastPartial = partial;
+                    sendJson(session, AsrStreamMessage.builder().done(new ArrayList<>()).partial(partial).build());
+                }
+            }
+        }
+    }
+
+    /**
+     * Control channel. A podcast file is streamed as fast as the socket allows, so the client cannot
+     * just close after the last byte — the server may still be draining queued frames. The client sends
+     * a text "eof"; because WebSocket preserves per-connection order, by the time we get here every PCM
+     * frame has already been fed. We flush the last utterance (getFinalResult), emit it as a final
+     * "done", and close the socket — the close is the client's completion signal.
+     */
+    @Override
+    protected void handleTextMessage(WebSocketSession session, TextMessage message) {
+        Stream st = streams.get(session.getId());
+        if (st == null) return;
+        String p = message.getPayload() == null ? "" : message.getPayload().trim();
+        if (!"eof".equalsIgnoreCase(p)) return;
+        List<AsrSegment> done;
+        synchronized (st) {
+            done = flushFinal(st, st.nowMs());
+            try { st.rec.reset(); } catch (Exception ignore) {}
+            st.lastPartial = "";
+        }
+        sendJson(session, AsrStreamMessage.builder().done(done).partial("").build());
+        try { session.close(CloseStatus.NORMAL); } catch (Exception ignore) {}
+    }
+
+    /** Parse the recognizer's endpoint result (getResult) into one committed segment, if non-empty. */
+    private List<AsrSegment> finishUtterance(Stream st, long nowMs) {
+        return parseResult(st.rec.getResult(), st, nowMs);
+    }
+
+    /** Parse the recognizer's end-of-stream result (getFinalResult) into one committed segment. */
+    private List<AsrSegment> flushFinal(Stream st, long nowMs) {
+        return parseResult(st.rec.getFinalResult(), st, nowMs);
+    }
+
+    /** Turn a Vosk result JSON into a single absolute-timed segment (Vosk reports word times in seconds). */
+    private List<AsrSegment> parseResult(String json, Stream st, long nowMs) {
+        List<AsrSegment> done = new ArrayList<>();
+        try {
+            JsonNode root = mapper.readTree(json);
+            String text = root.path("text").asText("").trim();
+            if (text.isEmpty()) return done;
+
+            long startMs = st.utterStartMs >= 0 ? st.utterStartMs : nowMs;
+            long endMs = nowMs;
+            // Prefer word timings (Vosk reports seconds) for a tighter span.
+            JsonNode words = root.path("result");
+            if (words.isArray() && words.size() > 0) {
+                double w0 = words.get(0).path("start").asDouble(-1);
+                double wN = words.get(words.size() - 1).path("end").asDouble(-1);
+                if (w0 >= 0) startMs = Math.round(w0 * 1000.0);
+                if (wN >= 0) endMs = Math.round(wN * 1000.0);
+            }
+            if (endMs <= startMs) endMs = startMs + 1;
+            done.add(AsrSegment.builder().startMs((int) startMs).endMs((int) endMs).text(text).build());
+        } catch (Exception e) {
+            log.warn("vosk result parse failed: {}", e.getMessage());
+        }
+        return done;
+    }
+
+    private String readPartial(Recognizer rec) {
+        try {
+            JsonNode root = mapper.readTree(rec.getPartialResult());
+            return root.path("partial").asText("").trim();
+        } catch (Exception e) {
+            return "";
         }
     }
 
@@ -181,7 +219,10 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
 
     @Override
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
-        streams.remove(session.getId());
+        Stream st = streams.remove(session.getId());
+        if (st != null) {
+            try { st.rec.close(); } catch (Exception ignore) {}
+        }
         log.info("ASR socket closed: {} ({})", session.getId(), status);
     }
 }

@@ -46,11 +46,9 @@ app:
     max-redirects: 6
   asr:
     enabled: true
-    # ggml model for whisper.cpp; server-side, NOT shipped to the browser.
-    model-path: models/ggml-tiny.en.bin
-    threads: 4
-    language: en
-    translate: false
+    # Vosk streaming model (live subtitles + podcast full transcript); server-side, NOT shipped
+    # to the browser. The old whisper ggml model-path/threads/language/translate were removed.
+    vosk-model-path: models/vosk-model-small-en-us-0.15
   embed:
     # Server-side MiniLM sentence embeddings (semantic search). Loaded from the external
     # models dir (same pattern as ASR) so the ~118MB ONNX + tokenizer are neither shipped to

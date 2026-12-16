@@ -52,26 +52,16 @@ public class AppProperties {
     }
 
     public static class Asr {
+        // Vosk streaming ASR is the only recognizer now (live subtitles + podcast full transcript).
+        // The old Whisper model-path/threads/language/translate fields were removed with WhisperService.
         private boolean enabled = true;
-        private String modelPath = "models/ggml-tiny.en.bin";
-        private int threads = 4;
-        private String language = "en";
-        private boolean translate = false;
+        private String voskModelPath = "models/vosk-model-small-en-us-0.15";
 
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
 
-        public String getModelPath() { return modelPath; }
-        public void setModelPath(String modelPath) { this.modelPath = modelPath; }
-
-        public int getThreads() { return threads; }
-        public void setThreads(int threads) { this.threads = threads; }
-
-        public String getLanguage() { return language; }
-        public void setLanguage(String language) { this.language = language; }
-
-        public boolean isTranslate() { return translate; }
-        public void setTranslate(boolean translate) { this.translate = translate; }
+        public String getVoskModelPath() { return voskModelPath; }
+        public void setVoskModelPath(String voskModelPath) { this.voskModelPath = voskModelPath; }
     }
 
     public static class Embed {
