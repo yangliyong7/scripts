@@ -1,0 +1,38 @@
+package com.icn.scripts.vocab;
+
+import com.baomidou.mybatisplus.annotation.IdType;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableId;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+
+/**
+ * 词汇表实体，对应 MySQL {@code vocabulary.vocab_word}。
+ * 字段顺序/命名与 data.js 的 window.VOCAB 一一对应（Java 驼峰，MySQL 下划线）。
+ */
+@Data
+@TableName("vocab_word")
+public class VocabWord {
+
+    /** 自增主键，不对外暴露。 */
+    @TableId(type = IdType.AUTO)
+    private Long id;
+
+    private String word;
+    private Integer freq;
+    private String phonetic;
+    private String meaning;
+    private String sentence;
+    private String cat;
+
+    @TableField("cat_label")
+    private String catLabel;
+
+    private String sub;
+
+    @TableField("sub_label")
+    private String subLabel;
+
+    /** 强调色 #RRGGBB，空串=无。 */
+    private String c;
+}
