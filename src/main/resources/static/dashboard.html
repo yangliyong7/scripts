@@ -852,8 +852,9 @@ function radioHitsList(){
 var wcFloat={ raf:0, words:[], running:false, container:null };
 
 function wcPageVisible(){
-  var ov=document.getElementById('page-overview');
-  return !!ov && ov.classList.contains('active') && !document.hidden;
+  // 词云在「发音与词频」(page-soundlab) 页上；之前误判成 page-overview，导致停在该页时动画不跑
+  var sl=document.getElementById('page-soundlab') || document.getElementById('page-overview');
+  return !!sl && sl.classList.contains('active') && !document.hidden;
 }
 
 function wcBuildFloat(){
@@ -1967,7 +1968,7 @@ function livePartialEl(box){
   if(A.partialEl && A.partialEl.parentNode===box) return A.partialEl;
   var el=document.createElement('div'); el.className='lt-line lt-partial'; box.appendChild(el); A.partialEl=el; return el;
 }
-function liveClearPartial(){ if(A.partialEl && A.partialEl.parentNode){ A.partialEl.parentNode.removeChild(A.partialEl); } A.partialEl=null; }
+function liveClearPartial(){ if(A.partialEl && A.partialEl.parentNode){ A.partialEl.parentNode.removeChild(A.partialEl); } A.partialEl=null; A.partialSeen=''; }
 function liveCommitLine(seg){
   var t=((seg&&seg.text)||'').trim(); if(!t || liveIsNoise(t)) return;      // 静音幻觉过滤
   var box=liveBox(); if(!box) return;
@@ -1978,12 +1979,45 @@ function liveCommitLine(seg){
   while(committed.length>120){ box.removeChild(committed[0]); committed=box.querySelectorAll('.lt-line:not(.lt-partial)'); }
   box.scrollTop=box.scrollHeight;
   try{ radioHitsIngest(t); }catch(e){ console.error('radioHitsIngest', e); }
+  wcScheduleRefresh();
+}
+/* Throttled word-cloud refresh: captions commit every few seconds, so repaint the cloud at most
+   once a second while live subtitles are running (otherwise the cloud only updated when the user
+   switched pages away and back). */
+var _wcRefreshT=0, _wcSig='';
+function wcScheduleRefresh(){
+  if(_wcRefreshT) return;
+  _wcRefreshT=setTimeout(function(){
+    _wcRefreshT=0;
+    try{
+      if(!wcPageVisible()) return;
+      var list=radioHitsList().slice(0,50);
+      var sig=list.map(function(d){ return d.name+':'+d.value; }).join(',');
+      if(sig===_wcSig) return;          // nothing changed since the last paint
+      _wcSig=sig;
+      renderWordCloud();
+    }catch(e){ console.error('wc refresh failed', e); }
+  }, 1000);
 }
 function liveSetPartial(text){
   var box=document.getElementById('liveTranscript'); if(!box) return;
   var t=(text||'').trim();
   if(!t || liveIsNoise(t)){ liveClearPartial(); return; }
   var el=livePartialEl(box); el.textContent=t; box.scrollTop=box.scrollHeight;
+  // Count the *new* words in this partial tail: Vosk only emits "done" at a pause, so on
+  // uninterrupted speech the word cloud would stay empty for minutes. The partial grows word
+  // by word ("the" → "the law" → "the law where…"), so ingest just the delta.
+  try{
+    var prev=A.partialSeen||'';
+    if(t.length>prev.length && t.indexOf(prev)===0){
+      var delta=t.slice(prev.length);
+      if(delta.trim()){ radioHitsIngest(delta); wcScheduleRefresh(); }
+    } else if(t.length>prev.length){
+      radioHitsIngest(t);           // recognizer rewrote the tail: count the whole line once
+      wcScheduleRefresh();
+    }
+    A.partialSeen=t;
+  }catch(e){ console.error('partial ingest failed', e); }
 }
 function liveMaybe(){
   if(!A.on) return;
