@@ -1,8 +1,10 @@
 package com.icn.scripts.vocab;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.icn.scripts.web.response.VocabCategoryStat;
 import org.springframework.stereotype.Service;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,21 +71,23 @@ public class VocabService {
         return mapper.selectList(q);
     }
 
-    /** 分类统计：cat code -> {label, count, color}。 */
-    public List<Map<String, Object>> categoryStats() {
+    /** 分类统计（按 cat code 聚合）：返回 code / label / count。 */
+    public List<VocabCategoryStat> categoryStats() {
         List<VocabWord> all = mapper.selectList(new LambdaQueryWrapper<VocabWord>()
-                .select(VocabWord::getCat, VocabWord::getCatLabel, VocabWord::getC));
-        Map<String, Map<String, Object>> byCat = new LinkedHashMap<>();
+                .select(VocabWord::getCat, VocabWord::getCatLabel));
+        Map<String, VocabCategoryStat> byCat = new LinkedHashMap<>();
         for (VocabWord w : all) {
-            Map<String, Object> m = byCat.computeIfAbsent(w.getCat(), k -> {
-                Map<String, Object> e = new LinkedHashMap<>();
-                e.put("code", k);
-                e.put("label", w.getCatLabel());
-                e.put("count", 0);
-                return e;
-            });
-            m.put("count", ((Integer) m.get("count")) + 1);
+            VocabCategoryStat e = byCat.get(w.getCat());
+            if (e == null) {
+                e = VocabCategoryStat.builder()
+                        .code(w.getCat())
+                        .label(w.getCatLabel())
+                        .count(0)
+                        .build();
+                byCat.put(w.getCat(), e);
+            }
+            e.setCount(e.getCount() + 1);
         }
-        return List.copyOf(byCat.values());
+        return new ArrayList<>(byCat.values());
     }
 }

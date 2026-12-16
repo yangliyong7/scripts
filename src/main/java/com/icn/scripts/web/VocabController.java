@@ -3,12 +3,12 @@ package com.icn.scripts.web;
 import com.icn.scripts.vocab.VocabService;
 import com.icn.scripts.vocab.VocabWord;
 import com.icn.scripts.web.response.ErrorResponse;
+import com.icn.scripts.web.response.VocabPageResponse;
+import com.icn.scripts.web.response.VocabSearchResponse;
+import com.icn.scripts.web.response.VocabStatsResponse;
+import java.util.List;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
 
 /**
  * 词库 REST 接口（MySQL / MyBatis-Plus 数据源）。
@@ -33,41 +33,38 @@ public class VocabController {
     }
 
     @GetMapping("/stats")
-    public Map<String, Object> stats() {
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("total", service.count());
-        out.put("categories", service.categoryStats());
-        return out;
+    public VocabStatsResponse stats() {
+        return VocabStatsResponse.builder()
+                .total(service.count())
+                .categories(service.categoryStats())
+                .build();
     }
 
     @GetMapping
-    public Map<String, Object> page(@RequestParam(defaultValue = "0") int offset,
-                                    @RequestParam(defaultValue = "50") int limit) {
+    public VocabPageResponse page(@RequestParam(defaultValue = "0") int offset,
+                                  @RequestParam(defaultValue = "50") int limit) {
         return envelope(service.page(offset, limit), offset, limit);
     }
 
     @GetMapping("/cat/{cat}")
-    public Map<String, Object> byCat(@PathVariable String cat,
-                                     @RequestParam(defaultValue = "0") int offset,
-                                     @RequestParam(defaultValue = "100") int limit) {
+    public VocabPageResponse byCat(@PathVariable String cat,
+                                   @RequestParam(defaultValue = "0") int offset,
+                                   @RequestParam(defaultValue = "100") int limit) {
         return envelope(service.byCategory(cat, offset, limit), offset, limit);
     }
 
     @GetMapping("/sub/{sub}")
-    public Map<String, Object> bySub(@PathVariable String sub,
-                                     @RequestParam(defaultValue = "0") int offset,
-                                     @RequestParam(defaultValue = "100") int limit) {
+    public VocabPageResponse bySub(@PathVariable String sub,
+                                   @RequestParam(defaultValue = "0") int offset,
+                                   @RequestParam(defaultValue = "100") int limit) {
         return envelope(service.bySubCategory(sub, offset, limit), offset, limit);
     }
 
     @GetMapping("/search")
-    public Map<String, Object> search(@RequestParam String prefix,
+    public VocabSearchResponse search(@RequestParam String prefix,
                                       @RequestParam(defaultValue = "20") int limit) {
         List<VocabWord> rows = service.search(prefix, limit);
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("items", rows);
-        out.put("count", rows.size());
-        return out;
+        return VocabSearchResponse.builder().count(rows.size()).items(rows).build();
     }
 
     @GetMapping("/{word}")
@@ -80,12 +77,12 @@ public class VocabController {
         return ResponseEntity.ok(w);
     }
 
-    private static Map<String, Object> envelope(List<VocabWord> rows, int offset, int limit) {
-        Map<String, Object> out = new LinkedHashMap<>();
-        out.put("total", rows.size());
-        out.put("offset", offset);
-        out.put("limit", limit);
-        out.put("items", rows);
-        return out;
+    private static VocabPageResponse envelope(List<VocabWord> rows, int offset, int limit) {
+        return VocabPageResponse.builder()
+                .total(rows.size())
+                .offset(offset)
+                .limit(limit)
+                .items(rows)
+                .build();
     }
 }

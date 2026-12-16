@@ -2502,6 +2502,7 @@ negligent: The landlord was found negligent for ignoring the wiring reports.
 negligible: The error margin is negligible at this sample size.
 neolithic: Neolithic farmers domesticated wheat millennia before written history existed.
 neonatal: Neonatal wards rely on specialist nurses around the clock.
+neoplasm: A biopsy confirmed the neoplasm was benign and confined to the skin.
 nepotism: Nepotism in hiring erodes staff morale quickly.
 neptune: Neptune was discovered through mathematics before any telescope saw it.
 neurology: Neurology links memory loss to damaged hippocampus regions.
@@ -3760,7 +3761,6 @@ therapeutic: Gardening proves therapeutic for long-term patients.
 thermos: He poured coffee from a dented thermos during the long winter hike.
 thermostat: The thermostat drops to sixteen degrees overnight.
 thesis: Her thesis argues urban parks cut crime.
-thong: Beach thongs and flip-flops litter the boardwalk each summer.
 thongs: Pack your thongs; the hostel has a shared shower floor.
 thorny: Immigration reform is a thorny issue in every election.
 thoroughfare: The main thoroughfare closes to cars on Sundays.

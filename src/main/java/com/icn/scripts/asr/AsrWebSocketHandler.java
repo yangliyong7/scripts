@@ -56,6 +56,7 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
         long fedSamples = 0;             // total samples handed to the recognizer
         long utterStartMs = -1;          // stream time the current utterance began (-1 = none)
         String lastPartial = "";         // last partial we forwarded (to avoid redundant sends)
+        int binaryFrames = 0;            // frames received (debug: is the client actually streaming?)
 
         Stream(Recognizer rec) { this.rec = rec; }
 
@@ -74,8 +75,8 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
             return;
         }
         try {
-            Recognizer rec = vosk.newRecognizer();
-            rec.setWords(true);          // word-level timings for accurate subtitle timestamps
+            Recognizer rec;
+            synchronized (vosk.decodeLock()) { rec = vosk.newRecognizer(); rec.setWords(true); }          // word-level timings for accurate subtitle timestamps
             streams.put(session.getId(), new Stream(rec));
             // Tell the client it may start streaming. Without this a fast sender (e.g. a whole podcast
             // file) can push PCM before the recognizer exists, and those frames are silently dropped.
@@ -95,6 +96,21 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
         int rem = payload.remaining();
 
         synchronized (st) {
+            st.binaryFrames++;
+            if (st.binaryFrames == 1 || st.binaryFrames % 500 == 0) {
+                log.info("ASR {} frame #{} bytes={} fedSamples={}", session.getId(), st.binaryFrames, rem, st.fedSamples);
+            }
+            // RMS probe: is the client's PCM actually non-silent? (Safari HLS+WebAudio caveat)
+            if (st.binaryFrames % 200 == 0) {
+                double sum = 0; int cnt = 0;
+                ByteBuffer probe = payload.duplicate().order(ByteOrder.LITTLE_ENDIAN);
+                int lim = Math.min(probe.remaining(), 4000) / 4 * 4;
+                for (int q = 0; q < lim; q += 4) {
+                    float fv = probe.getFloat(q);
+                    if (Float.isFinite(fv)) { sum += fv * fv; cnt++; }
+                }
+                log.info("ASR {} rms={} samples={}", session.getId(), cnt > 0 ? Math.sqrt(sum / cnt) : -1, cnt);
+            }
             // Accumulate exact bytes across fragments; parse whole float32 groups only.
             byte[] combined = new byte[st.carry.length + rem];
             System.arraycopy(st.carry, 0, combined, 0, st.carry.length);
@@ -117,6 +133,7 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
                 samples[i] = (short) Math.max(-32768, Math.min(32767, Math.round(v)));
             }
 
+            synchronized (vosk.decodeLock()) {
             boolean endpoint = st.rec.acceptWaveForm(samples, n);
             st.fedSamples += n;
             long nowMs = st.nowMs();
@@ -136,6 +153,7 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
                     sendJson(session, AsrStreamMessage.builder().done(new ArrayList<>()).partial(partial).build());
                 }
             }
+            }
         }
     }
 
@@ -153,7 +171,7 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
         String p = message.getPayload() == null ? "" : message.getPayload().trim();
         if (!"eof".equalsIgnoreCase(p)) return;
         List<AsrSegment> done;
-        synchronized (st) {
+        synchronized (vosk.decodeLock()) {
             done = flushFinal(st, st.nowMs());
             try { st.rec.reset(); } catch (Exception ignore) {}
             st.lastPartial = "";
@@ -221,7 +239,7 @@ public class AsrWebSocketHandler extends BinaryWebSocketHandler {
     public void afterConnectionClosed(WebSocketSession session, CloseStatus status) {
         Stream st = streams.remove(session.getId());
         if (st != null) {
-            try { st.rec.close(); } catch (Exception ignore) {}
+            synchronized (vosk.decodeLock()) { try { st.rec.close(); } catch (Exception ignore) {} }
         }
         log.info("ASR socket closed: {} ({})", session.getId(), status);
     }

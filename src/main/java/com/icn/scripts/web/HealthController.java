@@ -1,6 +1,6 @@
 package com.icn.scripts.web;
 
-import java.util.Map;
+import com.icn.scripts.web.response.HealthResponse;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 public class HealthController {
 
     @GetMapping("/health")
-    public Map<String, Object> health() {
-        return Map.of("ok", true);
+    public HealthResponse health() {
+        return new HealthResponse(true);
     }
 }

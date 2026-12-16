@@ -1212,7 +1212,7 @@ function switchPage(page){
 document.querySelectorAll('.layui-nav-tree .layui-nav-item').forEach(function(li){
   var a=li.querySelector('a'); if(a) a.addEventListener('click', function(e){ e.preventDefault(); switchPage(li.dataset.page); });
 });
-document.getElementById('homeLink').addEventListener('click', function(){ switchPage('overview'); });
+var hl=document.getElementById('homeLink'); if(hl) hl.addEventListener('click', function(){ switchPage('overview'); });
 
 /* ============ Roots page logic (unchanged from before) ============ */
 var ROOT_COLORS={root:'#6366f1',prefix:'#f59e0b',suffix:'#10b981'};
@@ -1808,7 +1808,7 @@ var LIVE={ hls:null, bound:false, asr:{ on:false, ws:null, pipe:null, loading:fa
 var A=LIVE.asr;
 function liveStatus(t,c){ var el=document.getElementById('liveStatus'); if(el){ el.textContent=t; el.style.color=c||'#7a8699'; } }
 function liveDetach(){ if(LIVE.hls){ try{ LIVE.hls.destroy(); }catch(e){} LIVE.hls=null; } }
-function liveStop(){ var a=document.getElementById('liveAudio'); liveDetach(); try{ LIVE.asr.on=false; LIVE.asr.chunks=[]; LIVE.asr.pending=0; liveAsrBtn(); }catch(e){} if(a){ try{ a.pause(); }catch(e){} } }
+function liveStop(){ var a=document.getElementById('liveAudio'); liveDetach(); try{ LIVE.asr.on=false; LIVE.asr.chunks=[]; LIVE.asr.pending=0; liveStopBackend(); liveAsrBtn(); }catch(e){} if(a){ try{ a.pause(); }catch(e){} } }
 function livePlay(){
   var a=document.getElementById('liveAudio'); if(!a) return;
   var sel=document.getElementById('liveChannel'); var url=sel?sel.value:''; if(!url) return;
@@ -1874,18 +1874,24 @@ function liveEnsureGraph(){
     // 首选 AudioWorklet：采集在音频线程，主线程跑推理时播放不会卡（localhost/https 可用）
     if(ctx.audioWorklet && ctx.audioWorklet.addModule){
       var code='class LiveTap extends AudioWorkletProcessor{'+
-        'constructor(){super({numberOfInputs:1,numberOfOutputs:0,channelCount:1,channelCountMode:"explicit"});this.buf=new Float32Array(4096);this.n=0;}'+
-        'process(inputs){var i=inputs[0];if(!i||!i[0])return true;var ch=i[0],off=0;'+
+        'constructor(){super({numberOfInputs:1,numberOfOutputs:1,channelCount:1,channelCountMode:"explicit"});this.buf=new Float32Array(4096);this.n=0;}'+
+        'process(inputs,outputs){var i=inputs[0];if(!i||!i[0])return true;var ch=i[0];'+
+        'try{var o=outputs&&outputs[0]&&outputs[0][0];if(o){var m=Math.min(o.length,ch.length);for(var k=0;k<m;k++)o[k]=ch[k];}}catch(e){}'+
+        'var off=0;'+
         'while(off<ch.length){var space=this.buf.length-this.n,take=Math.min(space,ch.length-off);'+
         'this.buf.set(ch.subarray(off,off+take),this.n);this.n+=take;off+=take;'+
-        'if(this.n===this.buf.length){this.port.postMessage(this.buf.slice(0));this.n=0;}}return true;}}'+
+        'if(this.n===this.buf.length){try{this.port.postMessage(this.buf.slice(0));}catch(e){}this.n=0;}}return true;}}'+
         'registerProcessor("live-tap",LiveTap);';
       var url=URL.createObjectURL(new Blob([code],{type:'application/javascript'}));
       ctx.audioWorklet.addModule(url).then(function(){
         URL.revokeObjectURL(url);
         var node=new AudioWorkletNode(ctx,'live-tap');
         node.port.onmessage=function(e){ feed(e.data); };
-        src.connect(node);                                 // 分流采集，node 无输出不影响播放
+        // 音频链路改成 src -> node -> destination（node passthrough），
+        // 不再直接 src->destination：否则会双份声音叠加；Safari/iOS 也要求 node 有下游输出才驱动 process()
+        try{ src.disconnect(ctx.destination); }catch(e){}
+        src.connect(node);
+        node.connect(ctx.destination);
         A.proc=node;
         if(ctx.state==='suspended'){ try{ ctx.resume(); }catch(e){} }
       }).catch(function(err){ console.error('[asr] worklet failed, fallback to ScriptProcessor',err); liveSPFallback(ctx,src,feed); });
@@ -1903,6 +1909,7 @@ function liveSPFallback(ctx,src,feed){
     if(ev.outputBuffer && ev.outputBuffer.getChannelData){ try{ ev.outputBuffer.getChannelData(0).set(inp); }catch(e){} }
     feed(inp);
   };
+  try{ src.disconnect(ctx.destination); }catch(e){}
   src.connect(proc); proc.connect(ctx.destination);
   A.ctx=ctx; A.src=src; A.proc=proc;
   if(ctx.state==='suspended'){ try{ ctx.resume(); }catch(e){} }
@@ -1987,18 +1994,51 @@ function liveMaybe(){
   try{ A.ws.send(w.buffer); }
   catch(e){ console.error('[asr] send failed', e); liveAsrStatus('字幕发送失败','#b91c1c'); }
 }
+/* ---- Backend-decoded live subtitles (works on iOS Safari too) ----
+   The browser does NOT capture audio: it posts the stream URL to /asr/live, the backend runs
+   ffmpeg + Vosk and pushes JSON over an EventSource (SSE). Safari/iOS cannot pipe an <audio>
+   element into Web Audio (createMediaElementSource yields silence), so this is the only path
+   that produces captions on iPad. */
+var LS={ es:null, id:null, url:null };
+function liveStopBackend(){
+  if(LS.es){ try{ LS.es.close(); }catch(e){} LS.es=null; }
+  LS.id=null; LS.url=null;
+}
+function liveStartBackend(){
+  var sel=document.getElementById('liveChannel');
+  var url=sel?sel.value:'';
+  if(!url){ liveAsrStatus('请选择电台频道','#f59e0b'); return Promise.reject(new Error('no channel')); }
+  liveStopBackend();
+  liveAsrStatus('启动后端字幕…','#f59e0b');
+  return fetch('/asr/live',{
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({url:url})
+  }).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j&&j.error?j.error:('http '+r.status)); return j; }); })
+  .then(function(j){
+    LS.id=j.streamId; LS.url=url;
+    var es=new EventSource('/asr/live/'+encodeURIComponent(j.streamId));
+    LS.es=es;
+    es.onopen=function(){ liveAsrStatus('字幕已开启 ✓（后端解码）','#16a34a'); };
+    es.onmessage=function(ev){
+      try{
+        var d=JSON.parse(ev.data);
+        if(d.error){ liveAsrStatus('后端字幕错误：'+d.error,'#b91c1c'); liveStopBackend(); return; }
+        if(d.done && d.done.length){ for(var i=0;i<d.done.length;i++){ liveCommitLine(d.done[i]); } }
+        liveSetPartial(d.partial||'');
+      }catch(e){ console.error('[live-asr] bad message', e); }
+    };
+    es.onerror=function(){ liveAsrStatus('字幕连接断开','#b91c1c'); liveStopBackend(); A.on=false; liveAsrBtn(); };
+    return j;
+  }).catch(function(e){ liveAsrStatus('字幕服务连接失败：'+(e&&e.message||'网络'),'#b91c1c'); throw e; });
+}
 function liveToggleASR(){
   if(!A.on){
-    var a=document.getElementById('liveAudio');
-    if(!a || a.paused){ liveAsrStatus('请先点 ▶ 播放再开字幕','#f59e0b'); return; }
-    if(!liveEnsureGraph()) return;
-    A.on=true; A.taken=0; A.chunks=[]; A.pending=0; A.busy=false; liveClearPartial(); liveAsrBtn();
+    A.on=true; A.busy=false; liveClearPartial(); liveAsrBtn();
     var box=document.getElementById('liveTranscript'); if(box){ box.setAttribute('data-empty','1'); box.textContent='实时字幕（后端流式）…'; }
-    if(!(A.ws && A.ws.readyState===1)){ liveEnsureModel().then(function(){ liveAsrStatus('字幕已开启','#16a34a'); },function(){ liveAsrStatus('字幕服务连接失败','#b91c1c'); }); }
-    else liveAsrStatus('字幕已开启','#16a34a');
+    liveStartBackend().catch(function(){ A.on=false; liveAsrBtn(); });
   } else {
     A.on=false; liveClearPartial(); liveAsrBtn(); liveAsrStatus('字幕关闭');
-    if(A.ws){ try{ A.ws.close(); }catch(e){} A.ws=null; A.loadingP=null; }   // 断开→下次全新会话，后端缓冲/游标重置
+    liveStopBackend();
   }
 }
 function liveBind(){
@@ -2013,11 +2053,11 @@ function liveBind(){
   if(pb) pb.addEventListener('click', function(){ livePlay(); liveStatus('连接中…'); });
   if(sb) sb.addEventListener('click', function(){ liveStop(); a.removeAttribute('src'); try{ a.load(); }catch(e){} liveStatus('已停止'); });
   if(ab) ab.addEventListener('click', function(){ liveToggleASR(); });
-  if(sel) sel.addEventListener('change', function(){ livePlay(); liveStatus('切换频道…'); });
+  if(sel) sel.addEventListener('change', function(){ livePlay(); liveStatus('切换频道…'); if(A.on){ liveStartBackend().catch(function(){}); } });
   a.addEventListener('playing', function(){ liveStatus('● 直播中','#16a34a'); });
   a.addEventListener('waiting', function(){ liveStatus('缓冲中…','#f59e0b'); });
   a.addEventListener('error', function(){ if(a.error) liveStatus('连接失败，试试其它频道','#b91c1c'); });
-  a.addEventListener('pause', function(){ if(A.on){ A.on=false; liveAsrBtn(); liveAsrStatus('字幕暂停'); } var el=document.getElementById('liveStatus'); if(el && el.textContent!=='已停止' && el.textContent!=='未连接') liveStatus('已暂停'); });
+  a.addEventListener('pause', function(){ if(A.on){ A.on=false; liveStopBackend(); liveAsrBtn(); liveAsrStatus('字幕暂停'); } var el=document.getElementById('liveStatus'); if(el && el.textContent!=='已停止' && el.textContent!=='未连接') liveStatus('已暂停'); });
 }
 /* ============ IELTS on-demand: BBC 6 Minute English ============ */
 var POD={ curShow:0, items:[], cur:null, busy:false, loading:false, cache:{},

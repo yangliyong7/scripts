@@ -85,6 +85,20 @@ public class VoskService {
         return new Recognizer(model, 16000.0f);
     }
 
+    /**
+     * Global decode lock: Vosk's native Model/decoder state is NOT safe to drive from two threads
+     * at once — concurrent {@code acceptWaveForm}/{@code reset} calls on separate Recognizers
+     * sharing one Model crash the JVM (ASSERTION_FAILED in lattice-incremental-decoder.cc
+     * ClearActiveTokens). Every recognizer call (WebSocket live + server-side ffmpeg streams +
+     * podcast transcript) runs through this lock. Decoding a 200 ms chunk takes a few ms, so
+     * serialising costs nothing perceptible and keeps the process alive.
+     */
+    private final Object decodeLock = new Object();
+
+    public Object decodeLock() {
+        return decodeLock;
+    }
+
     public String getInitError() { return initError; }
     public boolean isReady() { return ready; }
 }
