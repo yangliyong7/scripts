@@ -1,7 +1,7 @@
 // merge_data.js — build unified window.VOCAB from spelling DATA + encyclopedia.html + data.js
 const fs = require('fs');
 const path = require('path');
-const DIR = 'C:/Users/ICN00069/Downloads/scripts/vocab';
+const DIR = path.resolve(__dirname, '../src/main/resources/static');
 
 // ---- helpers ----
 function read(f){ return fs.readFileSync(path.join(DIR,f),'utf8'); }

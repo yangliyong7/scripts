@@ -33,7 +33,7 @@ except Exception:
     pass
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATAJS = os.path.join(ROOT, "vocab", "js", "data.js")
+DATAJS = os.path.join(ROOT, "src", "main", "resources", "static", "js", "data.js")
 CACHE = "/tmp/youdao_phonetic_cache.json"
 FAILED = "/tmp/phonetic_failed.txt"
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""词根/词缀统计 → vocab/js/roots.js（dashboard.html「Word Roots」页数据源）
+"""词根/词缀统计 → static/js/roots.js（dashboard.html「Word Roots」页数据源）
 
 判定依据：英语词形 + 内置拉丁/希腊词根表 + 英语词典（dwyl/english-words）。
 只认三种「站得住脚」的构词，避免 stadium=sta 这类误命中：
@@ -26,8 +26,8 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DATA = os.path.join(ROOT, "vocab/js/data.js")
-OUT = os.path.join(ROOT, "vocab/js/roots.js")
+DATA = os.path.join(ROOT, "src/main/resources/static/js/data.js")
+OUT = os.path.join(ROOT, "src/main/resources/static/js/roots.js")
 DICT_CACHE = "/tmp/en_words.txt"
 DICT_URL = "https://gh-proxy.com/https://raw.githubusercontent.com/dwyl/english-words/master/words.txt"
 

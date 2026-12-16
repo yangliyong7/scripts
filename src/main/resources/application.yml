@@ -1,0 +1,51 @@
+server:
+  # 8081: 8080 is taken locally by an unrelated service (settlementmngsvc). Override with
+  # --server.port=<n> if you ever need a different one.
+  port: 8081
+  # Live ASR streams can be long; SSE responses must not be cut off by an idle timeout here.
+  tomcat:
+    connection-timeout: 20s
+
+spring:
+  application:
+    name: scripts
+  mvc:
+    # We serve existing HTML/JS from the filesystem; no template engine needed.
+    async:
+      request-timeout: -1
+  web:
+    resources:
+      add-mappings: true
+
+app:
+  # Filesystem base used for the backend ASR/embedding model files (app.asr.model-path and
+  # app.embed.* are resolved against this).
+  # Static web pages and assets live under src/main/resources/static and are served at "/"
+  # by Spring Boot's default static resource handling.
+  content-root: .
+  # Root URL "/" redirects here.
+  index-redirect: /dashboard.html
+  proxy:
+    user-agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125 Safari/537.36 scripts-proxy"
+    connect-timeout-ms: 20000
+    read-timeout-ms: 20000
+    max-redirects: 6
+  asr:
+    enabled: true
+    # ggml model for whisper.cpp; server-side, NOT shipped to the browser.
+    model-path: models/ggml-tiny.en.bin
+    threads: 4
+    language: en
+    translate: false
+  embed:
+    # Server-side MiniLM sentence embeddings (semantic search). Loaded from the external
+    # models dir (same pattern as ASR) so the ~118MB ONNX + tokenizer are neither shipped to
+    # the browser nor bundled into the jar. The frontend calls POST /embed for a query vector.
+    enabled: true
+    model-path: models/minilm/model_quantized.onnx
+    tokenizer-path: models/minilm/tokenizer.json
+    max-length: 128
+
+logging:
+  level:
+    com.icn.scripts: INFO

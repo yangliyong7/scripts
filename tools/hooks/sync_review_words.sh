@@ -13,8 +13,9 @@
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
 cd "$ROOT" || exit 0
 
-[ -f vocab/file/review.xlsx ] || exit 0
-[ -f vocab/spelling-trainer.html ] || exit 0
+SRC=src/main/resources/static
+[ -f "$SRC/file/review.xlsx" ] || exit 0
+[ -f "$SRC/spelling-trainer.html" ] || exit 0
 
 python3 tools/sync_review_words.py 2>&1 || \
   echo >&2 "[sync-review] 警告: 词表同步失败，已跳过（不影响本次 git 操作）"

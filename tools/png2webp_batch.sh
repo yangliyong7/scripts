@@ -1,5 +1,5 @@
 #!/bin/bash
-# 把 .png_incoming 里的 PNG 转成 webp(q80, 长边800) 直接写入 vocab/images/
+# 把 .png_incoming 里的 PNG 转成 webp(q80, 长边800) 直接写入 src/main/resources/static/images/
 # 转成功即删源 PNG，避免磁盘爆掉
 # 用法: sh tools/png2webp_batch.sh [源目录]
 #   默认源目录 .png_incoming/vocab/images，可传 .png_incoming 或任意含 png 的目录
@@ -7,7 +7,7 @@ set -u
 cd /root/.openclaw/workspace/scripts || exit 1
 
 SRC=${1:-.png_incoming/vocab/images}
-DST=vocab/images
+DST=src/main/resources/static/images
 LOG=/tmp/png2webp.log
 : > "$LOG"
 

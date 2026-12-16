@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""把 pre-sentence.txt + sentence.txt 的例句同步进 vocab/js/data.js（window.VOCAB）。
+"""把 pre-sentence.txt + sentence.txt 的例句同步进 static/js/data.js（window.VOCAB）。
 
 架构变更说明：
 - data.js 现在是词汇的唯一数据源；encyclopedia.html 与 spelling-trainer.html
@@ -36,12 +36,12 @@ except Exception:
     pass
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATAJS = os.path.join(BASE, "vocab", "js", "data.js")
+DATAJS = os.path.join(BASE, "src", "main", "resources", "static", "js", "data.js")
 
 # 顺序即优先级：靠后的覆盖靠前的（用户的精选例句优先）
 SENTENCE_FILES = [
-    ("pre-sentence.txt", os.path.join(BASE, "pre-sentence.txt")),
-    ("sentence.txt", os.path.join(BASE, "sentence.txt")),
+    ("pre-sentence.txt", os.path.join(BASE, "src", "main", "resources", "data", "pre-sentence.txt")),
+    ("sentence.txt", os.path.join(BASE, "src", "main", "resources", "data", "sentence.txt")),
 ]
 
 

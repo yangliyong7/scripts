@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-从 vocab/file/review.xlsx 的各 sheet A 列读取单词，覆盖写入
-vocab/spelling-trainer.html 里的 REVIEW_WORDS 数组。
+从 static/file/review.xlsx 的各 sheet A 列读取单词，覆盖写入
+static/spelling-trainer.html 里的 REVIEW_WORDS 数组。
 
 用法:
     python3 tools/sync_review_words.py            # 同步（有变化才写文件）
@@ -21,8 +21,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-XLSX = os.path.join(ROOT, "vocab", "file", "review.xlsx")
-HTML = os.path.join(ROOT, "vocab", "spelling-trainer.html")
+XLSX = os.path.join(ROOT, "src", "main", "resources", "static", "file", "review.xlsx")
+HTML = os.path.join(ROOT, "src", "main", "resources", "static", "spelling-trainer.html")
 
 REVIEW_LINE = re.compile(r"^var REVIEW_WORDS = \[.*?\];$", re.MULTILINE | re.DOTALL)
 

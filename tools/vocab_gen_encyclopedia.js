@@ -1,7 +1,7 @@
 // build_ency_runtime.js — convert encyclopedia.html to render entries from data.js at runtime
 const fs = require('fs');
 const path = require('path');
-const DIR = 'C:/Users/ICN00069/Downloads/scripts/vocab';
+const DIR = path.resolve(__dirname, '../src/main/resources/static');
 const DO = 'C:/Users/ICN00069/.qoderwork/workspace/mx6xms4ngwsdm717';
 
 const RENDER = [

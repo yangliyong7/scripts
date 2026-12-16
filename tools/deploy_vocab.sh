@@ -20,11 +20,13 @@ ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=$(pwd)
 cd "$ROOT"
 
 DEST=/var/www/vocab
+SRC=src/main/resources/static
+DATA=src/main/resources/data
 FILES=${*:-spelling-trainer.html encyclopedia.html reading.html dashboard.html sentence.txt js/data.js js/roots.js js/paraphrase.js js/extras.js js/vectors.js spelling-trainer.backup.html encyclopedia.backup.html index.html}
 
 # index.html 是站点首页，对外是 http://www.easybuyvip.com/index.html
 # nginx: location = / -> 301 /index.html；location = /index.html -> root /var/www
-default_src() { [ "$1" = "index.html" ] && [ -f "$PWD/index.html" ] && [ ! -f "vocab/index.html" ]; }
+default_src() { [ "$1" = "index.html" ] && [ -f "$SRC/index.html" ]; }
 
 # 1) 先同步词表与例句
 echo "[deploy] 同步 review.xlsx 词表..."
@@ -33,15 +35,15 @@ sh tools/hooks/sync_review_words.sh
 echo "[deploy] 同步 sentence.txt 例句..."
 sh tools/hooks/sync_sentences.sh
 
-# 2) 只部署指定文件（先在 vocab/ 下找，再到仓库根找，如 sentence.txt）
+# 2) 只部署指定文件（先在 static/ 下找，再到 data/ 找，如 sentence.txt）
 for f in $FILES; do
   dest="$DEST/$f"
-  src="vocab/$f"
+  src="$SRC/$f"
   if default_src "$f"; then
-    src="index.html"
+    src="$SRC/index.html"
     dest=/var/www/index.html
-  elif [ ! -f "$src" ] && [ -f "$f" ]; then
-    src="$f"
+  elif [ ! -f "$src" ] && [ -f "$DATA/$f" ]; then
+    src="$DATA/$f"
   fi
   if [ ! -f "$src" ]; then
     echo "[deploy] 跳过（不存在）: $f" >&2
@@ -81,12 +83,12 @@ PY
   echo "[deploy] 已部署 $src -> $dest"
 done
 
-# 3.5) 同步 reading 分页：vocab/read/*.html -> /var/www/vocab/read/
+# 3.5) 同步 reading 分页：static/read/*.html -> /var/www/vocab/read/
 #      课文阅读改为每篇一个页面，由 reading.html 列表页进入
-if [ -d vocab/read ]; then
+if [ -d "$SRC/read" ]; then
   mkdir -p "$DEST/read"
   n=0
-  for pg in vocab/read/*.html; do
+  for pg in "$SRC"/read/*.html; do
     [ -f "$pg" ] || continue
     base=$(basename "$pg")
     dst="$DEST/read/$base"
@@ -98,11 +100,11 @@ if [ -d vocab/read ]; then
   echo "[deploy] 课文分页同步完成，新增/更新 $n 个 -> $DEST/read/"
 fi
 
-# 3.5) 同步配图：vocab/images/*.webp -> /var/www/vocab/images/
-#     缺图不会让页面报错，但图片会变空白；这里做增量同步（只复制缺失或更新的）
-if [ -d vocab/images ]; then
+# 3.5) 同步配图：static/images/*.webp -> /var/www/vocab/images/
+#      缺图不会让页面报错，但图片会变空白；这里做增量同步（只复制缺失或更新的）
+if [ -d "$SRC/images" ]; then
   n=0
-  for img in vocab/images/*; do
+  for img in "$SRC"/images/*; do
     [ -f "$img" ] || continue
     base=$(basename "$img")
     dst="$DEST/images/$base"

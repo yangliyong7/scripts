@@ -14,10 +14,23 @@ __pycache__/
 /tools/png2webp_batch.ps1
 
 # 百科安全备份副本（改动前的同级备份，不入库）
-vocab/encyclopedia.before-*.html
-vocab/encyclopedia.*.backup.html
+src/main/resources/static/encyclopedia.before-*.html
+src/main/resources/static/encyclopedia.*.backup.html
 
-# 离线模型权重与 ONNX 推理库（共约 254MB，model_quantized.onnx 单文件 112.8MB 超 GitHub 100MB 限制）
-# 部署机用 vocab/tools/fetch_models.sh 补齐，或从本地 scp 上传（见 vocab/DEPLOY.md 第 6 节）
-vocab/model/
-vocab/vendor/
+# 浏览器端遗留 MiniLM/transformers.js 资产（旧前端推理用）。已改后端推理：
+# 语义搜索走 POST /embed（MiniLM 从外部 models/minilm 加载），实时字幕走 /asr（ggml 从 models/ 加载）。
+# 这两目录既不入 git 也不进 jar（pom.xml 已将其排除出 resources），仅保留在本机作开发兜底。
+src/main/resources/static/model/
+src/main/resources/static/vendor/
+
+# Maven build output — regenerated, never commit (the `!**/` rule above re-includes it).
+target/
+
+# Large model weights loaded server-side at runtime from the external models/ dir
+# (fetched by tools/vocab). minilm model_quantized.onnx (~113MB) exceeds GitHub's
+# 100MB per-file hard limit, so these must never be tracked in git.
+models/ggml-*.bin
+models/**/*.onnx
+
+# Scratch logs
+*.log

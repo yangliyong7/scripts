@@ -45,12 +45,12 @@ check_pair() {
   fi
 }
 
-check_pair vocab/spelling-trainer.html "$DEST/spelling-trainer.html"
-check_pair vocab/encyclopedia.html     "$DEST/encyclopedia.html"
-check_pair vocab/reading.html          "$DEST/reading.html"
-check_pair vocab/dashboard.html        "$DEST/dashboard.html"
-check_pair vocab/js/data.js            "$DEST/js/data.js"
-check_pair sentence.txt                "$DEST/sentence.txt"
+check_pair src/main/resources/static/spelling-trainer.html "$DEST/spelling-trainer.html"
+check_pair src/main/resources/static/encyclopedia.html     "$DEST/encyclopedia.html"
+check_pair src/main/resources/static/reading.html          "$DEST/reading.html"
+check_pair src/main/resources/static/dashboard.html        "$DEST/dashboard.html"
+check_pair src/main/resources/static/js/data.js            "$DEST/js/data.js"
+check_pair src/main/resources/data/sentence.txt            "$DEST/sentence.txt"
 
 # 权限检查（必须是 www-data 可读）
 for f in spelling-trainer.html encyclopedia.html reading.html dashboard.html js/data.js; do
@@ -77,9 +77,9 @@ def bad(m):
 def wrn(m):
     global warn; warn += 1; print("  \033[33mWARN\033[0m " + m)
 
-sp = os.path.join(root, "sentence.txt")
-dj = os.path.join(root, "vocab/js/data.js")
-dh = os.path.join(root, "vocab/dashboard.html")
+sp = os.path.join(root, "src/main/resources/data/sentence.txt")
+dj = os.path.join(root, "src/main/resources/static/js/data.js")
+dh = os.path.join(root, "src/main/resources/static/dashboard.html")
 
 # --- 1) sentence.txt 例句条数 vs data.js(window.VOCAB) 里注入的例句条数 ---
 # sentence.txt 每行格式: "word: sentence"

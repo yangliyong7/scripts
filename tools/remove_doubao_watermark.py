@@ -32,7 +32,7 @@ from PIL import Image, ImageFile
 ImageFile.LOAD_TRUNCATED_IMAGES = True
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-IMG_DIR = os.path.join(BASE, "vocab", "images")
+IMG_DIR = os.path.join(BASE, "src", "main", "resources", "static", "images")
 TEMPLATE = os.path.join(BASE, "tools", "doubao_wm_template.png")
 BACKUP_DIR = os.path.join(BASE, ".watermark_backup")
 

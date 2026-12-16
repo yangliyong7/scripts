@@ -10,10 +10,10 @@ Matching strategy (first hit in episode order wins):
 """
 import os, re, glob, html
 
-BASE = os.path.dirname(os.path.abspath(__file__))
-IMG_DIR = os.path.join(BASE, "vocab", "images")
-HTML_DIR = os.path.join(BASE, "friends", "html")
-OUT = os.path.join(BASE, "sentence.txt")
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IMG_DIR = os.path.join(ROOT, "src", "main", "resources", "static", "images")
+HTML_DIR = os.path.join(ROOT, "friends", "html")
+OUT = os.path.join(ROOT, "src", "main", "resources", "data", "sentence.txt")
 
 SUFFIXES = ["s", "es", "ed", "d", "ing", "ly", "ion", "tion", "ment", "ness"]
 
