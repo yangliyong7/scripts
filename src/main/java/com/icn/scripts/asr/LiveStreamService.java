@@ -2,6 +2,7 @@ package com.icn.scripts.asr;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.icn.scripts.config.AppProperties;
 import com.icn.scripts.web.response.AsrSegment;
 import java.io.BufferedInputStream;
 import java.io.IOException;
@@ -41,11 +42,13 @@ public class LiveStreamService {
     private static final int CHUNK_BYTES = SAMPLE_RATE / 5 * BYTES_PER_SAMPLE;
 
     private final VoskService vosk;
+    private final AppProperties props;
     private final ObjectMapper mapper = new ObjectMapper();
     private final Map<String, LiveStream> streams = new ConcurrentHashMap<>();
 
-    public LiveStreamService(VoskService vosk) {
+    public LiveStreamService(VoskService vosk, AppProperties props) {
         this.vosk = vosk;
+        this.props = props;
     }
 
     /** A running transcript stream: ffmpeg + recognizer + subscriber queues. */
@@ -133,7 +136,7 @@ public class LiveStreamService {
         }
         String id = UUID.randomUUID().toString();
         Process proc = new ProcessBuilder(
-                "ffmpeg", "-hide_banner", "-loglevel", "error",
+                props.getAsr().getFfmpegPath(), "-hide_banner", "-loglevel", "error",
                 "-i", url,
                 "-vn", "-ac", "1", "-ar", String.valueOf(SAMPLE_RATE),
                 "-f", "s16le", "-")

@@ -60,7 +60,7 @@ public class AsrLiveController {
         } catch (Exception e) {
             log.warn("live start failed: {}", e.getMessage());
             return ResponseEntity.status(503)
-                    .body(ErrorResponse.builder().error("live start failed: " + e.getMessage()).build());
+                    .body(ErrorResponse.builder().error("subtitle service unavailable").build());
         }
     }
 

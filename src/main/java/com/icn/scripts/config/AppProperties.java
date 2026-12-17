@@ -56,12 +56,19 @@ public class AppProperties {
         // The old Whisper model-path/threads/language/translate fields were removed with WhisperService.
         private boolean enabled = true;
         private String voskModelPath = "models/vosk-model-small-en-us-0.15";
+        // ffmpeg executable used to decode the live stream to PCM. Defaults to "ffmpeg" (found on
+        // PATH). On locked-down machines where PATH-resolved ffmpeg cannot be executed, set an
+        // absolute path to an allowed copy via app.asr.ffmpeg-path.
+        private String ffmpegPath = "ffmpeg";
 
         public boolean isEnabled() { return enabled; }
         public void setEnabled(boolean enabled) { this.enabled = enabled; }
 
         public String getVoskModelPath() { return voskModelPath; }
         public void setVoskModelPath(String voskModelPath) { this.voskModelPath = voskModelPath; }
+
+        public String getFfmpegPath() { return ffmpegPath; }
+        public void setFfmpegPath(String ffmpegPath) { this.ffmpegPath = ffmpegPath; }
     }
 
     public static class Embed {
