@@ -36,3 +36,6 @@ models/vosk-model-*/
 
 # Scratch logs
 *.log
+
+# vocab/ = 本机补齐的模型权重与推理库（与 static/model、static/vendor 同性质，不入 git；由 tools/vocab/fetch_models.sh 下载）
+/vocab/

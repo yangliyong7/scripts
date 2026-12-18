@@ -181,7 +181,7 @@ else
   echo "=== [2/3] 数据注入检查（跳过，加 --inject 启用） ==="
 fi
 
-echo "=== [3/3] 线上 HTTP 可达性 ==="
+echo "=== [3/4] 线上 HTTP 可达性 ==="
 if command -v curl >/dev/null 2>&1; then
   for u in / /vocab/spelling-trainer.html /vocab/encyclopedia.html \
            /vocab/reading.html /vocab/dashboard.html /vocab/js/data.js; do
@@ -196,6 +196,24 @@ if command -v curl >/dev/null 2>&1; then
   done
 else
   warn "未安装 curl，跳过线上检查"
+fi
+
+echo "=== [4/4] admin 站点 & Spring Boot 服务（8081） ==="
+if command -v curl >/dev/null 2>&1; then
+  code=$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://127.0.0.1:8081/dashboard.html 2>/dev/null || echo 000)
+  if [ "$code" = "200" ]; then
+    ok "本机 8081 /dashboard.html -> HTTP 200"
+  else
+    bad "本机 8081 /dashboard.html -> HTTP $code（Spring Boot 没起来？跑 sh tools/restart_scripts.sh）"
+  fi
+  code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' https://admin.easybuyvip.com/dashboard.html 2>/dev/null || echo 000)
+  if [ "$code" = "200" ]; then
+    ok "线上 admin.easybuyvip.com/dashboard.html -> HTTP 200"
+  elif [ "$code" = "000" ]; then
+    warn "线上 admin 不可达（网络/GFW？）"
+  else
+    bad "线上 admin.easybuyvip.com/dashboard.html -> HTTP $code（502 = 8081 挂了；跑 sh tools/restart_scripts.sh）"
+  fi
 fi
 
 echo "=========================================="

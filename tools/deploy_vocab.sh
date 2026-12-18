@@ -123,3 +123,17 @@ if command -v curl >/dev/null 2>&1; then
     echo "[deploy] 线上 $u HTTP $code"
   done
 fi
+
+# 5) Spring Boot 服务（8081）：java 有变更时必须重新打包 + 重启，否则 admin 站点跑的是旧 jar
+#    （静态页/资源是 nginx 直接读磁盘的，热生效；但 /java 下的改动必须重启才生效）
+if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files scripts.service >/dev/null 2>&1; then
+  if [ -f target/scripts-0.1.0.jar ]; then
+    newer=$(find src/main/java src/main/resources/application.yml -newer target/scripts-0.1.0.jar 2>/dev/null | head -1)
+    if [ -n "$newer" ] || [ "${RESTART_SCRIPTS:-0}" = "1" ]; then
+      echo "[deploy] 检测到 java 变更，重新打包并重启 scripts ..."
+      sh tools/restart_scripts.sh || echo "[deploy] 警告: scripts 打包/重启失败" >&2
+    else
+      echo "[deploy] java 无变更，跳过打包重启"
+    fi
+  fi
+fi

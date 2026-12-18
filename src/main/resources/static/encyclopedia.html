@@ -125,6 +125,14 @@ body{
   flex-shrink:0;width:112px;height:112px;object-fit:cover;
   border-radius:10px;background:var(--bg);border:1px solid var(--line);
 }
+/* ---------- 点击词条短暂显示 memo ---------- */
+.entry-memo{
+  margin-top:10px;padding:0 0 0 10px;border-radius:0;
+  background:transparent;border:0;border-left:2px solid var(--copper,#723618);
+  font-size:11.5px;line-height:1.55;color:var(--ink-2);
+}
+@media screen{.entry-memo{font-size:11.5px;line-height:1.5;letter-spacing:.1px}}
+@media print{.entry-memo{display:none}}
 /* ---------- 词条点击播放美音 ---------- */
 .entry{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .entry-word{transition:color .15s}
@@ -1324,6 +1332,39 @@ body{
     try{ synth.speak(u); }catch(e){ entry.classList.remove('speaking'); current=null; }
   }
 
+  var memoMap = null, memoTimer = null, memoEntry = null;
+  function buildMemoMap(){
+    if(memoMap) return memoMap;
+    memoMap = {};
+    var V = window.VOCAB || [];
+    for(var i=0;i<V.length;i++){
+      var v = V[i]; if(!v || !v.word) continue;
+      memoMap[String(v.word).toLowerCase()] = v.memo || v.meaning || '';
+    }
+    return memoMap;
+  }
+  function hideMemo(){
+    if(memoTimer){ clearTimeout(memoTimer); memoTimer=null; }
+    if(memoEntry){
+      var box=memoEntry.querySelector('.entry-memo');
+      if(box) box.parentNode.removeChild(box);
+      memoEntry.classList.remove('show-memo');
+      memoEntry=null;
+    }
+  }
+  function showMemo(entry, word){
+    hideMemo();
+    var memo = buildMemoMap()[String(word).toLowerCase()] || '';
+    if(!memo) return;
+    var box=document.createElement('div');
+    box.className='entry-memo';
+    box.innerHTML=String(memo).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    entry.appendChild(box);
+    entry.classList.add('show-memo');
+    memoEntry=entry;
+    memoTimer=setTimeout(hideMemo, 3000);
+  }
+
   document.addEventListener('click',function(ev){
     var t=ev.target;
     var entry=(t&&t.closest)?t.closest('.entry'):null;
@@ -1332,8 +1373,11 @@ body{
     if(sel && String(sel).trim().length>0) return;
     var w=entry.querySelector('.entry-word');
     if(!w)return;
-    play(entry, w.textContent.trim());
+    var wordText=w.textContent.trim();
+    play(entry, wordText);
+    showMemo(entry, wordText);
   });
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') hideMemo(); });
 
   document.addEventListener('visibilitychange',function(){
     if(document.hidden) stopCurrent();

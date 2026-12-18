@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Vocabulary Atlas · 词汇与搭配数据分析</title>
+<title>Vocabulary Atlas</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui@2.9.11/dist/css/layui.css">
 <style>
 /* ============ Layered on top of layui — only what layui doesn't cover ============ */
@@ -38,9 +38,8 @@ body.dash-collapsed .layui-body { left: 0; }
 .layui-side-scroll { width: 240px !important; }
 .layui-nav-tree .layui-nav-item a { cursor: pointer; }
 /* Sidebar collapse controls */
-.dash-logo { position:relative; }
-.side-collapse-btn { position:absolute; top:16px; right:14px; width:30px; height:30px; border-radius:50%; background:#3b82f6; color:#fff; border:none; box-shadow:0 2px 8px rgba(0,0,0,.35); display:flex; align-items:center; justify-content:center; font-size:15px; line-height:1; cursor:pointer; transition:transform .15s ease, background .15s ease; }
-.side-collapse-btn:hover { background:#2563eb; transform:scale(1.08); }
+.dash-logo { position:relative; cursor:pointer; transition:background .15s ease; }
+.dash-logo:hover { background: rgba(255,255,255,.05); }
 .side-expand-tab { position:fixed; top:14px; left:0; z-index:1100; width:30px; height:40px; border:none; border-radius:0 10px 10px 0; background:#3b82f6; color:#fff; cursor:pointer; display:none; align-items:center; justify-content:center; font-size:16px; line-height:1; box-shadow:2px 2px 10px rgba(0,0,0,.3); }
 .side-expand-tab:hover { color:#fff; background:#2563eb; }
 body.dash-collapsed .side-expand-tab { display:flex; }
@@ -279,7 +278,7 @@ body.dash-collapsed .side-expand-tab { display:flex; }
   <button type="button" id="sideExpand" class="side-expand-tab" title="展开菜单" aria-label="展开菜单">❯</button>
   <div class="layui-side layui-bg-black">
     <div class="layui-side-scroll">
-      <div class="dash-logo">
+      <div class="dash-logo" id="dashLogo" role="button" tabindex="0" title="点击收起菜单" aria-label="点击收起菜单">
         <div class="mark" aria-hidden="true">
           <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="词汇地图">
             <rect width="40" height="40" rx="8" ry="8" fill="#1E9FFF"/>
@@ -317,7 +316,6 @@ body.dash-collapsed .side-expand-tab { display:flex; }
       </ul>
       <div class="side-stats" id="sidebarStats"></div>
     </div>
-    <button type="button" id="sideCollapse" class="side-collapse-btn" title="收起菜单" aria-label="收起菜单">❮</button>
   </div>
 
   <!-- ============ Body ============ -->
@@ -749,7 +747,12 @@ function dashToggleSide(){
   if(b) b.innerHTML = '<span style="margin-right:4px">☰</span>' + (collapsed ? '展开菜单' : '收起菜单');
 }
 document.addEventListener('click', function(e){
-  var t = e.target && e.target.closest ? e.target.closest('#sideCollapse,#sideExpand,#toggleSide,#cardMenuToggle') : null;
+  var t = e.target && e.target.closest ? e.target.closest('#dashLogo,#sideExpand,#toggleSide,#cardMenuToggle') : null;
+  if(t){ e.preventDefault(); dashToggleSide(); }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key!=='Enter' && e.key!==' ') return;
+  var t = e.target && e.target.closest ? e.target.closest('#dashLogo') : null;
   if(t){ e.preventDefault(); dashToggleSide(); }
 });
 
@@ -1073,12 +1076,21 @@ function renderHitRank(){
   var el=document.getElementById('hitRankChart'); if(!el) return;
   if(!window.echarts){ el.innerHTML='<div class="hr-empty">图表加载失败（请检查网络）。</div>'; return; }
   var list=radioHitsTotalList().slice(0,15);
-  if(!list.length){ el.innerHTML='<div class="hr-empty">还没有电台命中记录。<br>去「实时收听」点 ▶ 播放、开 📝 实时字幕，命中词会自动累计排名。</div>'; return; }
-  el.innerHTML='';
+  if(!list.length){
+    // 空态时不能把 echarts 实例留在已清空的容器上，否则下次进来会重复 init
+    if(window.echarts && echarts.getInstanceByDom){ try{ var dead=echarts.getInstanceByDom(el); if(dead) dead.dispose(); }catch(e){} }
+    el.innerHTML='<div class="hr-empty">还没有电台命中记录。<br>去「实时收听」点 ▶ 播放、开 📝 实时字幕，命中词会自动累计排名。</div>'; return;
+  }
+  // 只在容器里还是「空态提示」时才清空；echarts 自己渲染的 div/canvas 绝不能清（
+  // 清一次 echarts 的 canvas 就没了，且 getInstanceByDom 仍然能拿到实例，
+  // 后面 setOption 也不会再建画布 → 看起来就是“柱状图不显示了”）。
+  if(el.children.length===1 && el.firstChild.className==='hr-empty') el.innerHTML='';
   var ch=mkChart('hitRankChart'); if(!ch) return;
+  // 容器此前隐藏（切页/首屏）时 init 出来的是 0x0，先补一次正确尺寸再画
+  try{ if(ch.getWidth&&(!ch.getWidth()||!ch.getHeight())) ch.resize(); }catch(e){}
   var medal=['#f59e0b','#94a3b8','#c2884f'];
   ch.setOption({
-    tooltip:{trigger:'axis',confine:true,appendToBody:true,axisPointer:{type:'shadow'},formatter:function(ps){var p=ps[0];var e=lookupEntry(p.name)||{};var h='<div style="font-weight:600">'+p.name+'<span style="color:#1e9fff;margin-left:8px;font-weight:400">累计命中 '+p.value+' 次</span></div>';if(e.phonetic)h+='<div style="color:#64748b;font-size:12px;margin-top:3px">/'+e.phonetic+'/</div>';if(e.meaning)h+='<div style="margin-top:4px;color:#334155">释义：'+e.meaning+'</div>';if(e.memo)h+='<div style="margin-top:3px;color:#8a94a6">记忆：'+e.memo+'</div>';return h;}},
+    tooltip:{show:false},
     grid:{left:44,right:16,top:24,bottom:60},
     xAxis:{type:'category',data:list.map(function(d){return d.name;}),
       axisLabel:{interval:0,rotate:35,fontSize:10,color:'#475569'},axisTick:{alignWithLabel:true}},
@@ -1089,7 +1101,7 @@ function renderHitRank(){
   }, true);
   try{ ch.resize(); }catch(e){}
   ch.off('click');
-  ch.on('click', function(p){ try{ speak(p.name); openWordDetail(p.name,'电台命中累计 '+(p.value||0)+' 次',[p.name]); }catch(e){ console.error('hitRank click failed', e); } });
+  ch.on('click', function(p){ try{ if(ch.dispatchAction) ch.dispatchAction({type:'hideTip'}); }catch(e){} try{ speak(p.name); openWordDetail(p.name,'电台命中累计 '+(p.value||0)+' 次',[p.name]); }catch(e){ console.error('hitRank click failed', e); } });
 }
 function renderBarChart(sort){
   var list=allGroups.slice();
@@ -1969,7 +1981,7 @@ function liveStop(){ var a=document.getElementById('liveAudio'); listenTickStop(
 function livePlay(){
   var a=document.getElementById('liveAudio'); if(!a) return;
   var sel=document.getElementById('liveChannel'); var url=sel?sel.value:''; if(!url) return;
-  radioSessionReset(); _wcSig=''; try{ renderWordCloud(); }catch(e){}
+  radioSessionReset(); _wcSig=''; _hrSig=''; try{ renderWordCloud(); }catch(e){}
   liveDetach(); try{ a.pause(); }catch(e){}
   try{ a.crossOrigin='anonymous'; }catch(e){}
   var isHls=/\.m3u8(\?|$)/i.test(url);
@@ -2140,7 +2152,7 @@ function liveCommitLine(seg){
 /* Throttled word-cloud refresh: captions commit every few seconds, so repaint the cloud at most
    once a second while live subtitles are running (otherwise the cloud only updated when the user
    switched pages away and back). */
-var _wcRefreshT=0, _wcSig='';
+var _wcRefreshT=0, _wcSig='', _hrSig='';
 function wcScheduleRefresh(){
   if(_wcRefreshT) return;
   _wcRefreshT=setTimeout(function(){
@@ -2149,10 +2161,11 @@ function wcScheduleRefresh(){
       if(!wcPageVisible()) return;
       var list=radioHitsList().slice(0,50);
       var sig=list.map(function(d){ return d.name+':'+d.value; }).join(',');
-      if(sig===_wcSig) return;          // nothing changed since the last paint
-      _wcSig=sig;
-      renderWordCloud();
-      renderHitRank();
+      if(sig!==_wcSig){ _wcSig=sig; renderWordCloud(); }
+      // 柱状图画的是「累计全时」，签名得单独算：本次播放 top50 没变时累计仍可能在增长
+      var hl=radioHitsTotalList().slice(0,15);
+      var hsig=hl.map(function(d){ return d.name+':'+d.value; }).join(',');
+      if(hsig!==_hrSig){ _hrSig=hsig; renderHitRank(); }
     }catch(e){ console.error('wc refresh failed', e); }
   }, 1000);
 }
