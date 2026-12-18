@@ -2662,6 +2662,7 @@ papyrus: The papyrus scrolls survived two millennia in the desert's dry air.
 parable: The parable of the sower is retold in many cultures.
 paradox: The paradox of choice: more options often mean less satisfaction.
 paragon: Critics caution against treating any historical figure as a paragon.
+parallel: The two roads run parallel to the river before meeting at the bridge.
 parameter: Adjust the simulation's parameters and rerun the model.
 paramount: Food safety is paramount in any catering business.
 paraphrase: Paraphrasing sources accurately is a core academic skill.
@@ -3524,7 +3525,6 @@ splurge: After months of saving, she splurged on the camera lens.
 spoiler: Avoid the spoiler; watch the finale yourself first.
 spoof: The email was a phishing spoof imitating the tax office.
 sporadic: Phone signal is sporadic beyond the ridge.
-sporadically: Buses run sporadically on Sundays.
 spotter: A bird spotter lent us his spare binoculars.
 spouse: A spouse visa requires proof of the relationship.
 sprawl: Suburban sprawl consumed the orchards within a decade.
