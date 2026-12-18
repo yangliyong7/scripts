@@ -3101,7 +3101,6 @@ recreation: The lake offers sailing and other recreation for residents.
 rectangular: The pool is rectangular, twenty by eight metres.
 rectify: Engineers rectified the calibration error within a day.
 rectum: A high-fibre diet keeps the rectum and colon healthy.
-recurrent: Recurrent delays pushed commuters toward the coach.
 redeem: Redeem the voucher before the end of the month.
 redolent: The harbour market is redolent of grilled fish and coriander.
 reduction: The reduction in packaging cut shipping weight by a fifth.
@@ -3794,6 +3793,7 @@ topnotch: The hotel's topnotch breakfast justifies the price.
 topple: High winds toppled the crane onto the ring road.
 torpedo: The submarine fired a torpedo during exercises.
 torrent: A torrent of rain flooded the underpass in minutes.
+tort: The company was sued for the tort of negligence after the faulty product injured a customer.
 tortoise: The tortoise plods across the sun-baked yard.
 tortuous: The tortuous mountain road has forty hairpin bends.
 tourism: Tourism rebounds faster than any other sector after crises.
