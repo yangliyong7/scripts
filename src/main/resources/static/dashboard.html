@@ -1152,7 +1152,7 @@ function renderWordCloud(){
   if(sb && !sb._bound){
     sb._bound=true;
     sb.addEventListener('click', function(){
-      if(window.speechSynthesis && window.speechSynthesis.speaking){ ttsStop(); sb.classList.remove('layui-btn-normal'); sb.classList.add('layui-btn-primary'); return; }
+      if(ttsIsSpeaking()){ ttsStop(); sb.classList.remove('layui-btn-normal'); sb.classList.add('layui-btn-primary'); return; }
       var words=radioHitsList().slice(0,15).map(function(d){ return d.name; });
       if(!words.length){ toast('本次播放还没有命中词'); return; }
       speakSeq(words, 0.9);
@@ -1769,8 +1769,8 @@ document.addEventListener('visibilitychange', function(){
   else if(wcPageVisible()) wcStartFloat();
 });
 
-/* ============ TTS (Web Speech API) ============ */
-var TTS={ voice:null, ready:false };
+/* ============ TTS (有道真人发音 /api/pronounce，浏览器 TTS 兜底) ============ */
+var TTS={ voice:null, ready:false, audio:null, token:0, session:0, playing:null };
 function ttsSupported(){ return (typeof window!=='undefined') && ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window); }
 function ttsInit(){
   if(!ttsSupported()) return;
@@ -1787,28 +1787,81 @@ function ttsInit(){
   load();
   try{ window.speechSynthesis.addEventListener('voiceschanged', load); }catch(e){}
 }
-function speak(text, rate){
-  if(!ttsSupported()){ toast('当前浏览器不支持语音朗读（Web Speech API）'); return; }
+function ttsAudio(){
+  if(!TTS.audio){
+    TTS.audio=new Audio();
+    TTS.audio.preload='auto';
+  }
+  return TTS.audio;
+}
+/* 有道发音源：单词语音走 /api/pronounce，整句走浏览器 TTS */
+function ttsSpeakWeird(text, rate){
+  if(!ttsSupported()) return false;
   try{
     var s=window.speechSynthesis; s.cancel();
     var u=new SpeechSynthesisUtterance(String(text));
     u.lang='en-US'; if(TTS.voice) u.voice=TTS.voice;
     u.rate=rate||0.95; u.pitch=1; u.volume=1;
     s.speak(u);
-  }catch(e){ console.error('speak failed', e); }
+    return true;
+  }catch(e){ console.error('speak failed', e); return false; }
+}
+function speak(text, rate){
+  var w=String(text==null?'':text).trim();
+  if(!w) return;
+  if(TTS.playing){ ttsStop(); }
+  /* 纯单词/短词：走有道真人发音；含空格或特殊字符的整句：退回浏览器 TTS */
+  if(/^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length<=40){
+    var my=++TTS.token;
+    var a=ttsAudio();
+    a.onerror=function(){ if(my!==TTS.token) return; TTS.playing=null; ttsSpeakWeird(w, rate); };
+    a.onended=function(){ if(my!==TTS.token) return; TTS.playing=null; };
+    a.src='/api/pronounce/'+encodeURIComponent(w)+'?type=2';
+    TTS.playing='api';
+    var p=a.play();
+    if(p && p.catch) p.catch(function(){ if(my!==TTS.token) return; TTS.playing=null; ttsSpeakWeird(w, rate); });
+    return;
+  }
+  TTS.playing='tts';
+  ttsSpeakWeird(w, rate);
 }
 function speakSeq(texts, rate){
-  if(!ttsSupported()){ toast('当前浏览器不支持语音朗读（Web Speech API）'); return; }
-  try{
-    var s=window.speechSynthesis; s.cancel();
-    (texts||[]).forEach(function(t){
-      var u=new SpeechSynthesisUtterance(String(t));
-      u.lang='en-US'; if(TTS.voice) u.voice=TTS.voice; u.rate=rate||0.9;
-      s.speak(u);
-    });
-  }catch(e){ console.error('speakSeq failed', e); }
+  var list=(texts||[]).map(function(t){ return String(t==null?'':t).trim(); }).filter(Boolean);
+  if(!list.length) return;
+  ttsStop();
+  var my=++TTS.session;
+  var idx=0;
+  function next(){
+    if(my!==TTS.session) return;      /* 被新播放/停止打断 */
+    if(idx>=list.length){ TTS.playing=null; return; }
+    var w=list[idx++];
+    if(/^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length<=40){
+      var a=ttsAudio();
+      var tk=++TTS.token;
+      a.onended=function(){ if(tk!==TTS.token || my!==TTS.session) return; setTimeout(next, 120); };
+      a.onerror=function(){ if(tk!==TTS.token || my!==TTS.session) return; next(); };
+      a.src='/api/pronounce/'+encodeURIComponent(w)+'?type=2';
+      TTS.playing='api';
+      var p=a.play();
+      if(p && p.catch) p.catch(function(){ if(tk!==TTS.token || my!==TTS.session) return; next(); });
+    } else {
+      TTS.playing='tts';
+      if(ttsSpeakWeird(w, rate)) setTimeout(next, Math.min(4000, 500+w.length*70));
+      else next();
+    }
+  }
+  next();
 }
-function ttsStop(){ try{ if(ttsSupported()) window.speechSynthesis.cancel(); }catch(e){} }
+function ttsStop(){
+  ++TTS.token; ++TTS.session;   /* 打断 speak / speakSeq 的后续回调 */
+  TTS.playing=null;
+  try{ if(TTS.audio) TTS.audio.pause(); }catch(e){}
+  try{ if(ttsSupported()) window.speechSynthesis.cancel(); }catch(e){}
+}
+function ttsIsSpeaking(){
+  if(TTS.playing) return true;
+  try{ return ttsSupported() && window.speechSynthesis.speaking; }catch(e){ return false; }
+}
 var _toastT=0;
 function toast(msg){
   var el=document.getElementById('dashToast');
@@ -1821,7 +1874,7 @@ document.addEventListener('click', function(e){
   var btn=e.target.closest && e.target.closest('.spk'); if(!btn) return;
   e.preventDefault(); e.stopPropagation();
   var txt=btn.getAttribute('data-say')||btn.textContent;
-  if(window.speechSynthesis && window.speechSynthesis.speaking){ ttsStop(); document.querySelectorAll('.spk.speaking').forEach(function(b){b.classList.remove('speaking');}); return; }
+  if(ttsIsSpeaking()){ ttsStop(); document.querySelectorAll('.spk.speaking').forEach(function(b){b.classList.remove('speaking');}); return; }
   speak(txt);
   btn.classList.add('speaking');
   setTimeout(function(){ btn.classList.remove('speaking'); }, Math.min(4000, 400+String(txt).length*70));
