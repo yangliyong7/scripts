@@ -612,7 +612,7 @@ body{
 
 
 <main class="content" id="library">
-<div class="collection-heading"><h2>发现你的新词汇</h2><p>8000 个词汇，点击卡片听美式发音</p></div>
+<div class="collection-heading"><h2>发现你的新词汇</h2><p id="pronHint">8000 个词汇，点击卡片听美式发音</p></div>
 <div class="library-filter" id="library-filter" hidden><span id="filter-path">全部主题</span><span id="filter-results">8000 个词条</span><button id="filter-reset" type="button">查看全部</button></div><p id="library-empty" role="status" hidden>没有匹配的词条。请清除搜索或查看全部主题。</p>
 <!-- 词条内容由下方 data.js 运行时渲染 --></main>
 
@@ -1281,11 +1281,24 @@ body{
   if (initCategory) scrollToCategory(initCategory, false);
 })();
 
-/* ---------- 点击词条方块，播放该单词的美式发音（有道真人发音，后端代理） ---------- */
+/* ---------- 点击词条方块，播放该单词的发音（有道真人发音，后端代理） ---------- */
 (function(){
   var audio = null;          /* 单个复用的 <audio>，避免每次点击都新建 */
   var current = null;        /* 正在播放的词条 DOM */
   var token = 0;             /* 竞态保护：每次点击自增，只有最新一次的回调才生效 */
+
+  /* 发音语种：?lang=en_us（默认）| ?lang=en；en -> 有道 type=1（英音），en_us -> type=2（美音） */
+  function readLangType(){
+    var m = String(location.search || '').match(/[?&]lang=([^&]*)/i);
+    var v = m ? decodeURIComponent(m[1]).trim().toLowerCase() : '';
+    return (v === 'en' || v === 'en-us' || v === 'en_gb' || v === 'en-gb') ? 1 : 2;
+  }
+  var PRON_TYPE = readLangType();
+  var PRON_LABEL = PRON_TYPE === 1 ? '英式发音' : '美式发音';
+  try{
+    var hint = document.getElementById('pronHint');
+    if(hint) hint.textContent = hint.textContent.replace('美式发音', PRON_LABEL);
+  }catch(e){}
 
   function stopCurrent(){
     if(current){ current.classList.remove('speaking'); current=null; }
@@ -1303,7 +1316,7 @@ body{
     }
   }
 
-  /* 有道发音：/api/pronounce/<word>?type=2（美音）返回 audio/mpeg */
+  /* 有道发音：/api/pronounce/<word>?type=1(英音)/2(美音) 返回 audio/mpeg */
   function play(entry, word){
     stopCurrent();
     var my = ++token;
@@ -1322,7 +1335,7 @@ body{
       setSpeaking(entry, false);
       fallbackSpeak(word);
     };
-    audio.src = '/api/pronounce/' + encodeURIComponent(word) + '?type=2';
+    audio.src = '/api/pronounce/' + encodeURIComponent(word) + '?type=' + PRON_TYPE;
     var p = audio.play();
     if(p && p.catch){
       p.catch(function(){
