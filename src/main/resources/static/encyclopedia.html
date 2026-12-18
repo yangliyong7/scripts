@@ -893,8 +893,8 @@ body{
       setHidden(category.node, searching ? category.shown === 0 : (state.category ? !categoryAllowed : category.shown === 0));
       visible += category.shown;
     });
-    if (cancelSpeech && 'speechSynthesis' in window) {
-      try { window.speechSynthesis.cancel(); } catch (error) { /* Audio support is optional. */ }
+    if (cancelSpeech) {
+      try { window.dispatchEvent(new CustomEvent('vocab:stopspeech')); } catch (error) {}
     }
     var path = searching || !selectedCategory ? '全部主题' : selectedCategory.label;
     if (!searching && selectedGroup && state.subcategory) path += ' / ' + selectedGroup.label;
@@ -1281,55 +1281,68 @@ body{
   if (initCategory) scrollToCategory(initCategory, false);
 })();
 
-/* ---------- 点击词条方块，播放该单词的美式发音 ---------- */
+/* ---------- 点击词条方块，播放该单词的美式发音（有道真人发音，后端代理） ---------- */
 (function(){
-  if(!('speechSynthesis' in window))return;
-  var synth=window.speechSynthesis;
-  var voices=[];
-  var current=null;
-
-  function loadVoices(){ try{ voices=synth.getVoices()||[]; }catch(e){ voices=[]; } }
-  loadVoices();
-  try{ if(synth.onvoiceschanged!==undefined) synth.onvoiceschanged=loadVoices; }catch(e){}
-
-  function pickUSVoice(){
-    if(!voices.length) loadVoices();
-    var us=[];
-    var en=[];
-    for(var k=0;k<voices.length;k++){
-      var lg=voices[k].lang||'';
-      if(/^en[-_]US$/i.test(lg)) us.push(voices[k]);
-      else if(/^en[-_]/i.test(lg)) en.push(voices[k]);
-    }
-    /* 没有标注为 en-US 的语音时，退而用任意英语语音，并靠 utterance.lang 兜底 */
-    if(!us.length) return en.length? en[0] : null;
-    var prefer=['Samantha','Ava','Allison','Susan','Alex','Google US English','Aria','Guy','Zira','David'];
-    for(var i=0;i<prefer.length;i++){
-      for(var j=0;j<us.length;j++){
-        if((us[j].name||'').toLowerCase().indexOf(prefer[i].toLowerCase())>-1) return us[j];
-      }
-    }
-    return us[0];
-  }
+  var audio = null;          /* 单个复用的 <audio>，避免每次点击都新建 */
+  var current = null;        /* 正在播放的词条 DOM */
+  var token = 0;             /* 竞态保护：每次点击自增，只有最新一次的回调才生效 */
 
   function stopCurrent(){
     if(current){ current.classList.remove('speaking'); current=null; }
-    try{ synth.cancel(); }catch(e){}
+    if(audio){ try{ audio.pause(); audio.currentTime=0; }catch(e){} }
   }
 
+  function setSpeaking(entry, on){
+    if(!entry) return;
+    if(on){
+      entry.classList.add('speaking');
+      current = entry;
+    } else if(current === entry){
+      entry.classList.remove('speaking');
+      current = null;
+    }
+  }
+
+  /* 有道发音：/api/pronounce/<word>?type=2（美音）返回 audio/mpeg */
   function play(entry, word){
     stopCurrent();
-    var u=new SpeechSynthesisUtterance(word);
-    u.lang='en-US';
-    var v=pickUSVoice();
-    if(v) u.voice=v;
-    u.rate=0.92;
-    u.pitch=1;
-    entry.classList.add('speaking');
-    current=entry;
-    u.onend=function(){ if(current===entry){ entry.classList.remove('speaking'); current=null; } };
-    u.onerror=function(){ if(current===entry){ entry.classList.remove('speaking'); current=null; } };
-    try{ synth.speak(u); }catch(e){ entry.classList.remove('speaking'); current=null; }
+    var my = ++token;
+    setSpeaking(entry, true);
+
+    if(!audio){
+      audio = new Audio();
+      audio.preload = 'auto';
+    }
+    audio.onended = function(){
+      if(my !== token) return;
+      setSpeaking(entry, false);
+    };
+    audio.onerror = function(){
+      if(my !== token) return;
+      setSpeaking(entry, false);
+      fallbackSpeak(word);
+    };
+    audio.src = '/api/pronounce/' + encodeURIComponent(word) + '?type=2';
+    var p = audio.play();
+    if(p && p.catch){
+      p.catch(function(){
+        if(my !== token) return;
+        setSpeaking(entry, false);
+        fallbackSpeak(word);
+      });
+    }
+  }
+
+  /* 后端不可用时的兜底：浏览器自带 TTS */
+  function fallbackSpeak(word){
+    if(!('speechSynthesis' in window)) return;
+    try{
+      window.speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(word);
+      u.lang = 'en-US';
+      u.rate = 0.92;
+      window.speechSynthesis.speak(u);
+    }catch(e){}
   }
 
   var memoMap = null, memoTimer = null, memoEntry = null;
@@ -1382,6 +1395,8 @@ body{
   document.addEventListener('visibilitychange',function(){
     if(document.hidden) stopCurrent();
   });
+  /* 筛选/搜索导致词条被隐藏时，停止当前发音 */
+  window.addEventListener('vocab:stopspeech', stopCurrent);
 })();
 
 (function(){
