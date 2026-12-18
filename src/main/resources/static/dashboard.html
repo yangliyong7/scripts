@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Vocabulary Atlas</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='8' ry='8' fill='%231E9FFF'/%3E%3Cg fill='none' stroke='%23ffffff' stroke-width='1.7' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M20 26.5 C16.5 23.5 12.5 23.5 9.5 24.5 L9.5 14.5 C12.5 13.5 16.5 13.5 20 16.5'/%3E%3Cpath d='M20 26.5 C23.5 23.5 27.5 23.5 30.5 24.5 L30.5 14.5 C27.5 13.5 23.5 13.5 20 16.5'/%3E%3Cpath d='M20 16.5 L20 26.5'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-width='1' opacity='0.92'%3E%3Cline x1='13' y1='18' x2='20' y2='21'/%3E%3Cline x1='20' y1='21' x2='27' y2='18'/%3E%3Cline x1='13' y1='18' x2='27' y2='18'/%3E%3C/g%3E%3Cg fill='%23ffffff'%3E%3Ccircle cx='13' cy='18' r='1.7'/%3E%3Ccircle cx='27' cy='18' r='1.7'/%3E%3Ccircle cx='20' cy='21' r='1.7'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/layui@2.9.11/dist/css/layui.css">
 <style>
 /* ============ Layered on top of layui — only what layui doesn't cover ============ */
@@ -103,6 +105,7 @@ body.dash-collapsed .side-expand-tab { display:flex; }
 .wc-tip .wt-row { margin-top:5px; }
 .wc-tip .wt-k { color:#fbbf24; font-weight:600; margin-right:5px; }
 .wc-tip .wt-memo { color:#a6b4c9; }
+.wc-tip .wt-ctx { color:#cbd5e1; font-style:italic; margin-top:7px; padding-top:6px; border-top:1px solid rgba(255,255,255,.12); }
 .hit-rank { display:flex; flex-direction:column; gap:2px; max-height:440px; overflow:auto; }
 .hit-rank .hr-row { display:flex; align-items:center; gap:10px; padding:6px 8px; border-radius:6px; cursor:pointer; transition:background .12s ease; }
 .hit-rank .hr-row:hover { background:#f1f5fb; }
@@ -115,6 +118,42 @@ body.dash-collapsed .side-expand-tab { display:flex; }
 .hit-rank .hr-bar > i { display:block; height:100%; background:linear-gradient(90deg,#6366f1,#8b5cf6); border-radius:4px; }
 .hit-rank .hr-v { flex:0 0 auto; color:#64748b; font-size:13px; font-weight:600; min-width:60px; text-align:right; }
 .hit-rank .hr-empty { padding:24px; color:#7a8699; font-size:13px; text-align:center; line-height:1.8; }
+/* Podcast per-episode analysis */
+.pod-an { font-size:13px; color:#334155; }
+.pod-an .pa-empty { padding:22px; color:#7a8699; font-size:13px; line-height:1.8; text-align:center; }
+.pod-an .pa-top { display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding:2px 0 14px; border-bottom:1px solid #eef1f7; }
+.pod-an .pa-score { position:relative; width:78px; height:78px; flex:0 0 auto; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+.pod-an .pa-score .disc { position:absolute; inset:8px; background:#fff; border-radius:50%; }
+.pod-an .pa-score b { position:relative; z-index:2; font-size:26px; font-weight:800; color:#1e293b; line-height:1; }
+.pod-an .pa-score span { position:relative; z-index:2; font-size:10px; color:#94a3b8; margin-top:2px; }
+.pod-an .pa-band { display:inline-block; padding:2px 10px; border-radius:12px; font-size:12px; font-weight:700; }
+.pod-an .pa-title { font-size:15px; font-weight:700; color:#1e293b; margin-bottom:6px; }
+.pod-an .pa-hint { font-size:12px; color:#7a8699; margin-top:6px; line-height:1.6; }
+.pod-an .pa-tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:14px 0; }
+@media (max-width:640px){ .pod-an .pa-tiles { grid-template-columns:repeat(2,1fr); } }
+.pod-an .pa-tile { background:#f8fafc; border:1px solid #eef1f7; border-radius:9px; padding:9px 11px; }
+.pod-an .pa-tile .v { font-size:19px; font-weight:800; color:#1e293b; line-height:1.2; }
+.pod-an .pa-tile .v small { font-size:11px; font-weight:600; color:#94a3b8; margin-left:2px; }
+.pod-an .pa-tile .l { font-size:11px; color:#7a8699; margin-top:3px; }
+.pod-an .pa-tile .s { font-size:10px; color:#a6b0c0; margin-top:2px; }
+.pod-an .pa-sec { margin-top:14px; }
+.pod-an .pa-lbl { font-size:12px; font-weight:600; color:#475569; margin-bottom:7px; display:flex; justify-content:space-between; }
+.pod-an .pa-lbl em { font-style:normal; color:#94a3b8; font-weight:400; }
+.pod-an .pa-tl { display:flex; gap:2px; height:34px; align-items:flex-end; }
+.pod-an .pa-tl .seg { flex:1 1 auto; min-width:0; border-radius:3px 3px 0 0; background:#e8edf5; cursor:pointer; transition:filter .1s ease; position:relative; }
+.pod-an .pa-tl .seg:hover { filter:brightness(.9); }
+.pod-an .pa-tl .seg.zero { cursor:default; }
+.pod-an .pa-prog { position:relative; height:14px; background:#eef1f7; border-radius:7px; overflow:hidden; margin-top:2px; }
+.pod-an .pa-prog > i { position:absolute; left:0; top:0; bottom:0; background:linear-gradient(90deg,#6366f1,#8b5cf6); border-radius:7px; }
+.pod-an .pa-prog .drop { position:absolute; top:-2px; bottom:-2px; width:2px; background:#ef4444; }
+.pod-an .pa-prog .drop::after { content:'弃听'; position:absolute; left:4px; top:-1px; font-size:9px; color:#ef4444; white-space:nowrap; }
+.pod-an .pa-cmp { margin-top:10px; border:1px solid #eef1f7; border-radius:9px; overflow:hidden; }
+.pod-an .pa-cmp .r { display:flex; align-items:center; gap:8px; padding:7px 11px; border-bottom:1px solid #f3f6fb; font-size:12px; }
+.pod-an .pa-cmp .r:last-child { border-bottom:none; }
+.pod-an .pa-cmp .r.cur { background:#f5f3ff; }
+.pod-an .pa-cmp .r .nm { flex:1 1 auto; color:#334155; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pod-an .pa-cmp .r .wpm { flex:0 0 auto; color:#4338ca; font-weight:700; min-width:58px; text-align:right; }
+.pod-an .pa-cmp .r .sc { flex:0 0 auto; min-width:34px; text-align:right; font-weight:700; }
 .toast { position:fixed; left:50%; bottom:40px; transform:translateX(-50%); background:#1e293b; color:#fff; padding:10px 18px; border-radius:8px; font-size:13px; z-index:99999; box-shadow:0 6px 24px rgba(0,0,0,.25); opacity:0; transition:opacity .2s ease; }
 .toast.show { opacity:1; }
 
@@ -307,7 +346,7 @@ body.dash-collapsed .side-expand-tab { display:flex; }
         <li class="layui-nav-item layui-this" data-page="overview"><a href="javascript:;"><i class="layui-icon layui-icon-home"></i> 概览</a></li>
         <li class="layui-nav-item" data-page="roots"><a href="javascript:;"><i class="layui-icon layui-icon-component"></i> 词根词缀</a></li>
         <li class="layui-nav-item" data-page="freq"><a href="javascript:;"><i class="layui-icon layui-icon-chart"></i> 词频排名</a></li>
-        <li class="layui-nav-item" data-page="soundlab"><a href="javascript:;"><i class="layui-icon layui-icon-headset"></i> 词频探测</a></li>
+        <li class="layui-nav-item" data-page="soundlab"><a href="javascript:;"><i class="layui-icon layui-icon-headset"></i> 词汇探听</a></li>
         <li class="layui-nav-item" data-page="traps"><a href="javascript:;"><i class="layui-icon layui-icon-fire"></i> 拼写陷阱</a></li>
         <li class="layui-nav-item" data-page="wordweb"><a href="javascript:;"><i class="layui-icon layui-icon-username"></i> 单词网络</a></li>
         <li class="layui-nav-item" data-page="errorlab"><a href="javascript:;"><i class="layui-icon layui-icon-survey"></i> 易错诊所</a></li>
@@ -495,12 +534,13 @@ body.dash-collapsed .side-expand-tab { display:flex; }
 
       <!-- ========== Sound Lab ========== -->
       <div id="page-soundlab" class="dash-page">
-        <div class="page-title">词频探测</div>
-        <div class="page-subtitle">主重音在音节中的位置分布，以及一条基于估算的 Zipf 词频曲线</div>
+        <div class="page-title">词汇探听</div>
+        <div class="page-subtitle">电台实时命中词云与词汇命中热力，以及播客精听 · 本集难度匹配与口语特征分析</div>
         <div class="layui-row layui-col-space12 stat-row" id="soundStats"></div>
         <div class="layui-card">
           <div class="layui-card-header">
             <span>本次播放命中词云</span>
+            <button type="button" id="wcResetBtn" class="layui-btn layui-btn-sm layui-btn-primary" style="float:right;margin-left:8px" title="清空本次播放会话的命中词">↺ 重置</button>
             <button type="button" id="wcSpeakBtn" class="layui-btn layui-btn-sm layui-btn-primary" style="float:right"><span class="wc-spk-ico">🔊</span> 朗读命中词</button>
           </div>
           <div class="layui-card-body">
@@ -537,11 +577,21 @@ body.dash-collapsed .side-expand-tab { display:flex; }
         </div>
         <div class="layui-card">
           <div class="layui-card-header">
-            <span>电台命中总次数排名</span>
-            <span style="float:right;font-size:12px;color:#7a8699">累计全部收听 · 点击柱查看</span>
+            <span>词汇命中热力图</span>
+            <span style="float:right;font-size:12px;color:#7a8699">
+              <label style="margin-right:6px">区间
+                <select id="heatRange" style="height:26px;margin-left:4px;padding:0 6px;border:1px solid #d9d9d9;border-radius:4px;background:#fff;color:#334155;font-weight:400">
+                  <option value="all" selected>累计</option>
+                  <option value="7">最近 7 天</option>
+                  <option value="30">最近 30 天</option>
+                  <option value="90">最近 90 天</option>
+                </select>
+              </label>
+              8000 词 · 按一级分类 · 颜色=命中次数 · 点击查看
+            </span>
           </div>
           <div class="layui-card-body">
-            <div id="hitRankChart" style="width:100%;height:320px"></div>
+            <div id="hitHeatChart" style="width:100%"></div>
           </div>
         </div>
         <div class="layui-card">
@@ -559,40 +609,18 @@ body.dash-collapsed .side-expand-tab { display:flex; }
             <div id="podTranscript" class="live-transcript" data-empty="1">选节目 → 选期 → ▶ 精听；点 📝 转写全文，AI 逐句实时上屏，点时间戳可跳转。</div>
           </div>
         </div>
-        <div class="layui-row layui-col-space12">
-          <div class="layui-col-md6">
-            <div class="layui-card">
-              <div class="layui-card-header">主重音位置</div>
-              <div class="layui-card-body"><div class="chart-box md"><div id="stressChart" style="width:100%;height:100%"></div></div></div>
-            </div>
+        <div class="layui-card">
+          <div class="layui-card-header">本集精听分析</div>
+          <div class="layui-card-body">
+            <div id="podAnalysis" class="pod-an"></div>
           </div>
-          <div class="layui-col-md6">
+        </div>
+        <div class="layui-row layui-col-space12">
+          <div class="layui-col-md12">
             <div class="layui-card">
-              <div class="layui-card-header">近五天累计收听时长</div>
+              <div class="layui-card-header">近五天播客收听时长</div>
               <div class="layui-card-body"><div class="chart-box md"><div id="syllableChart" style="width:100%;height:100%"></div></div></div>
             </div>
-          </div>
-        </div>
-        <div class="section-title">词频 Zipf 曲线</div>
-        <div class="layui-card">
-          <div class="layui-card-header">估算词频与排名（双对数坐标）</div>
-          <div class="layui-card-body">
-            <div class="chart-box xl"><div id="zipfChart" style="width:100%;height:100%"></div></div>
-            <p style="font-size:12px;color:#7a8699;margin-top:8px">注：本词库暂未接入真实语料频次，此曲线基于词长、词族规模与常见字母占比的透明估算，仅供参考。</p>
-          </div>
-        </div>
-        <div class="section-title">每类词的长度 / 音节分布（箱线图）</div>
-        <div class="layui-card">
-          <div class="layui-card-header">
-            <span>各类词的长度 / 音节分布</span>
-            <span style="float:right" class="layui-btn-group" id="boxMetric">
-              <button type="button" class="layui-btn layui-btn-sm" data-m="length">词长</button>
-              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" data-m="syll">音节数</button>
-            </span>
-          </div>
-          <div class="layui-card-body">
-            <div class="chart-box xl"><div id="boxChart" style="width:100%;height:100%"></div></div>
-            <p style="font-size:12px;color:#7a8699;margin-top:8px">箱体=四分位区间 (Q1–Q3)，中线=中位数，上下须=1.5×IQR 内的极值；箱体越靠右/越长代表该类词整体越难。</p>
           </div>
         </div>
       </div>
@@ -731,7 +759,24 @@ body.dash-collapsed .side-expand-tab { display:flex; }
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/layui@2.9.11/dist/layui.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
-<script src="js/data.js"></script>
+<script>
+/* 词库仅从后端 MySQL 全量加载（/api/vocab/all，按 id 升序=与 vectors.js 下标对齐）。
+   用同步 XHR 确保主脚本解析期即可读到 window.VOCAB；后端不可用则词库为空（空页面）。 */
+(function(){
+  window.VOCAB=[];
+  try{
+    var x=new XMLHttpRequest();
+    x.open('GET','/api/vocab/all',false);
+    x.send();
+    if(x.status===200){
+      var arr=JSON.parse(x.responseText);
+      if(arr && arr.length){ window.VOCAB=arr; window.__VOCAB_SRC='db'; }
+    }else{
+      console.warn('[vocab] /api/vocab/all HTTP '+x.status);
+    }
+  }catch(e){ console.warn('[vocab] 词库加载失败，页面数据为空', e); }
+})();
+</script>
 <script src="js/roots.js"></script>
 <script src="js/extras.js"></script>
 <script src="js/paraphrase.js"></script>
@@ -856,7 +901,8 @@ var VOCAB_SET=(function(){
 /* word cloud now counts hits within the CURRENT playback session (reset on each ▶ play);
    the all-time ranking still uses radioHitsTotal in localStorage */
 var SESSION_HITS={};
-function radioSessionReset(){ SESSION_HITS={}; }
+var SESSION_CTX={}; // word -> 命中时所在的那一句原文（取最完整的一次）
+function radioSessionReset(){ SESSION_HITS={}; SESSION_CTX={}; }
 function radioLemma(tok){
   if(VOCAB_SET[tok]) return tok;
   if(tok.length>=5 && VOCAB_SET[tok.replace(/ies$/,'y')]) return tok.replace(/ies$/,'y');
@@ -869,18 +915,22 @@ function radioLemma(tok){
   return null;
 }
 function radioHitsIngest(text){
-  text=String(text||'').toLowerCase(); if(!text) return;
+  var raw=String(text||'').trim();
+  text=raw.toLowerCase(); if(!text) return;
   var toks=text.match(/[a-z']+/g); if(!toks) return;
   var tot=radioTotalLoad(), changed=false;
+  var day=radioDayLoad(), dk=radioDayKey(), db=day[dk]||(day[dk]={}), dchanged=false;
   toks.forEach(function(tk){
     var t=tk.replace(/^'+|'+$/g,''); if(t.length<2) return;
     var h=radioLemma(t); if(!h) return;
-    SESSION_HITS[h]=(SESSION_HITS[h]||0)+1; tot[h]=(tot[h]||0)+1; changed=true;
+    SESSION_HITS[h]=(SESSION_HITS[h]||0)+1; tot[h]=(tot[h]||0)+1; db[h]=(db[h]||0)+1; changed=true; dchanged=true;
+    if(raw && raw.length>((SESSION_CTX[h]||'').length)) SESSION_CTX[h]=raw; // 保留最完整的一句
   });
   if(changed) radioTotalSave(tot);
+  if(dchanged) radioDaySave(day);
 }
 function radioHitsList(){
-  return Object.keys(SESSION_HITS).map(function(w){ return {name:w, value:SESSION_HITS[w]}; }).sort(function(a,b){ return b.value-a.value; });
+  return Object.keys(SESSION_HITS).map(function(w){ return {name:w, value:SESSION_HITS[w], ctx:SESSION_CTX[w]||''}; }).sort(function(a,b){ return b.value-a.value; });
 }
 /* cumulative all-time hit counts per word (kept across days, not purged) */
 var RADIO_TOTAL_KEY='radioHitsTotal';
@@ -891,6 +941,11 @@ function radioHitsTotalList(){
   return Object.keys(o).map(function(w){ return {name:w, value:o[w]}; })
     .sort(function(a,b){ return (b.value-a.value) || String(a.name).localeCompare(String(b.name)); });
 }
+/* per-day hit counts: { 'YYYY-MM-DD': { word: count } } — feeds the daily heatmap */
+var RADIO_DAY_KEY='radioHitsByDay';
+function radioDayLoad(){ try{ var r=localStorage.getItem(RADIO_DAY_KEY); var o=r?JSON.parse(r):null; return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+function radioDaySave(o){ try{ localStorage.setItem(RADIO_DAY_KEY, JSON.stringify(o)); }catch(e){} }
+function radioDayKey(d){ d=d||new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 
 /* ============ Radio listening-time tracker (per calendar day, localStorage) ============ */
 var LISTEN={ last:0, timer:0 };
@@ -963,10 +1018,14 @@ function listenTickStop(){
 window.addEventListener('pagehide', listenTickStop);
 
 /* ============ Floating word cloud (DOM drift + edge bounce + click) ============ */
-var wcFloat={ raf:0, words:[], running:false, container:null };
+var wcFloat={ raf:0, words:[], running:false, container:null, hover:false, byWord:{} };
+var wcPlayed=false; // 本次页面会话是否点过 ▶ 播放（刷新即重置）：首次加载显示引导语，点过后不再显示
+var WC_FLOW={ vx:0.22, vy:0.14 }; // 整体匀速流动：所有词共用同一速度向量，出界从对侧回绕
+var WC_PAL=['#6366f1','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#f97316','#14b8a6','#e11d48'];
+function wcColorFor(name){ var s=0; for(var i=0;i<name.length;i++){ s=(s*31+name.charCodeAt(i))>>>0; } return WC_PAL[s%WC_PAL.length]; }
 
 function wcPageVisible(){
-  // 词云在「词频探测」(page-soundlab) 页上；之前误判成 page-overview，导致停在该页时动画不跑
+  // 词云在「词汇探听」(page-soundlab) 页上；之前误判成 page-overview，导致停在该页时动画不跑
   var sl=document.getElementById('page-soundlab') || document.getElementById('page-overview');
   return !!sl && sl.classList.contains('active') && !document.hidden;
 }
@@ -980,6 +1039,8 @@ function wcTipShow(sp, d){
   if(e.phonetic) html+='<div class="wt-phon">/'+esc(e.phonetic)+'/</div>';
   if(e.meaning) html+='<div class="wt-row"><span class="wt-k">释义</span>'+esc(e.meaning)+'</div>';
   if(e.memo) html+='<div class="wt-row wt-memo"><span class="wt-k">记忆</span>'+esc(e.memo)+'</div>';
+  var ctx=String(d.ctx||'').trim();
+  if(ctx){ if(ctx.length>200) ctx=ctx.slice(0,199).replace(/\s+\S*$/,'')+'…'; html+='<div class="wt-ctx"><span class="wt-k">原句</span>'+esc(ctx)+'</div>'; }
   t.innerHTML=html; t.classList.add('show');
   var r=sp.getBoundingClientRect();
   var tw=t.offsetWidth, th=t.offsetHeight;
@@ -991,35 +1052,67 @@ function wcTipShow(sp, d){
 }
 function wcTipHide(){ if(wcTipEl) wcTipEl.classList.remove('show'); }
 
+// 为新词找一个尽量不与已挂载词重叠的位置：多次随机采样取首个空位，全被占则取重叠面积最小处
+function wcPlaceFree(by, W, H, w0, h0){
+  var occ=[], PAD=5;
+  Object.keys(by).forEach(function(k){ var o=by[k]; if(o && o.el && o.el.parentNode && typeof o.x==='number') occ.push({x:o.x,y:o.y,w:o.w||0,h:o.h||0}); });
+  function overlap(px,py){ var sum=0; for(var i=0;i<occ.length;i++){ var o=occ[i]; var ox=Math.min(px+w0+PAD,o.x+o.w+PAD)-Math.max(px-PAD,o.x-PAD); var oy=Math.min(py+h0+PAD,o.y+o.h+PAD)-Math.max(py-PAD,o.y-PAD); if(ox>0&&oy>0) sum+=ox*oy; } return sum; }
+  var maxX=Math.max(1,(W-w0)), maxY=Math.max(1,(H-h0));
+  var best={x:Math.random()*maxX, y:Math.random()*maxY}, bestOv=Infinity;
+  for(var t=0;t<120;t++){
+    var x=Math.random()*maxX, y=Math.random()*maxY, ov=overlap(x,y);
+    if(ov<=0) return {x:x, y:y};
+    if(ov<bestOv){ bestOv=ov; best={x:x, y:y}; }
+  }
+  return best;
+}
+
 function wcBuildFloat(){
   var box=document.getElementById('wordCloudFloat'); if(!box) return false;
   var wc=radioHitsList().slice(0,50);
-  if(!wc.length) return false;
-  box.innerHTML=''; wcTipHide(); wcFloat.container=box; wcFloat.words=[];
-  var pal=['#6366f1','#3b82f6','#10b981','#f59e0b','#8b5cf6','#ec4899','#06b6d4','#f97316','#14b8a6','#e11d48'];
+  if(!wc.length){ if(wcPlayed) box.innerHTML=''; wcFloat.byWord={}; wcFloat.words=[]; return false; }
+  var _em=box.querySelector('.wc-empty'); if(_em && _em.parentNode) _em.parentNode.removeChild(_em); // 词云出现后清掉提示语
+  wcFloat.container=box;
+  if(!wcFloat.byWord) wcFloat.byWord={};
+  var by=wcFloat.byWord;
   var maxV=wc.reduce(function(m,d){ return Math.max(m, d.value||0); },0)||1;
   var W=box.clientWidth||600, H=box.clientHeight||360;
-  wc.forEach(function(d,i){
-    var sp=document.createElement('span');
-    sp.className='wc-word'; sp.innerHTML=esc(d.name)+'<span class="wc-spk" title="朗读">🔊</span>';
+  var seen={}, list=[];
+  wc.forEach(function(d){
+    var key=d.name; seen[key]=1;
     var ratio=(d.value||0)/maxV;
-    var fs=Math.round(13+ratio*29); // 13..42px
-    var fw=Math.round(400+ratio*500); // 400..900 — 命中越多越粗
-    sp.style.fontSize=fs+'px'; sp.style.fontWeight=String(fw); sp.style.color=pal[i%pal.length];
-    sp.addEventListener('mouseenter', function(){ wcTipShow(sp, d); });
-    sp.addEventListener('mouseleave', wcTipHide);
-    box.appendChild(sp);
-    var w=sp.offsetWidth||fs*String(d.name).length*0.6;
-    var h=sp.offsetHeight||fs;
-    var x=Math.random()*Math.max(1,(W-w));
-    var y=Math.random()*Math.max(1,(H-h));
-    var ang=Math.random()*Math.PI*2;
-    var spd=0.18+(42-fs)*0.012; // smaller words drift a touch faster
-    wcFloat.words.push({ el:sp, x:x, y:y, w:w, h:h, vx:Math.cos(ang)*spd, vy:Math.sin(ang)*spd });
-    sp.addEventListener('click', function(){ try{ openWordDetail(d.name,'本次电台命中 '+(d.value||0)+' 次',[d.name]); }catch(e){ console.error('wc click failed', e); } });
-    var badge=sp.querySelector('.wc-spk');
-    if(badge) badge.addEventListener('click', function(ev){ ev.stopPropagation(); speak(d.name); });
+    var fs=Math.round(13+ratio*29);   // 13..42px
+    var fw=Math.round(400+ratio*500); // 命中越多越粗
+    var color=wcColorFor(key);        // 稳定配色，刷新不跳色
+    var o=by[key];
+    if(!o){
+      // 新词：建元素 + 随机落位；已存在的词保留原位置，绝不推倒重来
+      var sp=document.createElement('span');
+      sp.className='wc-word'; sp.innerHTML=esc(d.name)+'<span class="wc-spk" title="朗读">🔊</span>';
+      sp.addEventListener('mouseenter', function(){ wcFloat.hover=true; wcTipShow(sp, sp._d); wcStopFloat(); });
+      sp.addEventListener('mouseleave', function(){ wcFloat.hover=false; wcTipHide(); if(wcPageVisible()) wcStartFloat(); });
+      sp.addEventListener('click', function(){ var dd=sp._d; try{ openWordDetail(dd.name,'本次电台命中 '+(dd.value||0)+' 次',[dd.name]); }catch(e){ console.error('wc click failed', e); } });
+      var badge=sp.querySelector('.wc-spk');
+      if(badge) badge.addEventListener('click', function(ev){ ev.stopPropagation(); speak(sp._d.name); });
+      box.appendChild(sp);
+      var w0=sp.offsetWidth||fs*String(d.name).length*0.6, h0=sp.offsetHeight||fs;
+      var pos=wcPlaceFree(by, W, H, w0, h0); // 尽量落在不与现有词重叠的位置
+      sp.style.transform='translate('+pos.x.toFixed(1)+'px,'+pos.y.toFixed(1)+'px)';
+      o={ el:sp, x:pos.x, y:pos.y, w:w0, h:h0 };
+      by[key]=o;
+    } else if(!o.el.parentNode){
+      box.appendChild(o.el); // 之前被空态 innerHTML 清掉，重新挂回（位置不变）
+    }
+    o.el.style.fontSize=fs+'px'; o.el.style.fontWeight=String(fw); o.el.style.color=color;
+    o.el._d=d;
+    o.w=o.el.offsetWidth||o.w; o.h=o.el.offsetHeight||o.h;
+    list.push(o);
   });
+  // 消失的词：移除 DOM，清出映射
+  Object.keys(by).forEach(function(k){
+    if(!seen[k]){ var o=by[k]; if(o && o.el && o.el.parentNode) o.el.parentNode.removeChild(o.el); delete by[k]; }
+  });
+  wcFloat.words=list;
   return true;
 }
 
@@ -1030,9 +1123,9 @@ function wcStep(){
   if(W>0 && H>0){
     for(var i=0;i<wcFloat.words.length;i++){
       var o=wcFloat.words[i];
-      o.x+=o.vx; o.y+=o.vy;
-      if(o.x<0){ o.x=0; o.vx=Math.abs(o.vx); } else if(o.x>W-o.w){ o.x=Math.max(0,W-o.w); o.vx=-Math.abs(o.vx); }
-      if(o.y<0){ o.y=0; o.vy=Math.abs(o.vy); } else if(o.y>H-o.h){ o.y=Math.max(0,H-o.h); o.vy=-Math.abs(o.vy); }
+      o.x+=WC_FLOW.vx; o.y+=WC_FLOW.vy;
+      if(o.x>W) o.x=-o.w; else if(o.x<-o.w) o.x=W;
+      if(o.y>H) o.y=-o.h; else if(o.y<-o.h) o.y=H;
       o.el.style.transform='translate('+o.x.toFixed(1)+'px,'+o.y.toFixed(1)+'px)';
     }
   }
@@ -1041,6 +1134,7 @@ function wcStep(){
 
 function wcStartFloat(){
   if(wcFloat.running) return;
+  if(wcFloat.hover) return; // 悬停阅读时保持静止，不被刷新/重进唤醒
   if(!wcFloat.words.length){ if(!wcBuildFloat()) return; }
   wcFloat.running=true;
   wcFloat.raf=requestAnimationFrame(wcStep);
@@ -1064,8 +1158,20 @@ function renderWordCloud(){
       speakSeq(words, 0.9);
     });
   }
+  var rb=document.getElementById('wcResetBtn');
+  if(rb && !rb._bound){
+    rb._bound=true;
+    rb.addEventListener('click', function(){
+      radioSessionReset();          // 只清本次会话命中，累计排名 radioHitsTotal 保留
+      _wcSig='';                    // 让节流刷新不会立刻把旧词画回来
+      wcStopFloat(); wcFloat.byWord={}; wcFloat.words=[]; wcFloat.hover=false;
+      renderWordCloud();
+      toast('已重置本次命中词云');
+    });
+  }
   if(!wc.length){
-    if(floatBox) floatBox.innerHTML='<div style="padding:24px;color:#7a8699;font-size:13px;text-align:center;line-height:1.8">本次播放还没有电台命中词。<br>去「实时收听」点 ▶ 播放、再开 📝 实时字幕，识别到的词库里单词会自动汇总到这里。</div>';
+    wcStopFloat(); wcFloat.byWord={}; wcFloat.words=[]; wcFloat.hover=false;
+    if(floatBox) floatBox.innerHTML=wcPlayed ? '' : '<div class="wc-empty" style="padding:24px;color:#7a8699;font-size:13px;text-align:center;line-height:1.8">本次播放还没有电台命中词。<br>去「实时收听」点 ▶ 播放、再开 📝 实时字幕，识别到的词库里单词会自动汇总到这里。</div>';
     return;
   }
   wcStopFloat();
@@ -1102,6 +1208,110 @@ function renderHitRank(){
   try{ ch.resize(); }catch(e){}
   ch.off('click');
   ch.on('click', function(p){ try{ if(ch.dispatchAction) ch.dispatchAction({type:'hideTip'}); }catch(e){} try{ speak(p.name); openWordDetail(p.name,'电台命中累计 '+(p.value||0)+' 次',[p.name]); }catch(e){ console.error('hitRank click failed', e); } });
+}
+function renderHitHeat(){
+  var el=document.getElementById('hitHeatChart'); if(!el) return;
+  var V=window.VOCAB||[];
+  if(!V.length){ el.innerHTML='<div class="hr-empty">词库尚未加载。</div>'; return; }
+  var sel=document.getElementById('heatRange'); var rv=sel?String(sel.value):'all'; var winDays=(rv==='all')?null:(parseInt(rv,10)||0);
+  var counts={};
+  if(winDays===null){ counts=radioTotalLoad(); }
+  else {
+    var day=radioDayLoad(), now=new Date();
+    for(var di=0;di<winDays;di++){ var d=new Date(now.getTime()); d.setDate(d.getDate()-di); var b=day[radioDayKey(d)]; if(!b) continue; for(var w in b){ var c=b[w]||0; if(c>0) counts[w]=(counts[w]||0)+c; } }
+  }
+  var winLabel = winDays===null ? '累计' : ('最近 '+winDays+' 天');
+  var hitWords=0, maxHits=0, totalHits=0;
+  for(var i=0;i<V.length;i++){ var h=counts[V[i].word]||0; if(h>0){ hitWords++; totalHits+=h; if(h>maxHits) maxHits=h; } }
+  if(!hitWords){ el.innerHTML='<div class="hr-empty">'+winLabel+'还没有电台命中记录。<br>去「实时收听」点 ▶ 播放、开 📝 实时字幕，命中词会在全量词库上按分类点亮。</div>'; return; }
+
+  // 按一级分类分组
+  var byCat={};
+  for(var i=0;i<V.length;i++){
+    var w=V[i]; var key=w.catLabel||w.cat||'其他';
+    (byCat[key]||(byCat[key]=[])).push(w);
+  }
+  var bands=Object.keys(byCat).map(function(k){
+    var arr=byCat[k], sum=0;
+    for(var j=0;j<arr.length;j++){ sum+=(counts[arr[j].word]||0); }
+    return { label:k, words:arr, sum:sum };
+  });
+  bands.sort(function(a,b){ return (b.sum-a.sum) || (b.words.length-a.words.length); });
+
+  // 配色：GitHub 贡献图 5 级绿色，0=未命中浅灰；命中按对数分档
+  var GH_COLORS=['#ebedf0','#9be9a8','#40c463','#30a14e','#216e39'];
+  var LOGMAX=Math.log(maxHits+1);
+  function level(hits){ if(hits<=0) return 0; var t=Math.log(hits+1)/LOGMAX; if(t<=0.25)return 1; if(t<=0.5)return 2; if(t<=0.75)return 3; return 4; }
+
+  // 布局
+  var W=el.clientWidth||el.parentNode&&el.parentNode.clientWidth||900;
+  if(W<200) W=900;
+  var cs=11, gap=4, step=cs+gap, padL=10, padR=10, padT=8, labelH=22, rowGap=8;
+  var cols=Math.max(8, Math.floor((W-padL-padR)/step));
+  var cells=[], bandsLayout=[], y=padT;
+  bands.forEach(function(bd){
+    bandsLayout.push({ label:bd.label, count:bd.words.length, sum:bd.sum, y:y });
+    y+=labelH;
+    var rows=Math.ceil(bd.words.length/cols);
+    bd.words.forEach(function(w,idx){
+      var r=Math.floor(idx/cols), c=idx%cols;
+      var x=padL+c*step, cy=y+r*step;
+      var hits=counts[w.word]||0;
+      cells.push({ x:x, y:cy, word:w.word, hits:hits, level:level(hits), meaning:w.meaning||'' });
+    });
+    y+=rows*step+rowGap;
+  });
+  var totalH=y+padT;
+
+  // DOM：图例 + 滚动容器 + canvas
+  el.innerHTML='';
+  var legend=document.createElement('div');
+  legend.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12px;color:#475569;margin-bottom:8px';
+  legend.innerHTML='<span style="color:#94a3b8">共 '+V.length.toLocaleString()+' 词 · 已命中 '+hitWords.toLocaleString()+' 词 · '+winLabel+' '+totalHits.toLocaleString()+' 次 · 鼠标移到格子上看单词</span>'
+    +'<span style="margin-left:auto;display:inline-flex;align-items:center;gap:4px;color:#7a8699">Less'
+    +GH_COLORS.map(function(c){ return '<i style="width:11px;height:11px;background:'+c+';border-radius:2px;display:inline-block"></i>'; }).join('')
+    +'More</span>';
+  el.appendChild(legend);
+
+  var scroll=document.createElement('div');
+  scroll.style.cssText='max-height:560px;overflow-y:auto;overflow-x:hidden;position:relative';
+  var canvas=document.createElement('canvas'); canvas.style.cssText='display:block;cursor:pointer';
+  scroll.appendChild(canvas); el.appendChild(scroll);
+
+  var dpr=window.devicePixelRatio||1;
+  canvas.width=Math.round(W*dpr); canvas.height=Math.round(totalH*dpr);
+  canvas.style.width=W+'px'; canvas.style.height=totalH+'px';
+  var ctx=canvas.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,W,totalH);
+  ctx.font='12px system-ui,"Microsoft YaHei",sans-serif'; ctx.textBaseline='middle';
+  bandsLayout.forEach(function(b){ ctx.fillStyle='#334155'; ctx.fillText(b.label+'（'+b.count+' 词'+(b.sum>0?' · 命中 '+b.sum:'')+'）', padL, b.y+labelH/2); });
+  function rr(c,x,y,w,h,r){ c.beginPath(); if(c.roundRect){ c.roundRect(x,y,w,h,r); } else { c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); } }
+  function drawCell(c){ ctx.fillStyle=GH_COLORS[c.level]; rr(ctx,c.x,c.y,cs,cs,2); ctx.fill(); }
+  function drawRing(c){ ctx.strokeStyle='#216e39'; ctx.lineWidth=2; rr(ctx,c.x-1,c.y-1,cs+2,cs+2,3); ctx.stroke(); }
+  for(var i=0;i<cells.length;i++){ drawCell(cells[i]); }
+  var _hoverCell=null;
+
+  // 悬停 tooltip + 点击
+  var tip=document.getElementById('hrTip');
+  if(!tip){ tip=document.createElement('div'); tip.id='hrTip'; tip.style.cssText='position:fixed;z-index:99999;pointer-events:none;background:#0f172a;color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;line-height:1.5;box-shadow:0 4px 14px rgba(0,0,0,.25);max-width:260px;display:none'; document.body.appendChild(tip); }
+  function cellAt(mx,my){ for(var i=0;i<cells.length;i++){ var c=cells[i]; if(mx>=c.x && mx<=c.x+cs && my>=c.y && my<=c.y+cs) return c; } return null; }
+  canvas.addEventListener('mousemove', function(ev){
+    var r=canvas.getBoundingClientRect(); var c=cellAt(ev.clientX-r.left, ev.clientY-r.top);
+    if(c!==_hoverCell){ if(_hoverCell) drawCell(_hoverCell); _hoverCell=c; if(c) drawRing(c); }
+    if(!c){ tip.style.display='none'; return; }
+    tip.innerHTML='<b>'+esc(c.word)+'</b> <span style="color:#7ee787">'+(c.hits>0?('命中 '+c.hits+' 次'):'未命中')+'</span>'+(c.meaning?('<div style="color:#cbd5e1;margin-top:2px">'+esc(c.meaning)+'</div>'):'');
+    tip.style.display='block';
+    var lx=ev.clientX+14, ly=ev.clientY+14;
+    if(lx+tip.offsetWidth>window.innerWidth-8) lx=ev.clientX-tip.offsetWidth-14;
+    if(ly+tip.offsetHeight>window.innerHeight-8) ly=ev.clientY-tip.offsetHeight-14;
+    tip.style.left=lx+'px'; tip.style.top=ly+'px';
+  });
+  canvas.addEventListener('mouseleave', function(){ if(_hoverCell){ drawCell(_hoverCell); _hoverCell=null; } tip.style.display='none'; });
+  canvas.addEventListener('click', function(ev){
+    var r=canvas.getBoundingClientRect(); var c=cellAt(ev.clientX-r.left, ev.clientY-r.top);
+    if(!c) return; tip.style.display='none';
+    try{ speak(c.word); openWordDetail(c.word,'电台命中 '+(c.hits||0)+' 次',[c.word]); }catch(e){ console.error('hitHeat click failed', e); }
+  });
 }
 function renderBarChart(sort){
   var list=allGroups.slice();
@@ -1400,7 +1610,7 @@ function renderRootStats(d){
   var roots=all.filter(function(g){return g.type==='root';}), prefixes=all.filter(function(g){return g.type==='prefix';}), suffixes=all.filter(function(g){return g.type==='suffix';});
   function cov(l){ var s={}; l.forEach(function(g){ g.words.forEach(function(w){ s[w.toLowerCase()]=1; }); }); return Object.keys(s).length; }
   var cards=[
-    {label:'词汇总量',value:d.total,sub:'data.js 中的单词数'},
+    {label:'词汇总量',value:d.total,sub:'词库收录的单词总数'},
     {label:'词根分组',value:roots.length,sub:'覆盖 '+cov(roots)+' 个单词'},
     {label:'前缀分组',value:prefixes.length,sub:'覆盖 '+cov(prefixes)+' 个单词'},
     {label:'后缀分组',value:suffixes.length,sub:'覆盖 '+cov(suffixes)+' 个单词'}
@@ -1554,32 +1764,6 @@ function renderWordWeb(){
   }).join('');
 }
 
-var boxMetric='length';
-function renderBoxplot(metric){
-  if(metric) boxMetric=metric;
-  var el=document.getElementById('boxChart'); if(!el) return;
-  if(!window.echarts){ notReady('boxChart','图表加载失败（请检查网络）。'); return; }
-  var bp=(extrasData()||{}).boxplot||{cats:[],length:[],syll:[]};
-  if(!bp.cats||!bp.cats.length){ notReady('boxChart','分布数据暂不可用。'); return; }
-  var chart=mkChart('boxChart'); if(!chart) return;
-  var data=(boxMetric==='syll')?bp.syll:bp.length;
-  var yName=(boxMetric==='syll')?'音节数':'字母数';
-  chart.setOption({
-    tooltip:{ trigger:'item', formatter:function(p){ if(p.name==='')return ''; return '<b>'+p.name+'</b><br/>上须 '+p.value[5]+' · Q3 '+p.value[4]+'<br/>中位 '+p.value[3]+' · Q1 '+p.value[2]+'<br/>下须 '+p.value[1]; } },
-    grid:{left:60,right:30,top:30,bottom:96},
-    xAxis:{ type:'category', data:bp.cats, axisLabel:{ interval:0, rotate:38, fontSize:10, color:'#475569' }, axisTick:{alignWithLabel:true} },
-    yAxis:{ type:'value', name:yName, nameTextStyle:{color:'#64748b',fontSize:11}, splitLine:{lineStyle:{color:'#eef2f7'}} },
-    series:[{ type:'boxplot', data:data, boxWidth:['12%','46%'],
-      itemStyle:{ color:'#eef2ff', borderColor:'#6366f1', borderWidth:1.4 },
-      emphasis:{ itemStyle:{ borderColor:'#4338ca', shadowBlur:8, shadowColor:'rgba(99,102,241,.3)' } } }]
-  });
-}
-(function(){ var bm=document.getElementById('boxMetric'); if(bm) bm.addEventListener('click', function(e){
-  var btn=e.target.closest('button'); if(!btn)return;
-  bm.querySelectorAll('button').forEach(function(b){ b.classList.remove('layui-btn'); b.classList.add('layui-btn-primary'); });
-  btn.classList.remove('layui-btn-primary'); btn.classList.add('layui-btn');
-  renderBoxplot(btn.dataset.m);
-}); })();
 document.addEventListener('visibilitychange', function(){
   if(document.hidden) wcStopFloat();
   else if(wcPageVisible()) wcStartFloat();
@@ -1977,11 +2161,11 @@ var LIVE={ hls:null, bound:false, asr:{ on:false, ws:null, pipe:null, loading:fa
 var A=LIVE.asr;
 function liveStatus(t,c){ var el=document.getElementById('liveStatus'); if(el){ el.textContent=t; el.style.color=c||'#7a8699'; } }
 function liveDetach(){ if(LIVE.hls){ try{ LIVE.hls.destroy(); }catch(e){} LIVE.hls=null; } }
-function liveStop(){ var a=document.getElementById('liveAudio'); listenTickStop(); liveDetach(); try{ LIVE.asr.on=false; LIVE.asr.chunks=[]; LIVE.asr.pending=0; liveStopBackend(); liveAsrBtn(); }catch(e){} if(a){ try{ a.pause(); }catch(e){} } }
+function liveStop(){ var a=document.getElementById('liveAudio'); liveDetach(); try{ LIVE.asr.on=false; LIVE.asr.chunks=[]; LIVE.asr.pending=0; liveStopBackend(); liveAsrBtn(); }catch(e){} if(a){ try{ a.pause(); }catch(e){} } }
 function livePlay(){
   var a=document.getElementById('liveAudio'); if(!a) return;
   var sel=document.getElementById('liveChannel'); var url=sel?sel.value:''; if(!url) return;
-  radioSessionReset(); _wcSig=''; _hrSig=''; try{ renderWordCloud(); }catch(e){}
+  radioSessionReset(); _wcSig=''; _hrSig=''; wcPlayed=true; try{ renderWordCloud(); }catch(e){}
   liveDetach(); try{ a.pause(); }catch(e){}
   try{ a.crossOrigin='anonymous'; }catch(e){}
   var isHls=/\.m3u8(\?|$)/i.test(url);
@@ -2152,7 +2336,7 @@ function liveCommitLine(seg){
 /* Throttled word-cloud refresh: captions commit every few seconds, so repaint the cloud at most
    once a second while live subtitles are running (otherwise the cloud only updated when the user
    switched pages away and back). */
-var _wcRefreshT=0, _wcSig='', _hrSig='';
+var _wcRefreshT=0, _wcSig='', _hrSig='', _heatSig='';
 function wcScheduleRefresh(){
   if(_wcRefreshT) return;
   _wcRefreshT=setTimeout(function(){
@@ -2162,10 +2346,15 @@ function wcScheduleRefresh(){
       var list=radioHitsList().slice(0,50);
       var sig=list.map(function(d){ return d.name+':'+d.value; }).join(',');
       if(sig!==_wcSig){ _wcSig=sig; renderWordCloud(); }
-      // 柱状图画的是「累计全时」，签名得单独算：本次播放 top50 没变时累计仍可能在增长
+      // 柱状图：累计全时 Top15，签名取 top15 列表
       var hl=radioHitsTotalList().slice(0,15);
       var hsig=hl.map(function(d){ return d.name+':'+d.value; }).join(',');
       if(hsig!==_hrSig){ _hrSig=hsig; renderHitRank(); }
+      // 热力图：全量 8000 词，签名取命中词数+总命中数，任一变化即重画
+      var _tot=radioTotalLoad(), _n=0, _sum=0;
+      for(var _k in _tot){ if(Object.prototype.hasOwnProperty.call(_tot,_k)){ _n++; _sum+=(_tot[_k]||0); } }
+      var heatSig=_n+':'+_sum;
+      if(heatSig!==_heatSig){ _heatSig=heatSig; renderHitHeat(); }
     }catch(e){ console.error('wc refresh failed', e); }
   }, 1000);
 }
@@ -2258,14 +2447,14 @@ function liveBind(){
   if(sb) sb.addEventListener('click', function(){ liveStop(); a.removeAttribute('src'); try{ a.load(); }catch(e){} liveStatus('已停止'); });
   if(ab) ab.addEventListener('click', function(){ liveToggleASR(); });
   if(sel) sel.addEventListener('change', function(){ livePlay(); liveStatus('切换频道…'); if(A.on){ liveStartBackend().catch(function(){}); } });
-  a.addEventListener('playing', function(){ liveStatus('● 直播中','#16a34a'); listenTickStart(); });
-  a.addEventListener('waiting', function(){ liveStatus('缓冲中…','#f59e0b'); listenTickStop(); });
-  a.addEventListener('ended', function(){ listenTickStop(); });
-  a.addEventListener('error', function(){ if(a.error) liveStatus('连接失败，试试其它频道','#b91c1c'); listenTickStop(); });
-  a.addEventListener('pause', function(){ listenTickStop(); if(A.on){ A.on=false; liveStopBackend(); liveAsrBtn(); liveAsrStatus('字幕暂停'); } var el=document.getElementById('liveStatus'); if(el && el.textContent!=='已停止' && el.textContent!=='未连接') liveStatus('已暂停'); });
+  a.addEventListener('playing', function(){ liveStatus('● 直播中','#16a34a'); try{ renderWordCloud(); }catch(e){} });
+  a.addEventListener('waiting', function(){ liveStatus('缓冲中…','#f59e0b'); });
+  a.addEventListener('ended', function(){ });
+  a.addEventListener('error', function(){ if(a.error) liveStatus('连接失败，试试其它频道','#b91c1c'); });
+  a.addEventListener('pause', function(){ if(A.on){ A.on=false; liveStopBackend(); liveAsrBtn(); liveAsrStatus('字幕暂停'); } var el=document.getElementById('liveStatus'); if(el && el.textContent!=='已停止' && el.textContent!=='未连接') liveStatus('已暂停'); });
 }
 /* ============ IELTS on-demand: BBC 6 Minute English ============ */
-var POD={ curShow:0, items:[], cur:null, busy:false, loading:false, cache:{},
+var POD={ curShow:0, items:[], cur:null, busy:false, loading:false, cache:{}, lines:[], track:null,
   shows:[
     {name:'6 Minute English', feed:'https://podcasts.files.bbci.co.uk/p02pc9tn.rss'},
     {name:'BBC News Review', feed:'https://podcasts.files.bbci.co.uk/p05hw4bq.rss'},
@@ -2343,14 +2532,18 @@ function podFill(){
   if(!sel._b){ sel._b=1; sel.addEventListener('change', function(){ podSelect(parseInt(sel.value,10)); }); }
   if(POD.items.length) podSelect(0); else { POD.cur=null; }
 }
+function podDurSec(s){ s=(s||'').trim(); if(!s) return 0; if(s.indexOf(':')>=0){ var p=s.split(':').map(function(x){return parseInt(x,10)||0;}); var sec=0; for(var i=0;i<p.length;i++) sec=sec*60+p[i]; return sec; } var n=parseInt(s,10); return isNaN(n)?0:n; }
 function podSelect(i){
   POD.cur=POD.items[i]; if(!POD.cur) return;
   var a=document.getElementById('podAudio');
   if(a){ a.src=POD.cur.url; }
+  POD.track=podTrackNew(POD.cur);
+  if(!POD.track.dur) POD.track.dur=podDurSec(POD.cur.dur);
   var dl=document.getElementById('podDocLink');
   if(dl){ if(POD.cur.doc){ dl.href=POD.cur.doc; dl.style.display='inline-block'; } else dl.style.display='none'; }
   var tb=document.getElementById('podTranscript'); if(tb){ tb.setAttribute('data-empty','1'); tb.textContent='选一期 → ▶ 精听；点 📝 转写全文，AI 逐句实时上屏，点时间戳可跳转。'; }
   podStatus(POD.cur.dur?('就绪 · 时长约 '+podFmtDur(POD.cur.dur)):'就绪');
+  try{ podAnalysisRender(); }catch(e){ console.error('[pod-analysis] render', e); }
 }
 function podTogglePlay(){
   var a=document.getElementById('podAudio'); if(!a || !POD.cur){ podStatus('先选一期','#f59e0b'); return; }
@@ -2386,7 +2579,7 @@ function podStopStream(){ POD.streaming=false; if(POD.ws){ try{ POD.ws.close(); 
 function podStream(f32){
   var tb=document.getElementById('podTranscript');
   if(!tb){ podFinish('缺少字幕容器','#b91c1c'); return; }
-  tb.removeAttribute('data-empty'); tb.innerHTML='';
+  tb.removeAttribute('data-empty'); tb.innerHTML=''; POD.lines=[];
   var ws;
   try{ ws=new WebSocket(liveAsrUrl()); }catch(e){ podFinish('连接字幕服务失败','#b91c1c'); return; }
   ws.binaryType='arraybuffer'; POD.ws=ws; POD.streaming=true;
@@ -2407,9 +2600,10 @@ function podStream(f32){
     line.setAttribute('data-ms', (seg.startMs||0));
     line.addEventListener('click', function(){ var a=document.getElementById('podAudio'); if(a){ try{ a.currentTime=(parseInt(line.getAttribute('data-ms'),10)||0)/1000; a.play(); }catch(e){} } });
     tb.appendChild(line); tb.scrollTop=tb.scrollHeight;
+    POD.lines.push({ ms:(seg.startMs||0), text:t });
   }
   ws.onopen=function(){ podStatus('识别中…（准备中）','#f59e0b'); };
-  ws.onclose=function(){ if(POD.streaming) podFinish( (started?'转写完成':'字幕服务未就绪'),'#16a34a'); };
+  ws.onclose=function(){ if(POD.streaming){ podFinish( (started?'转写完成':'字幕服务未就绪'),'#16a34a'); if(started){ podAnalysisFinalize(); } } };
   ws.onerror=function(){ };
   ws.onmessage=function(ev){
     try{ var d=JSON.parse(ev.data);
@@ -2431,15 +2625,15 @@ function podStream(f32){
     }
     if(!sentEof){ sentEof=true; podStatus('收尾中…（等待最后一句）','#f59e0b');
       try{ ws.send('eof'); }catch(e){}   // server flushes the tail, sends final done, then closes
-      setTimeout(function(){ if(POD.streaming) podFinish('转写完成','#16a34a'); }, 10000);   // fallback if close lost
+      setTimeout(function(){ if(POD.streaming){ podFinish('转写完成','#16a34a'); podAnalysisFinalize(); } }, 10000);   // fallback if close lost
     }
   }
 }
 function podTranscribe(){
   var b=document.getElementById('podAsrBtn');
   if(!POD.cur){ podStatus('先选一期','#f59e0b'); return; }
-  if(POD.busy){ podStopStream(); podFinish('已停止转写'); return; }   // second click = stop
-  POD.busy=true; if(b) b.textContent='⏹ 停止转写';
+  if(POD.busy){ podStopStream(); podFinish('已停止转写'); podAnalysisFinalize(); return; }   // second click = stop
+  POD.busy=true; if(b) b.textContent='⏹ 停止转写'; try{ podAnalysisRender(); }catch(e){}
   var show=POD.shows[POD.curShow];
   podStatus('下载音频…','#f59e0b');
   podFetchAudio(podAudioUrls(POD.cur.url, show), 0).then(function(buf){
@@ -2452,6 +2646,210 @@ function podTranscribe(){
   }).catch(function(e){ POD.busy=false; if(b) b.textContent='📝 转写全文'; console.error(e); podStatus('转写失败：'+(e&&e.message?String(e.message).slice(0,40):'未知'),'#b91c1c'); });
 }
 function podStop(){ var a=document.getElementById('podAudio'); if(a){ try{ a.pause(); }catch(e){} } if(POD.streaming){ podStopStream(); podFinish('已停止转写'); } }
+/* ============ Podcast per-episode analysis (本集精听分析) ============ */
+var PODAN_KEY='podEpStats';
+var PODAN_VER=2; // bump when the recognition/metric model changes so old records get recomputed
+var PODAN_BANDS=[
+  {min:0.975, label:'偏简单', color:'#10b981', hint:'大部分词你都认识，可以试着挑战语速更快、内容更长的原速材料。'},
+  {min:0.90,  label:'正合适', color:'#6366f1', hint:'生词量适中（约 5%–10%），是很适合精听的一集，重点抓没听出的连读和短语。'},
+  {min:0.82,  label:'略有挑战', color:'#f59e0b', hint:'有一定生词密度，建议先对照文稿听一遍，再盲听巩固。'},
+  {min:0.70,  label:'偏难',     color:'#fb923c', hint:'生词较多，直接盲听容易跟不上；可先读官方文稿或换更简单的节目。'},
+  {min:0.0,   label:'太难',     color:'#ef4444', hint:'超出当前词汇量较多，先积累高频词再回来精听会更高效。'}
+];
+// high-frequency everyday English words treated as "already known" (base forms; podIsCommon de-inflects)
+var PODAN_COMMON=(function(){
+  var s=('a about above across after again against all almost alone along already also although always among an and another any anybody anyone anything anywhere are around as ask at away back bad be because become been before begin behind being believe best better between big both bring but by call came can cannot car catch change child city clear close come could country did different do does doing done down draw during each early easy eat edge even everyone everything exactly eye face fact family far feel felt few find first five for form found four free from front full function game general get girl give go good got great group grow had hand hard has have he head hear heard help her here high him himself history home hope hour house how however human hundred idea if important in increase inside instead interest into is it its itself keep kept kind knew know known last late later laugh learn leave let life light like line list little live long look lot love low made main make man many may me mean meet might mind minute miss money month more morning most mother move much must my myself name need never new next night no none nor north not nothing now number of off often oh old on once one only open or order other our out over own page paper part past people perhaps person picture piece place plan please point possible power present problem provide public put question quite rather reach read ready real really reason recent record remain remember report rest result return right river road room round said same saw say school season second see seem seen self send sense sent serve set seven several shall she short should show side simple since six small so some someone something sometimes son soon sort sound south space special speak spoke staff stand start state stay step still stop story street strong student study such sudden summer sun sure system table take talk teach team tell ten than thank that the their them then there these they thing think third this those though thought thousand three through thus time to today together told too took top toward town tree true try turn two under understand until up upon us use usually very voice wait walk want war watch water way we week well went were what when where whether which while who whole whom whose why wide wife will wind window wish with within without woman women word work world would write year yes yet you young your yourself '
+  +'ability accept access account active actual add address admit adopt advance advantage adventure advertising advice affect afford agency agree air airport allow alone ambitious amount analyse analysis ancient anger announce annual answer anxious appeal appear apple apply appointment approach approve argue army arrange art article artist aspect assess assign assist assume athlete attack attempt attend attitude attract audience author authority automatic available average avoid award aware awful baby background bake balance ball ban band bank bar bargain base basic basket bath battle beach bear beat beautiful beauty because bedroom begin belief bell belong below belt bench bend benefit bet bicycle bid bill bin bird birth biscuit bite black blade blank blanket blind block blood blow blue board boat boil bone book boot border born borrow boss bottom bound bowl box boy brain branch brave bread break breast breath bridge brief bright broad brush build burn bus business busy butter button buy cafe cake calendar calm camera camp cancel cancer candidate candle candy cap capital captain carbon card care career careful careless cargo carry case cash cat category cause cave ceiling celebrate centre central century certain certainly chain chair chalk challenge chance change channel chapter character charge chat cheap cheat check cheek cheer cheese chef chemistry chest chicken chief childhood chill chin chip chocolate choice choose chop chronic chunk church cigarette cinema circle circumstance cite claim clap classic classroom clean clear clerk click client climate climb clinic clock cloth clothes cloud club clue coast coat coffee cold collapse colleague college colour comb comfort common communicate community company compare competition complete complex computer concentrate concept concern concert conclude condition confidence confirm conflict confuse connect conscious consequence conservative consider constant construct consult consumer contact contain content context continue contract control convert cook cool copy core corner corporation correct cost cotton couch count country county couple courage course court cousin cover cow crack craft crazy cream create creative credit crew crime crisis critic crop cross crowd cry culture cup cure curious current custom customer cut cycle daily damage dance danger dark daughter dawn dead deal dear death decade decide decision deep degree demand department depend deposit describe desert design desire desk destroy detail detect determine develop device dialogue diet difference difficult digit dinner direct direction director dirty discover discussion disease dish dismiss display distance distant divide doctor document dog dollar door double doubt dozen draft drag drama dream dress drink drive driver drop drug dry due dust duty dwarf dynamic eager ear earn earth east easy echo ecology economy edge edition editor educate effect effort egg eight either elder electric element elephant email emergency emotion emperor employ empty enable enemy energy engine engineer enjoy enormous enter entire entrance entry envelope equal equipment erase error escape essay essential establish estimate evening event eventually ever every everybody everything everywhere evidence exam examine example excellent except exchange exciting excuse exercise exit expect expense expensive experience experiment expert explain explode explore export expose extend extension extra extreme eyes fabric facility fact factor factory fail fair faith fall false familiar famous fan fantasy fare farm fashion fast fat fate father fault favour fear feat feature fee feed fellow female fence festival fever fiction field fifteen fifty fight figure file fill film final finance find fine finger finish fire firm fish fit fix flag flame flash flat flavour flesh flight float flood floor flour flow flower fly focus fog fold folk follow food fool foot force forecast foreign forest forget forgive fork formal former fortune forward freeze frequent fresh Friday fridge friend friendly frog front fruit fuel fun funding furniture further future gallery gap garage garden garlic gas gate gather gear gender gene generate generous genre gentleman genuinely ghost giant gift gift ginger girl given glad glass global glove glow goal goat gold golden golf goodbye goods govern government gown grab grace grade gradually grain grammar grand grandfather grandmother grant grape graph grass grateful green greet grey grind grip grocery ground group growth guarantee guard guess guest guide guitar gun gym habit hair half hall hammer handle handsome hang happy harm harsh hat hate hazard healthy heart heat heavy height hello helmet herb heritage hero hide highlight hill hint hire hole holiday holy homework honey honour hook hope horrible hospital host hotel hour hug huge human humorous hungry hunt hurry hurt husband ice idea identical identify identity idle ignorance ignore ill illegal illness image imagine imaginary immediate impact impatient imply import important impose impossible impress improve inch include income increase indeed independent index indicate individual indoor industry inevitable infect infer inform initial inject injured innocent input inquiry insane insect insert insist inspect inspire install instance instant instead instinct institute instruct insult insurance intelligence intend intention interact interfere internet interpret interrupt interview interval intervene interview intimate intricate intrinsic introduce invade invent invest investigate invite involve inward iron irregular island issue item ivory jacket jail jam January jeans jet jewel job join joke journey joy judge juice July jump June junk just justice justify keen keep kettle key keyboard kick kid kill kilogram kilometre kind king kiss kit kitchen kite knee knife knight knock knot knowledge lab label labor laboratory lack ladder lady lag lake lamb lamp land language laptop large laser last latch late latitude laugh launch law lawn layer layout lazy lead league lean leap learn lease least leather leave lecture leg legend leisure lemon lend length lens less lesson lest letter level lever liability liable liberal library licence lid lie life lifetime lift light like likely limb lime limit linen link lion liquid list listen literal litter little live livestock load loan lobby local lock lodge log lonely long look loop lord lose loss lot loud love low luck luggage lunch machine mad magazine magic mail main maintain major make male man manage manner manual many map march mark market marriage marry mask master match mate material math matter may maybe me meal mean measure meat mechanic medal media medical meet meeting melon member memory mend mental mention menu mess message metal method middle midnight might mile milk mind mine minute miracle mirror miss mistake mix mixture mobile model modern modify moment monkey month mood moon moral more morning most mother motion motor mount mouse mouth move movie much mud multiple murder muscle museum mushroom music must mutual myself nail name narrow national native natural navy near neat necessary neck need negative neighbour neither nerve nervous net network never new news next nice night nine no noble node noise none noon normal north nose not note nothing notice notify now nuclear number nurse nut object observe obtain obvious occur ocean october odd off offer office often oil old on once one only onto open operate opinion opportunity opposite option orange orbit order ordinary organ other ought out outside over own oxygen pack page pain paint pair palace pale pan paper parade paragraph parent park part particular party pass past path patient pattern pay peace peak pen penny people per percent perfect perform perhaps period permit person pet photo physics pick picture pie piece pig pile pilot pin pink pint pipe pit pitch place plain plan plane plant plastic plate play please plenty plot plug pocket poem point poison pole police policy polish polite poll pond pool poor pop popular population port position positive possible post potential pound powerful practice praise pray predict prefer prepare present press pressure pretend pretty prevent previous price pride primary prime prince principal principle print prior prison private prize probably problem procedure process produce product profession profit program progress project promise promote prompt proof proper property proportion proposal protect proud prove provide public publish pull punch purpose push put qualification quality quantity quarter question quick quiet quit quite quiz race radio rail rain raise range rank rapid rare rate rather ratio read ready real reality realize reason receive recent recipe recognition recognize record recover red reduce refer reflect reform refresh refuse regard region register regret regular reject relate release relevant relief religion remain remark remedy remind remote remove repeat replace reply report represent reproduce request require rescue research resent present reservation resign resolve resort resource respect respond rest restore result retire return reveal revenge reverse review revise reward rib ribbon rice rid ride ridge ridiculous right rim ring rinse ripe rise risk river road rob rock rocket role roll romantic roof room root rope rose round route routine row royal rub rubber rubbish rude rug ruin rule rumor run rush sack sad safe sail salary sale salt same sample sand satellite satisfaction satisfy sauce save saw say scale scan scare scene schedule scheme school science scissors score scratch scream screen sea search season seat second secret section secure see seed seek seem segment select self sell send senior sense sensitive sentence separate series serious serve service session set settle seven several severe shade shadow shake shall shame shape share sharp shed sheep sheet shelf shell shelter shift shine ship shirt shock shoe shoot shop short should shout show shower shrink shrug shut shy sick side sight sign signal silence silly similar simple since sing single sink sir sister sit site situation six size skate ski skill skin skirt skull sky slab slam sleep slice slide slight slim slip slow smell smile smoke smooth snake snap snow soak soar sob soft soil solar soldier solve some son song soon sort soul sound soup source south souvenir sow soy space spare speak special species specific speech speed spell spend sphere spice spider spill spin spine spirit split spoil spoke sponsor spot spray spread spring square squeeze stable stadium staff stage stair stamp stand standard star stare start state station status stay steady steak steal steam steel steep steer stem step stick stiff still sting stir stock stomach stone stool stop store storm story straight strain strange straw stream street strength stress stretch strict strike string strip stripe strong structure struggle stud stuff stumble stupid subject submit substance substitute subtle suburb succeed success such sudden suffer sugar suggest suit summer summit sun sunny super supply support suppose sure surface surge surprise surround survey survive suspect sustain swallow swim swing switch sword symbol sympathy system tail tale talent talk tall tank tap target task taste tax tea teach team tear tease technical technique telephone television tell temper temple ten tension tent term terrible test text than thank that that the theatre their them theme then theory there these they thick thin thing think third thirsty this thorn those though thought threat thrive throat throb throne through throw thumb thunder tick ticket tide tidy tie tiger tight tile till timber timbre tiny tip tire title today toe together toilet token tomato tomorrow tone tongue tonight too tool tooth top topic total touch tough tour toward towel tower town toy track trade tragedy trail train transfer translate transport trap travel tray treat tree trek tremble trend trial tribe trick trim trip trophy trouble truck true trunk trust truth tube tug tumble tune tunnel turn tutor twinkle twice twig twilight twin twist type ugly umbrella unable uncle under underline understanding undo unusual up upgrade upon upper upset urge useful usual utility vacant vague valid valley value van variable variation variety various vast vehicle venture verification verse very vessel vet via vicious victim view village violence violet violin virually virus visa visit visual vital vivid vocabulary voice volume volunteer vote vowel wage wagon wait wake walk wall wallet wander war ward warehouse warm warn warp warranty wary wash waste watch water wave way weak wealth weapon wear weasel weather web wedge week weigh welcome well wet whale what wheel when where whether which while whim whine whip whisper whistle white who whole whom whose why wide width wife wild will win wind window wine wing wink winner winter wire wise wish wit witch with withdraw within without witness woke wolf woman wonder wood wool word work world worry worth wound wrap wrist write wrong yard year yellow yes yesterday yet yogurt yield you young your yourself').split(/\s+/);
+  var m={}; for(var i=0;i<s.length;i++){ if(s[i]) m[s[i]]=1; } return m;
+})();
+function podIsCommon(w){
+  if(!w) return false;
+  if(PODAN_COMMON[w]) return true;
+  var c=[w.replace(/ies$/,'y'),w.replace(/es$/,''),w.replace(/s$/,''),w.replace(/ed$/,''),w.replace(/ed$/,'e'),w.replace(/ing$/,''),w.replace(/ing$/,'e')];
+  for(var i=0;i<c.length;i++){ if(c[i] && PODAN_COMMON[c[i]]) return true; }
+  return false;
+}
+var PODAN_CONTR=/\b(?:i'm|i've|i'll|i'd|we're|we've|we'll|we'd|you're|you've|you'll|you'd|he's|he'll|he'd|she's|she'll|she'd|it's|it'd|they're|they've|they'll|they'd|that's|there's|here's|what's|who's|let's|isn't|aren't|wasn't|weren't|don't|doesn't|didn't|can't|cannot|couldn't|shouldn't|wouldn't|won't|mustn't|haven't|hasn't|hadn't|ain't|gonna|gotta|wanna)\b/gi;
+var PODAN_PHRASAL=/\b(?:get|gets|got|getting|look|looks|looked|turn|turns|turned|put|puts|putting|give|gives|gave|given|take|takes|took|taken|run|runs|ran|come|comes|came|go|goes|went|gone|show|shows|showed|shown|bring|brings|brought|pick|picks|picked|check|checks|checked|figure|figures|figured|find|finds|found|work|works|worked|settle|settles|settled|carry|carries|carried|end|ends|ended|grow|grows|grew|grown|call|calls|called|hold|holds|held|keep|keeps|kept|drop|drops|dropped|wind|winds|wound|sort|break|breaks|broke)\s+(?:up|on|off|out|in|away|back|down|over|along|across|through|into|by|together|forth|around)\b/gi;
+var PODAN_FILLER=/\b(?:you know|i mean|sort of|kind of|you see|well|actually|basically|literally|honestly|like|stuff|things like that)\b/gi;
+function podCount(re,str){ re.lastIndex=0; var n=0; while(re.exec(str)!==null) n++; return n; }
+function podStatsLoad(){ try{ var r=localStorage.getItem(PODAN_KEY); var o=r?JSON.parse(r):null; return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
+function podStatsSave(o){ try{ localStorage.setItem(PODAN_KEY, JSON.stringify(o)); }catch(e){} }
+function podStatKey(ep){ return ep? String(ep.url||ep.title||'') : ''; }
+function podStatGet(key){ var o=podStatsLoad(); return (key&&o[key])?o[key]:null; }
+function podStatPut(rec){ if(!rec||!rec.key) return; var o=podStatsLoad(); o[rec.key]=rec;
+  var keys=Object.keys(o); if(keys.length>60){ keys.sort(function(a,b){ return (o[a].upd||0)-(o[b].upd||0); }); for(var i=0;i<keys.length-60;i++){ delete o[keys[i]]; } }
+  podStatsSave(o); }
+// map a recognition ratio to a 0–100 fit score + difficulty band (peaks near 95% known)
+function podFit(recog){
+  var score=Math.round(100 - 330*Math.abs(recog-0.95)); if(score<0) score=0; if(score>100) score=100;
+  var band=PODAN_BANDS[PODAN_BANDS.length-1];
+  for(var i=0;i<PODAN_BANDS.length;i++){ if(recog>=PODAN_BANDS[i].min){ band=PODAN_BANDS[i]; break; } }
+  return { score:score, label:band.label, color:band.color, hint:band.hint };
+}
+// compute text-based metrics from captured transcript lines
+function podTextMetrics(lines, durSec){
+  var hist=radioTotalLoad();
+  var tokens=0, known=0, seen={}, distinct=0, distinctKnown=0;
+  for(var li=0; li<lines.length; li++){
+    var raw=String(lines[li].text||''); if(!raw) continue;
+    var re=/([A-Za-z][A-Za-z']*)([.,;:!?)\]\s]*)/g, m;
+    while((m=re.exec(raw))!==null){
+      var tok=m[1], trail=m[2]||'';
+      var lower=tok.toLowerCase().replace(/^'+|'+$/g,''); if(lower.length<1) continue;
+      // proper-noun skip: capitalized mid-sentence word not in any known set
+      var capFirst = tok.charAt(0)===tok.charAt(0).toUpperCase() && /[A-Za-z]/.test(tok.charAt(0));
+      var lem=radioLemma(lower);
+      var inSet = podIsCommon(lower) || !!lem || !!hist[lower];
+      if(capFirst && !inSet && trail.indexOf('.')<0 && trail.indexOf('!')<0 && trail.indexOf('?')<0){
+        // could be a name; only skip if not sentence-initial-looking (heuristic: skip if not known)
+        var isAllCaps = tok===tok.toUpperCase() && tok.length<=5;
+        if(!isAllCaps) continue; // drop likely proper nouns from both numerator & denominator
+      }
+      tokens++;
+      var isKnown = (podIsCommon(lower) || !!lem || !!hist[lower]) ? true : false;
+      if(isKnown) known++;
+      var key=lem||lower; if(!seen[key]){ seen[key]=1; distinct++; if(isKnown) distinctKnown++; }
+    }
+  }
+  var joined=lines.map(function(l){ return String(l.text||''); }).join(' ').toLowerCase();
+  var fullOrig=lines.map(function(l){ return String(l.text||''); }).join(' ');
+  var wc=(fullOrig.match(/[A-Za-z][A-Za-z']*/g)||[]).length;
+  var recog = tokens? known/tokens : 0;
+  var dur = durSec && durSec>0 ? durSec : (lines.length? (lines[lines.length-1].ms/1000 + 5) : 0);
+  var wpm = dur>0 ? Math.round(wc/(dur/60)) : 0;
+  var fit=podFit(recog);
+  return { wc:wc, tokens:tokens, distinct:distinct, newWords:distinct-distinctKnown, recog:recog,
+    contr:podCount(PODAN_CONTR, fullOrig), phrasal:podCount(PODAN_PHRASAL, fullOrig), filler:podCount(PODAN_FILLER, joined),
+    wpm:wpm, d:Math.round(dur), score:fit.score, band:fit.label };
+}
+// merge computed text metrics into the stored record
+function podCaptureTranscript(){
+  if(!POD.cur || !POD.lines || !POD.lines.length) return;
+  try{
+    var key=podStatKey(POD.cur); if(!key) return;
+    var a=document.getElementById('podAudio');
+    var durSec = POD.track&&POD.track.dur ? POD.track.dur : (a&&isFinite(a.duration)&&a.duration>0 ? a.duration : 0);
+    var met=podTextMetrics(POD.lines, durSec);
+    var rec=podStatGet(key)||{}; rec.key=key; rec.title=POD.cur.title||rec.title||'';
+    rec.wc=met.wc; rec.tokens=met.tokens; rec.distinct=met.distinct; rec.newWords=met.newWords; rec.recog=met.recog;
+    rec.contr=met.contr; rec.phrasal=met.phrasal; rec.filler=met.filler; rec.wpm=met.wpm;
+    rec.d=rec.d||met.d; rec.score=met.score; rec.band=met.band; rec.transcribedAt=Date.now(); rec.upd=Date.now(); rec.ver=PODAN_VER;
+    podStatPut(rec);
+  }catch(e){ console.error('[pod-analysis] capture', e); }
+}
+// Called once the full transcript is in: recompute metrics from the final POD.lines and refresh the
+// panel, plus a short-delayed second pass so tail segments committed right before ws.close() are counted.
+function podAnalysisFinalize(){
+  try{ podCaptureTranscript(); podAnalysisRender(); }catch(e){ console.error('[pod-analysis] finalize', e); }
+  setTimeout(function(){ try{ podCaptureTranscript(); podAnalysisRender(); }catch(e){} }, 700);
+}
+// live playback tracking state for the current episode
+function podTrackNew(ep){
+  var stored=podStatGet(podStatKey(ep))||{};
+  return { key:podStatKey(ep), dur:stored.d||0, max:stored.max||0, lastT:0, diff:(stored.diff||[]).slice(), done:!!stored.done, drop:(stored.drop!=null?stored.drop:null) };
+}
+function podTrackFlush(){
+  var t=POD.track; if(!t||!t.key) return;
+  try{
+    var rec=podStatGet(t.key)||{}; rec.key=t.key; if(POD.cur) rec.title=POD.cur.title||rec.title||'';
+    if(t.dur>0) rec.d=Math.round(t.dur);
+    rec.max=Math.round(Math.max(rec.max||0, t.max||0));
+    if(t.done) rec.done=true;
+    if(t.drop!=null) rec.drop=Math.round(t.drop);
+    if(t.diff && t.diff.length) rec.diff=t.diff.slice(-80);
+    rec.upd=Date.now(); podStatPut(rec);
+  }catch(e){ console.error('[pod-analysis] flush', e); }
+}
+function podTrackDiff(t){ if(!POD.track) return; var d=POD.track.dur; if(d>0 && t>=0){ POD.track.diff.push(Math.round(t)); if(POD.track.diff.length>80) POD.track.diff=POD.track.diff.slice(-80); } }
+// bucketize difficulty events into N segments across the episode duration
+function podBuckets(rec){
+  var N=30, b=new Array(N), i; for(i=0;i<N;i++) b[i]=0;
+  if(!rec || !rec.d || !rec.diff || !rec.diff.length) return b;
+  for(i=0;i<rec.diff.length;i++){ var t=rec.diff[i]; var idx=Math.floor(t/rec.d*N); if(idx<0) idx=0; if(idx>=N) idx=N-1; b[idx]++; }
+  return b;
+}
+function podAnalysisRender(){
+  var el=document.getElementById('podAnalysis'); if(!el) return;
+  if(!POD.cur){ el.innerHTML='<div class="pa-empty">先选择一期节目，播放或转写后即可看到本集分析。</div>'; return; }
+  var rec=podStatGet(podStatKey(POD.cur))||{};
+  // if the transcript is still in memory but metrics are stale/absent (older model), recompute without re-transcribing
+  if(POD.lines && POD.lines.length && (!rec.tokens || rec.ver!==PODAN_VER)){ try{ podCaptureTranscript(); rec=podStatGet(podStatKey(POD.cur))||rec; }catch(e){} }
+  // overlay live in-session tracking that hasn't been flushed yet
+  if(POD.track && POD.track.key===podStatKey(POD.cur)){ if(POD.track.max>rec.max) rec.max=POD.track.max; if(POD.track.done) rec.done=true; if(POD.track.drop!=null) rec.drop=POD.track.drop; if(POD.track.diff&&POD.track.diff.length) rec.diff=POD.track.diff; if(POD.track.dur&&!rec.d) rec.d=Math.round(POD.track.dur); }
+  var hasText = rec.tokens!=null && rec.tokens>0;
+  var hasPlay = rec.max>0 || rec.done || (rec.diff&&rec.diff.length);
+  var fit = hasText ? podFit(rec.recog) : null;
+  var html='';
+  // header: score ring + band + title + hint
+  if(fit){
+    var deg=Math.round(fit.score*3.6);
+    html+='<div class="pa-top"><div class="pa-score" style="background:conic-gradient('+fit.color+' '+deg+'deg,#eef1f7 0)"><span class="disc"></span><b>'+fit.score+'</b><span>匹配度</span></div>';
+    html+='<div style="flex:1;min-width:180px"><div class="pa-title">'+esc(rec.title||POD.cur.title||'')+'</div>';
+    html+='<span class="pa-band" style="background:'+fit.color+'22;color:'+fit.color+'">'+fit.label+'</span>';
+    html+='<div class="pa-hint">'+esc(fit.hint)+'</div></div></div>';
+  } else {
+    html+='<div class="pa-top"><div class="pa-score" style="background:conic-gradient(#dbe1ea 0deg,#eef1f7 0)"><span class="disc"></span><b style="color:#94a3b8">—</b><span>匹配度</span></div>';
+    html+='<div style="flex:1;min-width:180px"><div class="pa-title">'+esc(rec.title||POD.cur.title||'')+'</div>';
+    html+='<span class="pa-band" style="background:#eef1f7;color:#64748b">'+(POD.busy?'转写中':'待精听')+'</span>';
+    html+='<div class="pa-hint">'+(POD.busy?'🎧 正在转写本集，完成即自动给出难度匹配度 · 口语特征 · 语速 WPM。':'点 📝 转写全文或先 ▶ 播放本集，这里会自动补全难度匹配、口语特征、语速与完播分析。')+'</div></div></div>';
+  }
+  // stat tiles (always shown; text metrics use "—" placeholders until a transcript exists)
+  var tiles=[];
+  if(hasText){
+    tiles.push({v:Math.round(rec.recog*100),u:'%',l:'词汇识别率',s:rec.tokens+' 实词 · 词库外生词约 '+rec.newWords});
+    tiles.push({v:rec.wpm,u:'',l:'语速 WPM',s:'约 '+podFmtDur(String(rec.d||''))});
+    tiles.push({v:rec.contr,u:'处',l:'缩写连读',s:"don't / it's 等"});
+    tiles.push({v:rec.phrasal,u:'处',l:'短语动词',s:'get up / look for 等'});
+    tiles.push({v:rec.filler,u:'处',l:'口语填充',s:'you know / like 等'});
+  } else {
+    tiles.push({v:'—',u:'',l:'词汇识别率',s:'转写后统计'});
+    tiles.push({v:'—',u:'',l:'语速 WPM',s:'转写后统计'});
+    tiles.push({v:'—',u:'',l:'缩写连读',s:"don't / it's 等"});
+    tiles.push({v:'—',u:'',l:'短语动词',s:'get up / look for 等'});
+    tiles.push({v:'—',u:'',l:'口语填充',s:'you know / like 等'});
+  }
+  var _pct = rec.d? Math.min(100, Math.round((rec.max||0)/rec.d*100)) : (rec.done?100:0);
+  tiles.push({v:_pct,u:'%',l:'最远收听',s:rec.done?'已完播':('停在 '+podFmtDur(String(Math.round(rec.max||0))))});
+  if(tiles.length){
+    html+='<div class="pa-tiles">'+tiles.map(function(t){ return '<div class="pa-tile"><div class="v">'+t.v+'<small>'+t.u+'</small></div><div class="l">'+t.l+'</div><div class="s">'+esc(t.s)+'</div></div>'; }).join('')+'</div>';
+  }
+  // difficulty timeline
+  if(rec.d && rec.diff && rec.diff.length){
+    var buckets=podBuckets(rec), mx=1; for(var bi=0;bi<buckets.length;bi++){ if(buckets[bi]>mx) mx=buckets[bi]; }
+    html+='<div class="pa-sec"><div class="pa-lbl"><span>难点区间热力条（回听 / 暂停点）</span><em>点击跳到该段</em></div><div class="pa-tl" id="paTl">';
+    for(var i=0;i<buckets.length;i++){
+      var inten=buckets[i]/mx, h=6+inten*28, col=buckets[i]? ('rgba(239,68,68,'+(0.28+inten*0.7).toFixed(2)+')') : '#e8edf5';
+      var segStart=Math.round(i/30*rec.d);
+      html+='<div class="seg'+(buckets[i]?'':' zero')+'" data-t="'+segStart+'" title="'+(buckets[i]?('第 '+(i+1)+' 段 · 卡点 '+buckets[i]+' 次'):'较顺')+'" style="height:'+h.toFixed(0)+'px;background:'+col+'"></div>';
+    }
+    html+='</div></div>';
+  }
+  // completion / drop-off bar (only once there is real playback)
+  if(hasPlay && rec.d){
+    var wpct=rec.d? Math.min(100,(rec.max||0)/rec.d*100):0;
+    var dpct=(rec.drop!=null && rec.drop>2 && rec.d)? Math.min(100,rec.drop/rec.d*100):null;
+    html+='<div class="pa-sec"><div class="pa-lbl"><span>完播进度</span><em>'+(rec.done?'✔ 已听完':('听到 '+Math.round(wpct)+'%'))+'</em></div>';
+    html+='<div class="pa-prog"><i style="width:'+wpct.toFixed(1)+'%"></i>'+(dpct!=null&&!rec.done?'<div class="drop" style="left:'+dpct.toFixed(1)+'%"></div>':'')+'</div></div>';
+  }
+  el.innerHTML=html;
+  // timeline click → jump
+  var tl=document.getElementById('paTl');
+  if(tl) tl.addEventListener('click', function(ev){ var s=ev.target.closest?ev.target.closest('.seg'):null; if(!s||!s.getAttribute('data-t')) return; var a=document.getElementById('podAudio'); if(a&&POD.cur){ try{ a.currentTime=parseFloat(s.getAttribute('data-t'))||0; a.play(); }catch(e){} } });
+  podAnalysisRenderCompare(el, podStatKey(POD.cur));
+}
+function podAnalysisRenderCompare(el, curKey){
+  var o=podStatsLoad(), arr=[];
+  for(var k in o){ if(o[k] && o[k].wpm) arr.push(o[k]); }
+  if(arr.length<2) return;
+  arr.sort(function(a,b){ return (b.upd||0)-(a.upd||0); }); arr=arr.slice(0,8);
+  var html='<div class="pa-sec"><div class="pa-lbl"><span>跨集语速 / 难度对比</span><em>WPM 越高语流越快</em></div><div class="pa-cmp">';
+  for(var i=0;i<arr.length;i++){ var r=arr[i]; var col=r.band? (function(){ for(var j=0;j<PODAN_BANDS.length;j++){ if(PODAN_BANDS[j].label===r.band) return PODAN_BANDS[j].color; } return '#64748b'; })() : '#64748b';
+    html+='<div class="r'+((r.key===curKey)?' cur':'')+'"><span class="nm">'+esc(r.title||'未命名')+'</span><span class="wpm">'+r.wpm+' wpm</span><span class="sc" style="color:'+col+'">'+(r.score!=null?r.score:'–')+'</span></div>';
+  }
+  html+='</div>';
+  el.insertAdjacentHTML('beforeend', html);
+}
 function podBind(){
   if(POD._b) return; POD._b=1;
   var a=document.getElementById('podAudio');
@@ -2459,10 +2857,12 @@ function podBind(){
   if(pb) pb.addEventListener('click', podTogglePlay);
   if(ab) ab.addEventListener('click', podTranscribe);
   if(a){
-    a.addEventListener('playing', function(){ podStatus('播放中','#16a34a'); });
-    a.addEventListener('pause', function(){ if(!a.ended) podStatus('已暂停'); });
-    a.addEventListener('ended', function(){ podStatus('播放结束'); });
-    a.addEventListener('error', function(){ if(a.error) podStatus('音频加载失败，换一期试试','#b91c1c'); });
+    a.addEventListener('playing', function(){ podStatus('播放中','#16a34a'); listenTickStart(); if(POD.track&&isFinite(a.duration)&&a.duration>0) POD.track.dur=a.duration; try{ podAnalysisRender(); }catch(e){} });
+    a.addEventListener('timeupdate', function(){ if(!POD.track) return; if(isFinite(a.duration)&&a.duration>0) POD.track.dur=a.duration; var ct=a.currentTime||0; if(ct>POD.track.max) POD.track.max=ct; POD.track.lastT=ct; var now=Date.now(); if(!POD.track._rt || now-POD.track._rt>3000){ POD.track._rt=now; try{ podAnalysisRender(); }catch(e){} } });
+    a.addEventListener('seeked', function(){ if(!POD.track) return; var ct=a.currentTime||0; if(POD.track.lastT-ct>1.0) podTrackDiff(ct); POD.track.lastT=ct; });
+    a.addEventListener('pause', function(){ listenTickStop(); if(!a.ended){ podStatus('已暂停'); if(POD.track){ POD.track.drop=a.currentTime||0; podTrackFlush(); podAnalysisRender(); } } });
+    a.addEventListener('ended', function(){ listenTickStop(); podStatus('播放结束'); if(POD.track){ POD.track.done=true; POD.track.drop=null; podTrackFlush(); podAnalysisRender(); } });
+    a.addEventListener('error', function(){ listenTickStop(); if(a.error) podStatus('音频加载失败，换一期试试','#b91c1c'); });
   }
   podShowFill();
   podLoad(POD.curShow);
@@ -2471,33 +2871,26 @@ function renderSoundLab(){
   try{ liveBind(); }catch(e){ console.error('liveBind failed', e); }
   try{ podBind(); }catch(e){ console.error('podBind failed', e); }
   try{ renderHitRank(); }catch(e){ console.error('renderHitRank failed', e); }
-  var d=extrasData();
-  var st=(d&&d.stress)||{pos:{},syllDist:{},covered:0};
-  var zp=(d&&d.zipf)||{points:[],total:0,bands:[]};
+  try{ renderHitHeat(); }catch(e){ console.error('renderHitHeat failed', e); }
+  var hr=document.getElementById('heatRange'); if(hr && !hr._bound){ hr._bound=true; hr.addEventListener('change', function(){ _heatSig=''; try{ renderHitHeat(); }catch(e){ console.error('renderHitHeat failed', e); } }); }
+  var _rt=radioTotalLoad(), _rd=radioDayLoad()[radioDayKey()]||{};
+  var _ps=podStatsLoad(), _trans=0, _sum=0, _sc=0;
+  for(var _k in _ps){ if(_ps[_k] && _ps[_k].tokens>0){ _trans++; if(_ps[_k].score!=null){ _sum+=_ps[_k].score; _sc++; } } }
+  var _avg=_sc? Math.round(_sum/_sc):0;
   document.getElementById('soundStats').innerHTML=[
-    {val:st.covered,lbl:'有音标词条'},{val:st.pos.initial||0,lbl:'首音节重音'},{val:st.pos.medial||0,lbl:'中间重音'},{val:st.pos.final||0,lbl:'尾音节重音'},{val:fmtDur(listenTotalSec()),lbl:'电台总收听时长'}
+    {val:fmtDur(listenTotalSec()),lbl:'播客总收听时长'},
+    {val:Object.keys(_rt).length,lbl:'电台累计命中词'},
+    {val:Object.keys(_rd).length,lbl:'今日命中词'},
+    {val:_trans,lbl:'已精听集数'},
+    {val:(_avg?_avg:'—'),lbl:'平均匹配度'}
   ].map(function(s){ return '<div class="layui-col-md2 layui-col-xs4"><div class="layui-card"><div class="layui-card-body stat-card"><div class="val">'+s.val+'</div><div class="lbl">'+s.lbl+'</div></div></div></div>'; }).join('');
-  if(!window.echarts){ notReady('stressChart','图表加载失败（请检查网络）。'); notReady('zipfChart',''); notReady('syllableChart',''); return; }
-  if(d){
-    var sc=mkChart('stressChart');
-    if(sc)sc.setOption({ tooltip:{trigger:'item',formatter:'{b}: {c} ({d}%)'}, legend:{bottom:0}, color:['#6366f1','#f59e0b','#10b981'],
-      series:[{ type:'pie', radius:['45%','70%'], data:[{name:'首音节重音',value:st.pos.initial||0},{name:'中间音节重音',value:st.pos.medial||0},{name:'尾音节重音',value:st.pos.final||0}], label:{formatter:'{b}\n{d}%',fontSize:11} }] });
-  } else { notReady('stressChart','扩展数据暂不可用'); }
-  // 近五天累计收听时长（分钟）——数据来自本机收听记录，不依赖扩展数据
+  if(!window.echarts){ notReady('syllableChart','图表加载失败（请检查网络）。'); return; }
+  // 近五天累计收听时长（分钟）——数据来自本机播客收听记录
   var ld=listenLastDays(5);
   var bc=mkChart('syllableChart');
   if(bc)bc.setOption({ tooltip:{trigger:'axis',formatter:function(ps){var p=ps[0];return p.name+'<br/>收听 '+fmtDur((p.value||0)*60);}}, grid:{left:50,right:20,top:20,bottom:40},
     xAxis:{type:'category',data:ld.map(function(x){return x.label;}),axisLabel:{fontSize:11}}, yAxis:{type:'value',name:'分钟',nameTextStyle:{fontSize:11}},
     series:[{ type:'bar', data:ld.map(function(x){return Math.round(x.sec/60*10)/10;}), itemStyle:{color:'#6366f1',borderRadius:[4,4,0,0]}, barMaxWidth:48 }] });
-  if(d){
-    var zc=mkChart('zipfChart');
-    if(zc)zc.setOption({ tooltip:{trigger:'axis',formatter:function(ps){var p=ps[0];return '排名 '+p.value[0]+'<br/>'+p.value[2]+'<br/>估算分值 '+p.value[1].toFixed(1);}},
-      grid:{left:60,right:30,top:30,bottom:50},
-      xAxis:{type:'log',name:'词频排名（对数）',nameLocation:'middle',nameGap:30,min:1},
-      yAxis:{type:'log',name:'估算词频（对数）',min:1},
-      series:[{ type:'scatter', symbolSize:6, data:(zp.points||[]).map(function(pt){return [pt[0],Math.max(1,pt[1]),pt[2]];}), itemStyle:{color:'#8b5cf6',opacity:0.6} }] });
-    renderBoxplot(boxMetric);
-  } else { notReady('zipfChart','扩展数据暂不可用'); }
 }
 
 function renderErrorLab(){

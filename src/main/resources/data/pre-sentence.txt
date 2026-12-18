@@ -1798,232 +1798,230 @@ heretic: Anyone who questioned the doctrine was branded a heretic and expelled f
 heroin: The clinic offers a residential programme for people struggling with heroin addiction.
 heroine: The heroine of the novel is a young woman who defies her family's expectations.
 heroism: The medal was awarded in recognition of his act of heroism during the rescue operation.
-heterogeneous: The class was heterogeneous, mixing complete beginners with fluent speakers.
-heterosexual: Marriage equality applies to heterosexual and same-sex couples alike.
-hexagon: Honeycomb cells are perfect hexagons that waste no space.
-heyday: In its heyday, the mill employed half the town's workforce.
-hiatus: The band announced a hiatus after the world tour.
-hibernate: Bears hibernate through the mountain winter.
-hierarchy: Fast-moving teams flatten the management hierarchy.
-highbrow: The highbrow magazine lost readers by ignoring popular science.
-hijack: Pirates attempted to hijack the cargo ship off the coast.
-hike: A dawn hike to the crater rewarded us with a sea of cloud.
-hillside: Terraced rice fields climb the entire hillside.
-hinder: Heavy paperwork hinders small firms from expanding.
-hindrance: His lack of a licence proved a hindrance, not a help.
-hinge: Success hinges on securing the patent before competitors.
-hinterland: The port serves the agricultural hinterland far inland.
-hitherto: The archive revealed documents hitherto unknown to historians.
-hive: The beekeeper checked each hive for signs of disease.
-hoarse: The teacher's voice grew hoarse by Friday.
-hobble: Rising fuel costs hobble small carriers competing with rail freight.
-hoe: The gardener loosened the soil with a hoe.
-hogtie: The cowboys hogtie the calf for a few seconds of branding.
-holistic: Holistic medicine treats the patient, not just the symptoms.
-holy: The temple is considered holy ground by pilgrims.
-homage: The new film pays homage to the silent classics of the twenties.
-homogeneous: The village remained culturally homogeneous for centuries.
-homogenize: Global franchises tend to homogenize city centres until one street resembles another.
-homogenous: The batter should be smooth and homogenous before baking.
-honour: Athletes honour their coaches after winning gold.
-hoot: An owl gave a low hoot from the pine grove.
-horde: Hordes of tourists descend on the old town every August.
-hormone: Stress hormones rise sharply during exam periods.
-hornet: A hornet nest near the playground was removed by specialists.
-horrible: The traffic this morning was absolutely horrible.
-horror: The villagers recounted the flood with horror.
-horsepower: The new engine delivers more horsepower while burning less fuel.
-horticulture: Urban horticulture turns vacant lots into vegetable gardens.
-hostel: Backpackers swap stories in the hostel kitchen each night.
-household: Household recycling rates have doubled in five years.
-housekeeper: The housekeeper changed the linens while we were at breakfast.
-hubby: She teases her hubby about his terrible parking.
-hue: The sunset painted the sky in every hue of orange.
-humanity: Great art speaks to our shared humanity.
-humanoid: The factory deploys humanoid robots for delicate assembly.
-humdrum: A weekend hike breaks the humdrum routine of office life.
-humid: Singapore's climate is hot and humid all year.
-humor: A sense of humor helps defuse workplace tension.
-humorous: His humorous anecdotes kept the training lively.
-hunch: She had a hunch the missing file was in the archive box.
-hunker: We hunkered down in the barn until the tornado passed.
-hurdle: Passing the language test is the first hurdle for applicants.
-hybridization: Hybridization of rice varieties boosted yields dramatically.
-hydrant: Fire crews connected hoses to the street hydrant.
-hydrate: Athletes must hydrate before, during and after endurance events.
-hydraulic: Hydraulic presses shape the metal panels with tonnes of force.
-hydrogen: Hydrogen fuel cells emit only water vapour.
-hydropower: Mountain rivers provide cheap hydropower for the region.
-hyena: A hyena's laugh-like call echoed across the savanna at dusk.
-hymn: The congregation rose to sing the opening hymn.
-hyperbole: "I've told you a million times" is hyperbole, not counting.
-hyperglycaemia: Untreated hyperglycaemia damages nerves and kidneys over time.
-hypersonic: Hypersonic missiles travel faster than five times the speed of sound.
-hypochondriac: Every advert convinces the hypochondriac he is ill.
-hypocrite: Campaigning against smoking while sneaking cigarettes makes you a hypocrite.
-hypoglycaemia: Diabetic patients carry sweets to counter sudden hypoglycaemia.
-hypothesize: Scientists hypothesize that the crater came from an asteroid.
-hyrax: The small, furry hyrax is the elephant's closest living relative.
-icicle: Long icicles hung from the cottage eaves after the freeze.
-iconic: The Eiffel Tower is an iconic symbol of Paris.
-iconoclastic: Iconoclastic thinkers in the laboratory challenged methods colleagues had followed for decades.
-identity: Dual identity can enrich rather than confuse young migrants.
+heterogeneous: Teachers often need to adapt their teaching methods when working with a heterogeneous group of students from different cultural backgrounds.
+heterosexual: A heterosexual couple may choose to live together for several years before deciding to get married.
+hexagon: In geometry class, students learned that a regular hexagon has six equal sides and six equal interior angles.
+heyday: In its heyday, the factory employed over 5,000 workers and supplied products to several European countries.
+hiatus: After working in the technology industry for ten years, she decided to take a hiatus from her career to pursue a master's degree abroad.
+hibernate: Some mammals hibernate during winter because freezing temperatures and limited food supplies make survival difficult.
+hierarchy: In some societies, a rigid social hierarchy makes it difficult for people from disadvantaged backgrounds to improve their social status.
+highbrow: Some people argue that governments should invest less in highbrow culture and spend more on cultural activities accessible to the general public.
+hijack: Airports have introduced stricter security measures to prevent criminals from attempting to hijack a plane.
+hike: Many young people prefer to go hiking at weekends because it allows them to escape the stress of city life and enjoy nature.
+hillside: The small village is located on a hillside, offering residents spectacular views of the surrounding countryside.
+hinder: Poor infrastructure can hinder economic growth by increasing transportation costs and discouraging foreign investment.
+hindrance: Poor transportation infrastructure is a major hindrance to economic development in rural areas, as it limits access to markets and employment opportunities.
+hinge: The quality of education often hinges on the availability of qualified teachers and adequate learning resources.
+hinterland: Students living in the rural hinterland often have limited access to quality education and modern healthcare facilities.
+hitherto: Scientists discovered a hitherto unknown species of frog in a remote rainforest, highlighting the importance of biodiversity conservation.
+hive: The city centre becomes a hive of activity during the holiday season, with thousands of shoppers visiting stores and restaurants.
+hoarse: After suffering from a severe cold, she developed a hoarse voice and found it difficult to speak clearly during meetings.
+hobble: After twisting his ankle during the hike, he had to hobble along the mountain path until his friends could help him.
+hoe: Before planting vegetables, the gardener carefully hoed the soil to loosen it and improve growing conditions.
+hogtie: Many small businesses are hogtied by excessive regulations, making it difficult for them to expand or introduce innovative products.
+holistic: Schools should promote children's holistic development by placing equal emphasis on academic achievement, physical health, and emotional well-being.
+holy: Thousands of pilgrims visit the holy site every year, bringing economic benefits to the local community while increasing pressure on historic buildings.
+homage: Every year, thousands of visitors gather at the monument to pay homage to the soldiers who sacrificed their lives during the war.
+homogeneous: Teaching a homogeneous group of students with similar academic abilities may make it easier for teachers to design lessons at an appropriate level.
+homogenize: Dairy manufacturers homogenize milk to break down fat globules and prevent cream from separating during storage.
+homogenous: A homogenous society may share common cultural traditions, but increasing immigration can gradually introduce greater diversity.
+honour: The university established a scholarship in honour of a distinguished scientist who made significant contributions to medical research.
+hoot: As darkness fell over the forest, an owl began to hoot from a nearby tree, breaking the silence of the night.
+horde: During the peak holiday season, hordes of tourists visit the historic town, putting considerable pressure on local infrastructure and the environment.
+hormone: Chronic sleep deprivation can disrupt hormone levels, potentially affecting appetite, metabolism, and overall health.
+hornet: Park workers discovered a large hornet's nest near a popular walking trail and temporarily closed the area to protect visitors.
+horrible: Missing my connecting flight and spending the entire night at the airport was a horrible experience that I will never forget.
+horror: Many young people enjoy watching horror movies because the suspense and unexpected twists make the experience exciting.
+horsepower: When choosing a new car, some buyers focus on engine horsepower, while others place greater importance on fuel efficiency and safety features.
+horticulture: Commercial horticulture provides employment opportunities in rural communities by producing fruits, vegetables, and flowers for domestic and international markets.
+hostel: Many university students prefer staying in a youth hostel when travelling abroad because it offers affordable accommodation and opportunities to meet other travellers.
+household: Children from families with a low household income may have fewer opportunities to access private tutoring and extracurricular activities.
+housekeeper: Many dual-income families choose to hire a housekeeper to help with cleaning and other household tasks, allowing parents to spend more time with their children.
+hubby: My hubby and I are planning a short trip to the countryside this weekend to relax and spend some quality time together.
+hue: During autumn, the leaves turn different hues of red, orange, and yellow, creating a spectacular landscape.
+humanity: Climate change poses a serious threat to humanity, as rising sea levels and extreme weather events put millions of lives at risk.
+humanoid: Some researchers are developing humanoid robots to assist elderly people with daily tasks and reduce the workload of healthcare workers.
+humdrum: After years of following the same humdrum routine, she decided to take a long holiday abroad to experience something different.
+humid: Summers in many tropical cities are hot and humid, making outdoor activities uncomfortable during the hottest part of the day.
+humor: I believe a sense of humor is an important quality in a friend because it helps people cope with stressful situations and enjoy spending time together.
+humorous: During the dinner party, my friend told a humorous story about his first day at work, making everyone laugh.
+hunch: I have a hunch that I performed well in the interview because the manager seemed particularly interested in my previous work experience.
+hunker: During the economic downturn, many families decided to hunker down and reduce unnecessary spending until their financial situation improved.
+hurdle: Students from disadvantaged backgrounds often need to overcome financial hurdles to gain access to higher education.
+hybridization: Scientists use genetic hybridization to develop crop varieties that combine high yields with greater resistance to diseases.
+hydrant: Firefighters quickly located a nearby fire hydrant to obtain enough water to control the fire in the residential building.
+hydrate: People who exercise outdoors in hot weather should stay hydrated by drinking water regularly to avoid dehydration.
+hydraulic: Modern excavators rely on a hydraulic system to lift heavy materials and perform precise movements during construction.
+hydrogen: Some car manufacturers are investing in hydrogen fuel as an alternative to petrol and diesel, aiming to reduce emissions from transportation.
+hydropower: The government plans to build a new hydropower plant in the mountainous region to provide renewable electricity to nearby cities.
+hyena: The spotted hyena is a highly adaptable predator that can hunt large animals and also feed on carcasses when food is scarce.
+hymn: During the Sunday service, members of the congregation gathered to sing hymns and participate in traditional religious ceremonies.
+hyperbole: Advertisers often use hyperbole to make their products appear more impressive, even when the claims are not entirely realistic.
+hyperglycaemia: Patients with severe hyperglycaemia may require urgent medical attention, particularly if they develop signs of dehydration or confusion.
+hypersonic: Travelling at hypersonic speed creates extreme heat and aerodynamic pressure, making the design of aircraft particularly challenging.
+hypochondriac: He admits that he is a hypochondriac, as he often worries that minor symptoms might indicate a serious illness.
+hypocrite: The manager seemed like a complete hypocrite because he demanded punctuality from employees while frequently arriving late himself.
+hypoglycemic: A person with diabetes may experience a hypoglycemic episode after intense exercise, particularly if their medication or food intake is not properly adjusted.
+hypothesize: Scientists hypothesize that getting sufficient sleep improves memory by helping the brain process and store new information.
+hyrax: The rock hyrax lives in rocky areas, where it can quickly hide in narrow crevices to escape predators.
+icicle: The wooden cabin was surrounded by snow, with hanging icicles sparkling in the morning sunlight.
+iconic: The Eiffel Tower is an iconic landmark that attracts millions of tourists and plays an important role in promoting Paris as a global tourist destination.
+iconoclastic: The educator introduced iconoclastic ideas that challenged traditional teaching methods and encouraged students to question established knowledge.
+identity: Preserving traditional festivals and local languages helps communities maintain their cultural identity in an increasingly globalised world.
 ideology: Political ideology often shapes economic policy more than evidence does.
-idiomatic: "Kick the bucket" is an idiomatic way to say someone died.
-idiosyncrasy: Every dialect has its idiosyncrasies that outsiders find charming or baffling.
-idiosyncratic: The professor's idiosyncratic grading puzzled every class.
-idle: The machines sat idle while waiting for parts.
-igneous: Basalt is an igneous rock formed from cooled lava.
-ignorance: Fear often grows from ignorance of other cultures.
-ignorant: He was ignorant of the local customs and caused offence.
-illicit: Illicit trade in antiquities thrives where site protection is weak.
-illiterate: Millions remain functionally illiterate despite years of schooling.
-illness: Regular check-ups catch illness early, when treatment works best.
-illogical: It is illogical to ban phones yet allow laptops.
-illuminate: Streetlights illuminate the plaza well after midnight.
-illusory: The sense of security from a single password is illusory.
-imagery: The poem's imagery evokes the smell of rain on dust.
-imaginary: Children often create imaginary friends to practise social skills.
-imbibe: Doctors advise patients not to imbibe alcohol while taking this medication.
-imbue: Great teachers imbue students with curiosity rather than fear of exams.
-immaculate: The laboratory's immaculate condition reflects its strict protocols.
-immature: Immature behaviour in meetings damages professional credibility.
-immemorial: Villagers have grazed sheep on these hills from time immemorial.
-immensity: The immensity of the canyon overwhelms first-time visitors.
-immerse: Study abroad programmes immerse students in local life.
-immigrant: The city's growth has been driven by immigrant entrepreneurs.
-immigration: Stricter immigration rules tightened the labour market.
-immortal: The poet hoped verse would make his love immortal.
-immunodeficiency: HIV causes immunodeficiency by attacking helper T-cells.
-immutable: Physics rests on a few immutable constants.
-impair: Even mild dehydration can impair concentration.
-impart: Veteran teachers impart tricks no textbook contains.
-impasse: Talks reached an impasse over fishing rights.
-impassive: The cashier remained impassive while the customer vented her frustration.
-impeach: Parliament voted to impeach the president over the scandal.
-impeccable: Her impeccable credentials secured an interview within a week.
-impede: Heavy fog impeded the rescue helicopters.
-impediment: A speech impediment does not prevent brilliant ideas from being expressed.
-impend: Storm clouds gathered as if disaster impended.
-imperative: It is imperative that backups are tested regularly.
-imperialists: Nineteenth-century imperialists redrew borders with little local consultation.
-imperious: The imperious director rejected proposals without reading past the title.
-impersonate: It is a crime to impersonate a police officer.
-impersonation: Online impersonation of bank staff is a growing category of fraud.
-impetuous: An impetuous resignation left him jobless in a slowing market.
-impetus: The funding cut gave fresh impetus to cost-saving innovation.
-implication: The policy's implication for small businesses was never assessed.
-imply: Rising bookings imply a strong tourist season ahead.
-importune: Fans constantly importune the star for selfies.
-imposing: The imposing courthouse dominates the square with its granite columns.
-impostor: The impostor attended the conference using a stolen badge.
-impotent: Regulators felt impotent against the global tech giants.
-impoverish: War and sanctions impoverished an entire generation.
-impractical: The design is elegant but impractical for mass production.
-impress: The candidate impressed the panel with concrete examples.
-imprisonment: The sentence carries up to ten years' imprisonment.
-impromptu: An impromptu performance broke out in the station concourse.
-impurity: Filters remove every impurity from the drinking water.
-impute: Auditors cannot impute motives without documentary evidence.
-in terms of: The city excels in terms of public transport.
-in the light of: In the light of new evidence, the case was reopened.
-inability: His inability to delegate caused endless bottlenecks.
-inalienable: Freedom of speech is treated as an inalienable right.
-inane: The quiz show's inane questions frustrate viewers seeking substance.
-inaugural: The museum's inaugural exhibition drew record crowds.
-inaugurate: The mayor will inaugurate the new library next month.
-inauguration: Thousands attended the president's inauguration despite the rain.
-inborn: Some researchers argue that pitch perception is inborn rather than trained.
-incapacitate: A back injury can incapacitate a worker for months.
-incarnate: To his fans, the coach is discipline incarnate.
-incendiary: The riot police fired incendiary rounds into the air.
-incense: Temple incense drifted down the stone steps.
-incentive: Tax breaks give companies an incentive to hire apprentices.
-inception: The fund has doubled in value since its inception.
-incessantly: The phone rang incessantly during the exam period.
-incinerate: The plant incinerates clinical waste at high temperatures.
-incision: The surgeon made a small incision to insert the camera.
-incite: Posts that incite violence are removed under the platform's policy.
-inclement: The match was abandoned due to inclement weather.
-inclination: She showed no inclination to accept the compromise.
-inclusive: The new curriculum is inclusive of students with disabilities.
-incompetent: An incompetent contractor botched the plumbing twice.
-incongruity: The incongruity of a fintech ad in a medieval church amused tourists.
-incongruous: His beach shorts looked incongruous in the boardroom.
-incontinence: Physiotherapy can reduce incontinence after childbirth.
-incredulity: The jury listened in incredulity as the alibi unravelled.
-incubate: The hospital incubates premature babies in special units.
-incubation: The virus has an incubation period of about five days.
-inculcate: Parents inculcate good manners from an early age.
-incumbent: It is incumbent on employers to provide adequate safety training.
-incur: Late payments incur extra charges on most utility bills.
-incurable: The disease is incurable but manageable with therapy.
-indefatigable: The indefatigable campaigner collected signatures in all weathers.
-indefinitely: The committee postponed the vote indefinitely.
-indict: The grand jury voted to indict the executive for fraud.
-indifferent: The review called the service polite but indifferent.
-indigenous: Indigenous communities manage the forest under new legal titles.
-indigent: Legal aid defends indigent defendants free of charge.
-indignant: Passengers grew indignant when the flight was delayed again.
-indirectly: Tourism benefits farmers indirectly through higher demand.
-indiscriminate: Indiscriminate logging destroys both timber and habitat.
-indispensable: A reliable dictionary remains indispensable for professional translators.
-indolent: The indolent cat slept through yet another sunny afternoon.
-indomitable: Her indomitable spirit carried the team through a winless season.
-indoor: Indoor plants improve office air quality noticeably.
-induce: Doctors induce labour when the pregnancy runs long.
-induction: New staff attend an induction day covering safety and IT.
-inductive: Inductive reasoning builds general rules from specific observations.
-indulge: On holiday, she indulges in long breakfasts by the sea.
-indulgence: A slice of cake is a harmless indulgence after a hard week.
-industrialization: Rapid industrialization transformed the port city within a generation.
-industrious: Ants are industrious workers that never seem to rest.
-ineffable: Standing before the glacier, they felt an ineffable sadness at its retreat.
-inertia: Organisational inertia slows every attempt at reform.
-inescapable: Climate change is now an inescapable reality for insurers.
-inexorable: The glacier's retreat is inexorable, measured year by year.
-inexplicable: The shipment vanished inexplicably between the port and the warehouse.
-infallible: No forecasting model is infallible, which is why scenarios matter.
-infantry: The infantry advanced behind an artillery barrage at dawn.
-infatuate: Teenagers are easily infatuated with pop idols.
-infatuation: His infatuation with the new gadget faded within a month.
-inference: Detectives draw inference from the smallest physical clues.
-inferential: Statistics classes teach both descriptive and inferential methods.
-inferior: Counterfeit goods are usually of inferior quality.
-infernal: The infernal racket from the construction site begins at six.
-inferno: The warehouse fire turned the block into an inferno.
-infiltrate: Undercover officers infiltrated the smuggling ring.
-infirmary: Boarding schools keep a staffed infirmary for minor injuries.
-inflammation: Ice reduces inflammation after a muscle strain.
-inflammatory: The senator's inflammatory speech sparked protests.
-inflation: Central banks raise rates to curb runaway inflation.
-influence: Peer influence peaks during adolescence.
-influential: An influential review panel reshaped the national curriculum.
-influenza: Seasonal influenza hospitalises tens of thousands each winter.
-influx: The festival brings an influx of visitors and traffic.
-infrared: Infrared cameras detect heat leaks in poorly insulated houses.
-infringe: Copying the design would infringe their patent.
-infusion: A mint infusion is a caffeine-free evening drink.
-ingenious: The ingenious hinge lets the shelf fold flat against the wall.
-ingenuity: Wartime shortages demanded great ingenuity from home cooks.
-ingestion: Accidental ingestion of cleaning fluid sends children to hospital yearly.
-ingle: The kitten curled up by the warm ingle on winter nights.
-ingrained: Prejudice is often ingrained from childhood exposure.
-ingratiate: He tried to ingratiate himself with flattery and coffee runs.
-inhale: Inhale deeply before diving under the waves.
-inherent: Risk is inherent in any new venture.
-inherit: She inherited the farmhouse and its hundred-year-old debts.
-inhibit: Fear of failure can inhibit creativity in teams.
-inhibition: Alcohol lowers inhibition, leading to risky choices.
-inhumane: Overcrowded cages are condemned as inhumane.
-inimical: Constant reorganisation is inimical to staff morale.
-injustice: History records each injustice eventually, however slowly.
-inmate: The prison offers literacy classes to every inmate.
-inoculate: Farmers inoculate chicks against common poultry diseases.
-inordinate: He spent an inordinate amount of time formatting slides.
-inscribe: Craftsmen inscribed the donor's name on the bell.
-inscription: The inscription on the stone has worn almost away.
-insider: An insider leaked the merger plans to the press.
+idiomatic: Learning common idiomatic expressions can help English learners communicate more naturally in everyday conversations.
+idiosyncrasy: One of my colleague's personal idiosyncrasies is that he always arranges his desk items in a particular order before starting work.
+idiosyncratic: His idiosyncratic behaviour, such as arranging his books by colour rather than subject, often surprises his colleagues.
+idle: Factories can improve productivity by reducing idle time between production stages and ensuring that equipment is used efficiently.
+igneous: Igneous rocks form when molten rock cools and solidifies, either beneath the Earth's surface or after a volcanic eruption.
+ignorance: Many people continue to waste water because of their ignorance of the long-term consequences of water shortages.
+ignorant: Many consumers are ignorant of the environmental impact of fast fashion, particularly the pollution caused by textile production.
+illicit: Governments should invest in education and rehabilitation programmes to reduce the use of illicit drugs, particularly among young people.
+illiterate: Governments should provide free literacy programmes for illiterate adults in rural communities to improve their employment opportunities.
+illness: Schools should provide mental health education to reduce the stigma surrounding mental illness and encourage students to seek professional support.
+illogical: The teacher pointed out that the student's illogical argument lacked sufficient evidence and failed to establish a clear connection between cause and effect.
+illuminate: The recent survey helped illuminate the problem of educational inequality by revealing significant differences in access to learning resources.
+illusory: Using simple passwords may create an illusory sense of security, as personal accounts can still be vulnerable to cyberattacks.
+imagery: The poet uses visual imagery to describe the changing colours of the landscape, allowing readers to picture the scene clearly.
+imaginary: Some young children create an imaginary friend to entertain themselves and practise social interactions when playing alone.
+imbibe: University students can imbibe knowledge from a wide range of academic sources, including books, lectures, and research papers.
+imbue: Students who regularly participate in community service may become imbued with a sense of responsibility towards disadvantaged members of society.
+immaculate: Despite being nearly ten years old, the second-hand car was in immaculate condition, with no visible damage and a well-maintained interior.
+immature: Teachers should address immature behaviour through constructive guidance rather than relying solely on punishment.
+immemorial: Humans have relied on agriculture for food and survival since time immemorial, although farming techniques have changed dramatically over the centuries.
+immensity: Studying astronomy helps students appreciate the immensity of the universe and understand how little humans currently know about distant galaxies.
+immerse: During the final weeks before the exam, she decided to immerse herself in her studies and temporarily reduce social activities.
+immigrant: The city's growing immigrant population has contributed to greater cultural diversity and increased demand for public services.
+immigration: A well-designed immigration policy can help address labour shortages while supporting the integration of newcomers into local communities.
+immortal: Many religious traditions teach that humans possess an immortal soul that continues to exist after physical death.
+immunodeficiency: The human immunodeficiency virus (HIV) attacks certain immune cells, weakening the body's ability to fight infections if left untreated.
+immutable: Scientists seek to understand the immutable laws of nature that govern physical phenomena, such as gravity and the movement of planets.
+impair: Chronic sleep deprivation can impair cognitive function, making it harder for students to concentrate and process new information.
+impart: Effective teachers do more than simply impart knowledge; they also encourage students to think critically and solve problems independently.
+impasse: The company and its employees reached an impasse over salary increases because neither side was willing to compromise.
+impassive: The interviewer kept an impassive face while listening to my explanation.
+impeach: The opposition coalition pushed to impeach the president on grounds of systematic abuse of executive power.
+impeccable: He is widely admired for his impeccable manners in formal social settings.
+impede: Persistent shortages of funding may significantly impede progress on the project.
+impediment: With professional therapy, a child living with a speech impediment can improve communication.
+impend: A severe fiscal crisis impends unless timely policy adjustments are made.
+imperative: Talent retention emerges as a core strategic imperative amid intensifying cross-border competition.
+imperialists: Many European imperialists sought to secure exclusive trading privileges within overseas territories.
+imperious: She replied in an imperious tone that brooked no disagreement from her subordinates.
+impersonate: Fraudsters may impersonate public officials to extract confidential personal information from victims.
+impersonation: Sophisticated digital tools have greatly lowered the barrier to successful identity impersonation across online platforms.
+impetuous: Regret often follows impetuous decisions made amid heightened emotional distress.
+impetus: Growing public concern over carbon emissions provided the impetus for sweeping legislative reform.
+implication: The widespread adoption of automated labour carries far‑reaching implications for the future structure of the job market.
+imply: Silence in such formal negotiations cannot reasonably be taken to imply consent to the proposed terms.
+importune: Campaign representatives were warned not to importune residents repeatedly for donations at their doorsteps.
+imposing: The cathedral stands as an imposing structure that embodies the craftsmanship of medieval artisans.
+impostor: Security protocols are designed to detect an impostor posing as a qualified staff member to access restricted data.
+impotent: Without unified public backing, the opposition remains politically impotent to push through meaningful regulatory reform.
+impoverish: Continuous monoculture and excessive chemical fertiliser use impoverish the soil over successive growing seasons.
+impractical: Large‑scale mandatory retrofitting of ageing infrastructure is economically impractical for cash‑strapped municipalities.
+impress: Educators seek to impress upon young learners the lasting value of evidence‑based reasoning.
+imprisonment: The court handed down life imprisonment to the perpetrator found guilty of multiple violent offences.
+impromptu: Seasoned orators can deliver an impromptu speech that remains coherent and persuasive without notes.
+impurity: Advanced filtration systems are engineered to eliminate every trace impurity within the purified water supply.
+impute: Judges are cautious not to impute blame to witnesses merely on the basis of circumstantial evidence.
+inability: The inability to adapt to shifting market demands has led many traditional enterprises into steady decline.
+inalienable: Many constitutional frameworks acknowledge an inalienable right to personal dignity and legal protection.
+inane: The panel dismissed such inane remarks, which failed to engage with the core evidence under discussion.
+inaugural: The leader outlined long‑term reform priorities within their carefully crafted inaugural address.
+inaugurate: The national assembly gathered to inaugurate the newly elected president amid widespread public anticipation.
+inauguration: Diplomatic envoys from dozens of nations were invited to attend the presidential inauguration.
+inborn: Some researchers argue that humans possess an inborn ability to recognise patterns in spoken language.
+incapacitate: Severe chronic pain may incapacitate individuals for work despite repeated clinical interventions.
+incarnate: Contemporary narratives often depict the exploitative tyrant as evil incarnate to heighten moral contrast.
+incendiary: The leader was condemned for deploying incendiary rhetoric that inflamed divisions within the community.
+incense: Devotees gather at the shrine to burn incense and pay respect to ancestral traditions.
+incentive: Governments offer a financial incentive to households that retrofit buildings for greater energy efficiency.
+inception: The conservation programme has prioritised community participation since its inception two decades ago.
+incessantly: Pressure groups incessantly demand deeper regulatory reform to curb corporate environmental misconduct.
+incinerate: Specialised facilities are designed to safely incinerate hazardous waste and neutralise toxic by‑products.
+incision: Surgeons strive to make a neat surgical incision that minimises tissue trauma and speeds recovery.
+incite: Legislation imposes penalties on individuals who spread hateful content intended to incite violence between groups.
+inclement: Maritime operations are suspended whenever inclement weather threatens the safety of vessel crews.
+inclination: Many children display a natural inclination to explore cause‑and‑effect relationships through hands‑on play.
+inclusive: Reforms strive to deliver inclusive education that accommodates learners with diverse cognitive and physical needs.
+incompetent: Stakeholders blamed incompetent management for repeated failures to control operational expenditure.
+incongruity: The essay explores the incongruity between official rhetoric and tangible outcomes of the welfare programme.
+incongruous: Luxury retail outlets appear incongruous with the modest, low‑income residential neighbourhood.
+incontinence: Targeted pelvic‑floor training can effectively reduce episodes of urinary incontinence among ageing patients.
+incredulity: Scientists greeted the unsubstantiated claim with incredulity and demanded access to raw experimental data.
+incubate: The parent birds take turns to incubate eggs and shield them from predators and extreme temperatures.
+incubation: Patients may remain contagious during the incubation period before the first clinical symptoms emerge.
+inculcate: Schools seek to inculcate ethical values in students through case studies and guided group reflection.
+incumbent: Polling suggested that the incumbent president faced stiff competition from progressive challengers.
+incur: Firms that upgrade outdated cybersecurity systems will incur substantial costs yet reduce long‑term breach risks.
+incurable: Palliative care aims to relieve suffering and preserve dignity for patients living with an incurable disease.
+indefatigable: The indefatigable campaigner spent decades lobbying governments for stronger wildlife protection laws.
+indefinitely: The cross‑border field trial was postponed indefinitely owing to unresolved diplomatic tensions.
+indict: Prosecutors decided to indict the executive for fraud after examining evidence of falsified accounting records.
+indifferent: Wealthy communities should not remain indifferent to the suffering caused by food insecurity in neighbouring regions.
+indigenous: Legislation recognises the right of indigenous people to govern their ancestral lands and cultural practices.
+indigent: Local governments allocate funds to deliver free legal aid and healthcare services for the indigent population.
+indignant: Many citizens were indignant at the injustice that denied low‑income groups equal access to public services.
+indirectly: Rising transport costs may indirectly affect household spending patterns and local retail revenue.
+indiscriminate: Armed groups were condemned for indiscriminate violence that harmed civilians of all ages and backgrounds.
+indispensable: Peer review is indispensable for maintaining the reliability and integrity of academic publications.
+indolent: Critics denounced the regulator’s indolent attitude toward repeated breaches of industrial emission rules.
+indomitable: The humanitarian activist displayed an indomitable spirit while overcoming successive political and financial barriers.
+indoor: Poor ventilation can seriously compromise indoor air quality and worsen respiratory symptoms.
+induce: Clear empirical evidence may induce change in long‑standing professional practices and social norms.
+induction: New researchers complete rigorous induction training to master laboratory safety protocols and data standards.
+inductive: Researchers often rely on inductive reasoning, observing specific cases before formulating a general theory—a method frequently tested in IELTS Reading passages on scientific inquiry.
+indulge: Many people indulge in comfort food when they feel stressed, which can lead to unhealthy eating habits.
+indulgence: Excessive indulgence in fast food and sugary drinks is a major contributor to rising obesity rates.
+industrialization: Rapid industrialization in developing countries has lifted millions out of poverty, but it has also intensified air and water pollution.
+industrious: An industrious student who completes assignments on time is often praised by teachers, but creativity should not be overlooked.
+ineffable: The painting captures the ineffable beauty of the sunset over the lake, a scene that no photograph could fully reproduce.
+inertia: The organization was stifled by bureaucratic inertia, making it almost impossible to implement even minor reforms
+inescapable: The inescapable conclusion is that the policy has failed to reduce inequality despite years of investment.
+inexorable: Many pundits see this vast region in the grip of inexorable decline, despite decades of foreign investment.
+inexplicable: For some inexplicable reason, he gave up a fantastic job and moved to a small town.
+infallible: No measure is infallible, so governments should review policies regularly and adjust them when necessary.
+infantry: The infantry divisions mopped up remaining centres of resistance.
+infatuate: He was utterly infatuated with her, but the feeling faded within a few months.
+infatuation: No one expected their infatuation with each other to last.
+inference: From the decline in profits over three consecutive years, we can draw the inference that the company’s strategy is failing.
+inferential: IELTS Reading questions at higher band levels test inferential reasoning rather than simple literal comprehension.
+inferior: Modern music is often considered inferior to that of the past.
+infernal: Stop making that infernal racket—I’m trying to sleep!
+inferno: Within minutes, the house had become a raging inferno.
+infiltrate: Undercover agents had infiltrated the gang, gathering evidence for months before the arrests.
+infirmary: One of the students became ill and was sent to the infirmary.
+inflammation: Chronic inflammation lasting for a long time can potentially lead to various health issues if not properly managed.
+inflammatory: Crohn’s disease is an inflammatory bowel condition that attacks the digestive tract.
+inflation: Rising inflation has placed a considerable strain on urban residents, with commuting and food expenses taking up a substantial part of their monthly earnings.
+influence: Van Gogh had a major influence on the development of modern painting.
+influential: My grandfather was influential in encouraging me to pursue science rather than law.
+influenza: The influenza virus spreads mainly through coughs and sneezes, releasing aerosols that others inhale.
+influx: The heavy influx of tourists has led to increased stress on local infrastructure and services.
+infrared: Greenhouse gases such as carbon dioxide absorb infrared radiation and trap heat in the atmosphere.
+infringe: Drivers who infringe traffic laws by running red lights will now be caught on camera.
+infusion: The rapid expansion in international trade also benefited from an infusion of capital.
+ingenious: The government came up with an ingenious solution to the housing shortage: converting unused offices into flats.
+ingenuity: Climate change is a serious threat, but human ingenuity has consistently found solutions to seemingly impossible problems.
+ingestion: Human exposure to aflatoxin is principally through ingestion of contaminated foods.
+ingle: The ingle has not gone out.
+ingrained: Gender stereotypes are still deeply ingrained in many societies, despite decades of equality campaigns.
+ingratiate: He tried to ingratiate himself with the new manager by offering to work late every day.
+inhale: When people inhale polluted air, fine particles can reach deep into the lungs.
+inherent: Risk is inherent in any form of investment, so investors must be prepared for potential losses.
+inherit: She inherited a large fortune from her grandfather, which allowed her to pursue a career in art.
+inhibit: Excessive regulation can inhibit economic growth by discouraging investment and innovation.
+inhibition: After a few drinks, people often lose their inhibitions and say things they would normally keep to themselves.
+inhumane: Prisoners of war were subjected to inhumane treatment, including prolonged solitary confinement and denial of medical care.
+inimical: Excessive regulation is inimical to economic growth, as it discourages investment and innovation.
+injustice: Social injustice—such as unequal access to education and healthcare—remains a major obstacle to development in many countries.
+inmate: The prison holds over 2,000 inmates, many of whom are serving sentences for non-violent offences.
+inoculate: Health workers travelled to remote villages to inoculate children against measles and polio.
+inordinate: Students often spend an inordinate amount of time on social media, leaving too little for study and sleep.
+inscribe: The names of the soldiers were inscribed on a stone monument in the centre of the town.
+inscription: The inscription on the tombstone has faded over the centuries, but parts of it are still legible.
+insider: Traders who act on insider information can make huge profits before the public learns of a company’s true financial condition.
 insidious: The insidious spread of misinformation worries educators.
 insofar: Insofar as budgets allow, every school gets a computer lab.
 insomnia: Caffeine after noon worsens her insomnia.
@@ -2091,6 +2089,7 @@ inveterate: An inveterate traveller, she keeps packing lists by the door.
 invigorate: The morning swim invigorates me for the whole day.
 inviolable: Diplomatic immunity is treated as inviolable under international law.
 invoke: Lawyers invoked an old statute to block the demolition.
+involution: Policymakers seek structural reforms to break the cycle of social involution within competitive education systems.
 ion: Salt dissolves into sodium and chloride ions in water.
 iris: The iris adjusts to light like a camera aperture.
 ironclad: No contract is ironclad if it violates consumer protection law.
@@ -2263,6 +2262,7 @@ macabre: The tour's macabre highlights include the plague pits beneath the old c
 macaque: Tourists feed the macaques despite signs forbidding it.
 mace: Medieval knights carried maces against armoured foes.
 macro: Shoot the flower close-up with the macro lens.
+macroscopic: The teacher demonstrated the macroscopic properties of soap bubbles.
 magistrate: The magistrate fined the driver and suspended his licence.
 magma: Magma rising beneath the volcano swelled the ground by centimetres.
 magnanimous: The champion was magnanimous in victory, praising her rival.

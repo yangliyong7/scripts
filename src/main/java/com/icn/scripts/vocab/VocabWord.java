@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import lombok.Data;
 
 /**
@@ -15,6 +16,7 @@ import lombok.Data;
 public class VocabWord {
 
     /** 自增主键，不对外暴露。 */
+    @JsonIgnore
     @TableId(type = IdType.AUTO)
     private Long id;
 
@@ -23,6 +25,8 @@ public class VocabWord {
     private String phonetic;
     private String meaning;
     private String sentence;
+    /** 英文释义/记忆技巧，空串=无。 */
+    private String memo;
     private String cat;
 
     @TableField("cat_label")

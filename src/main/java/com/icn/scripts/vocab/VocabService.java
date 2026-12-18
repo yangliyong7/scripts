@@ -29,6 +29,15 @@ public class VocabService {
         return mapper.selectCount(null);
     }
 
+    /** 全量词表（供 dashboard 一次性加载，替代 data.js 整包）。
+     *  必须按 id 升序：id 即当初按 data.js 顺序插入的行序，与 vectors.js 的下标对齐一致，
+     *  换成分词/word 排序会导致语义向量错位。 */
+    public List<VocabWord> listAll() {
+        LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
+        q.orderByAsc(VocabWord::getId);
+        return mapper.selectList(q);
+    }
+
     /** 分页列表（offset/limit 风格，按 freq 降序 + word 升序保证稳定）。 */
     public List<VocabWord> page(int offset, int limit) {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();

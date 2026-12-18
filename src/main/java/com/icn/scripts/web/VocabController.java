@@ -15,6 +15,7 @@ import org.springframework.web.bind.annotation.*;
  *
  * <pre>
  * GET /api/vocab/stats                 总数 + 分类统计
+ * GET /api/vocab/all                   全量词表（裸数组，供 dashboard 一次性加载）
  * GET /api/vocab?offset=0&limit=50     分页（按 freq 降序）
  * GET /api/vocab/cat/{cat}             按一级分类（code 或中文名）
  * GET /api/vocab/sub/{sub}             按二级分类
@@ -38,6 +39,11 @@ public class VocabController {
                 .total(service.count())
                 .categories(service.categoryStats())
                 .build();
+    }
+
+    @GetMapping("/all")
+    public List<VocabWord> all() {
+        return service.listAll();
     }
 
     @GetMapping
