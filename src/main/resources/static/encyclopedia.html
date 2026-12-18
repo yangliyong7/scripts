@@ -581,7 +581,7 @@ body{
   </div>
 
 <nav class="toc" id="topics" aria-label="按主题探索">
-  <div class="section-heading"><h2>按主题探索</h2><span class="section-note">看图片 · 学例句 · 听美音</span></div>
+  <div class="section-heading"><h2>按主题探索</h2><span class="section-note" id="pronNote">看图片 · 学例句 · 听美音</span></div>
   <div class="toc-grid"><a class="toc-item" href="#cat-行为动作" style="--c:#C2586B"><svg class="line-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="15" cy="5" r="2"/><path d="m12 10 4-2 3 5 4 2M16 8l-3 8-5 4m5-4 5 4v5M12 10l-5 5H3"/></svg><span class="toc-text"><span class="toc-name">行为动作</span><span class="toc-num">944</span></span></a>
 <a class="toc-item" href="#cat-性格特质" style="--c:#7B9563"><svg class="line-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5c4 2 10 2 14 0v9c0 6-7 10-7 10S5 20 5 14Z"/><path d="m8 12 2-1m4 0 2 1m-7 5c2 2 4 2 6 0"/></svg><span class="toc-text"><span class="toc-name">性格特质</span><span class="toc-num">262</span></span></a>
 <a class="toc-item" href="#cat-物品物件" style="--c:#8B7EC8"><svg class="line-icon" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 9-5 9 5v12l-9 5-9-5Z"/><path d="m3 8 9 5 9-5M12 13v12M7 5l10 6"/></svg><span class="toc-text"><span class="toc-name">物品物件</span><span class="toc-num">345</span></span></a>
@@ -1298,6 +1298,8 @@ body{
   try{
     var hint = document.getElementById('pronHint');
     if(hint) hint.textContent = hint.textContent.replace('美式发音', PRON_LABEL);
+    var note = document.getElementById('pronNote');
+    if(note) note.textContent = note.textContent.replace('听美音', PRON_TYPE === 1 ? '听英音' : '听美音');
   }catch(e){}
 
   function stopCurrent(){
