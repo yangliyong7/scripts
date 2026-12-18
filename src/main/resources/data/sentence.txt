@@ -3383,7 +3383,6 @@ submarine: Engineers laid a sturdy submarine cable across the strait to transmit
 submerged: The navigation chart marks a submerged rock in the strait, where squid gather to feed and where boats must sail with extra caution.
 subpoena: If you receive a subpoena, you must follow the instructions and appear in court at the specified time.
 subsequent: This striking field result laid a solid foundation for subsequent research into squid behaviour and food webs in the narrow strait.
-subsequently: The researchers took water samples in the strait and subsequently found a striking drop in parasite levels after the new waste regulation took effect.
 substance: Technicians handle each hazardous chemical substance with care, to avoid skin irritation and prevent the substance from staining the stainless‑steel bench.
 substantial: A substantial amount of untreated waste flowed into the strait and put the submerged habitat and squid population at serious risk.
 subtle: With each passing season, there is a subtle change in the light and colour of the woodland.
