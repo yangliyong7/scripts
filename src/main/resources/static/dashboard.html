@@ -1822,34 +1822,27 @@ function ttsPlayOne(url, onEnd, onFail){
   var p=a.play();
   if(p && p.catch) p.catch(function(){ done(false); });
 }
-/* 分段朗读：先问后端拿可播放片段列表（有道对整句经常 500，后端拆段），再依次播放 */
-function ttsSpeakParts(text, onDone, onFail){
+/* 整句朗读：/api/tts（本地 Kokoro，一次合成整句） */
+function ttsSpeakText(text, onDone, onFail){
   var w=String(text||'').trim();
   if(!w){ if(onDone) onDone(); return; }
-  if(!window.fetch){ onFail(); return; }
   var sess=++TTS.session;
-  fetch('/api/pronounce/parts?type=2&text='+encodeURIComponent(w))
-    .then(function(r){ return r.ok ? r.json() : null; })
-    .then(function(arr){
-      if(sess!==TTS.session) return;            /* 已被新的播放/停止打断 */
-      if(!arr || !arr.length){ onFail(); return; }
-      var i=0;
-      function next(){
-        if(sess!==TTS.session) return;
-        if(i>=arr.length){ TTS.playing=null; if(onDone) onDone(); return; }
-        ttsPlayOne(arr[i++], function(){ setTimeout(next, 60); }, function(){ if(sess===TTS.session){ TTS.playing=null; if(onFail) onFail(); } });
-      }
-      next();
-    })
-    .catch(function(){ if(sess===TTS.session){ TTS.playing=null; onFail(); } });
+  ttsPlayOne('/api/tts?text='+encodeURIComponent(w), function(){ if(sess===TTS.session && onDone) onDone(); },
+    function(){ if(sess===TTS.session && onFail) onFail(); });
 }
-/* 朗读：统一走有道（分段），全失败才退回浏览器 TTS */
 function speak(text, rate){
   var w=String(text==null?'':text).trim();
   if(!w) return;
   if(TTS.playing){ ttsStop(); }
   TTS.playing='api';
-  ttsSpeakParts(w, function(){ TTS.playing=null; }, function(){ TTS.playing='tts'; ttsSpeakWeird(w, rate); });
+  var isWord=/^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length<=40;
+  if(isWord){
+    ttsPlayOne('/api/pronounce/'+encodeURIComponent(w)+'?type=2',
+      function(){ TTS.playing=null; },
+      function(){ TTS.playing='tts'; ttsSpeakWeird(w, rate); });
+  } else {
+    ttsSpeakText(w, function(){ TTS.playing=null; }, function(){ TTS.playing='tts'; ttsSpeakWeird(w, rate); });
+  }
 }
 function speakSeq(texts, rate){
   var list=(texts||[]).map(function(t){ return String(t==null?'':t).trim(); }).filter(Boolean);
@@ -1862,12 +1855,15 @@ function speakSeq(texts, rate){
     if(idx>=list.length){ TTS.playing=null; return; }
     var w=list[idx++];
     TTS.playing='api';
-    ttsSpeakParts(w, function(){ if(my!==TTS.session) return; setTimeout(next, 120); },
-                     function(){ if(my!==TTS.session) return;
-                       TTS.playing='tts';
-                       if(ttsSpeakWeird(w, rate)) setTimeout(next, Math.min(4000, 500+w.length*70));
-                       else next();
-                     });
+    var isWord=/^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length<=40;
+    var ok=function(){ if(my!==TTS.session) return; setTimeout(next, 120); };
+    var bad=function(){ if(my!==TTS.session) return;
+      TTS.playing='tts';
+      if(ttsSpeakWeird(w, rate)) setTimeout(next, Math.min(4000, 500+w.length*70));
+      else next();
+    };
+    if(isWord) ttsPlayOne('/api/pronounce/'+encodeURIComponent(w)+'?type=2', ok, bad);
+    else ttsSpeakText(w, ok, bad);
   }
   next();
 }

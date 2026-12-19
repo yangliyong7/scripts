@@ -1,0 +1,17 @@
+[Unit]
+Description=Kokoro TTS local service (sentence-level neural TTS)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/.openclaw/workspace/scripts
+Environment=PYTHONPATH=/opt/kokoro-lib:/opt/kokoro-deps
+Environment=KOKORO_CACHE_DIR=/var/www/vocab/audio
+ExecStart=/usr/bin/python3 /root/.openclaw/workspace/scripts/tools/kokoro_tts_server.py --port 8099
+Restart=always
+RestartSec=3
+StandardOutput=append:/tmp/kokoro-tts.log
+StandardError=append:/tmp/kokoro-tts.log
+
+[Install]
+WantedBy=multi-user.target

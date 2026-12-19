@@ -1318,9 +1318,8 @@ body{
     }
   }
 
-  /* 有道发音：/api/pronounce/<word>?type=1(英音)/2(美音) 返回 audio/mpeg。
-     整句例句在有道侧经常 500，后端 /api/pronounce/parts 会拆成可播放片段列表，
-     这里依次串联播放；全失败才退回浏览器 TTS。 */
+  /* 发音：单词走有道 /api/pronounce；整句走本地 Kokoro /api/tts（一次合成整句）。
+     失败的兜底是浏览器 TTS。 */
   function play(entry, word){
     stopCurrent();
     var my = ++token;
@@ -1329,26 +1328,18 @@ body{
     function finish(){ if(my === token) setSpeaking(entry, false); }
     function fail(){ if(my !== token) return; setSpeaking(entry, false); fallbackSpeak(word); }
 
-    fetch('/api/pronounce/parts?type=' + PRON_TYPE + '&text=' + encodeURIComponent(word))
-      .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(arr){
-        if(my !== token) return;
-        if(!arr || !arr.length){ fail(); return; }
-        var i = 0;
-        function next(){
-          if(my !== token) return;
-          if(i >= arr.length){ finish(); return; }
-          var src = arr[i++];
-          if(!audio){ audio = new Audio(); audio.preload = 'auto'; }
-          audio.onended = function(){ setTimeout(next, 60); };
-          audio.onerror = function(){ fail(); };
-          audio.src = src;
-          var p = audio.play();
-          if(p && p.catch) p.catch(function(){ fail(); });
-        }
-        next();
-      })
-      .catch(function(){ fail(); });
+    if(!audio){ audio = new Audio(); audio.preload = 'auto'; }
+    audio.onended = function(){ finish(); };
+    audio.onerror = function(){ fail(); };
+    var w = String(word||'').trim();
+    var isWord = /^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length <= 40;
+    audio.src = isWord
+      ? '/api/pronounce/' + encodeURIComponent(w) + '?type=' + PRON_TYPE
+      : '/api/tts?text=' + encodeURIComponent(w);
+    var p = audio.play();
+    if(p && p.catch){
+      p.catch(function(){ fail(); });
+    }
   }
 
   /* 后端不可用时的兜底：浏览器自带 TTS */

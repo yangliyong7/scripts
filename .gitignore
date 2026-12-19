@@ -33,6 +33,9 @@ models/ggml-*.bin
 models/**/*.onnx
 # Vosk streaming ASR model (~70MB, same runtime-weights policy as the above)
 models/vosk-model-*/
+# Kokoro TTS 模型/音色（~200MB，同策略：只在本机，不进 git）
+models/kokoro/*.onnx
+models/kokoro/voices.bin
 
 # Scratch logs
 *.log
