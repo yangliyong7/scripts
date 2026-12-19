@@ -234,6 +234,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
       <button class="opt-btn" data-range="freq">按词频</button>
       <button class="opt-btn" data-range="review">复习列表</button>
     </div>
+    <div class="desc" style="margin:-10px 0 14px;font-size:12px">可多选：长度 / 分类 / 词频 交叉筛选（都不选 = 全部 8000 词）</div>
     <div id="lenBox" class="hidden" style="margin-bottom:20px">
       <select class="opt-input" id="lenSelect" style="width:100%;border-radius:10px;padding:12px 14px"></select>
     </div>
@@ -340,7 +341,7 @@ function defOf(word){
   return '';
 }
 var REVIEW_A=(function(){var out=[];for(var i=0;i<REVIEW_WORDS.length;i++){var w=REVIEW_WORDS[i];out.push([w,'',defOf(w)]);}return out;})();
-function bank(){return S.range==="review"?REVIEW_A:DATA;}
+function bank(){return (S.flt&&S.flt.review)?REVIEW_A:DATA;}
 
 /* ---------- storage ---------- */
 var store={ok:(function(){try{localStorage.setItem('__t','1');localStorage.removeItem('__t');return true;}catch(e){return false;}})(),
@@ -393,7 +394,7 @@ var tiers=(function(){var g={};for(var i=0;i<DATA.length;i++){var L=DATA[i][0].l
 
 /* ---------- state ---------- */
 var URL_ACCENT=(function(){try{var m=String(location.search||'').match(/[?&](?:lang|accent)=([^&]*)/i);if(m){var v=decodeURIComponent(m[1]).trim().toLowerCase();if(v==='en'||v==='uk'||v==='en-gb'||v==='en_gb'||v==='gb')return 'uk';if(v==='us'||v==='en-us'||v==='en_us')return 'us';}}catch(e){}return '';})();
-var S={mode:'audioImage',range:'all',size:20,lenTier:0,catTier:0,catSec:'',freqTier:0,accent:(URL_ACCENT||store.get('mx_accent','us')),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},memos:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
+var S={mode:'audioImage',range:'all',size:20,lenTier:0,catTier:0,catSec:'',freqTier:0,flt:{len:false,cat:false,freq:false},accent:(URL_ACCENT||store.get('mx_accent','us')),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},memos:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
 
 /* ---------- load sentences ---------- */
 (function(){try{var arr=window.VOCAB_SENTENCES||[];for(var i=0;i<arr.length;i++){if(arr[i].word&&arr[i].sentence)S.sentences[String(arr[i].word).toLowerCase()]=arr[i].sentence;}}catch(e){}})();
@@ -438,7 +439,26 @@ function initHome(){
   for(var i=0;i<abtns.length;i++){abtns[i].classList.toggle('on',abtns[i].dataset.accent===S.accent);abtns[i].onclick=function(){for(var j=0;j<abtns.length;j++)abtns[j].classList.remove('on');this.classList.add('on');S.accent=this.dataset.accent;store.set('mx_accent',S.accent);};}
   // range seg
   var rbtns=$('rangeSeg').querySelectorAll('.opt-btn');
-  for(var i=0;i<rbtns.length;i++){rbtns[i].onclick=function(){for(var j=0;j<rbtns.length;j++)rbtns[j].classList.remove('on');this.classList.add('on');S.range=this.dataset.range;$('lenBox').classList.toggle('hidden',S.range!=='len');$('catBox').classList.toggle('hidden',S.range!=='cat');$('freqBox').classList.toggle('hidden',S.range!=='freq');};}
+  function refreshRangeUI(){
+    for(var i=0;i<rbtns.length;i++){
+      var r=rbtns[i].dataset.range;
+      var on = (r==='all') ? (!S.flt.len&&!S.flt.cat&&!S.flt.freq&&!S.flt.review)
+               : (r==='review') ? !!S.flt.review : !!S.flt[r];
+      rbtns[i].classList.toggle('on',on);
+    }
+    $('lenBox').classList.toggle('hidden',!S.flt.len);
+    $('catBox').classList.toggle('hidden',!S.flt.cat);
+    $('freqBox').classList.toggle('hidden',!S.flt.freq);
+  }
+  window.__refreshRangeUI=refreshRangeUI;
+  for(var i=0;i<rbtns.length;i++){rbtns[i].onclick=function(){
+    var r=this.dataset.range;
+    if(r==='all'){S.flt={len:false,cat:false,freq:false,review:false};}
+    else if(r==='review'){S.flt.review=!S.flt.review;if(S.flt.review){S.flt.len=S.flt.cat=S.flt.freq=false;}}
+    else{S.flt.review=false;S.flt[r]=!S.flt[r];}
+    refreshRangeUI();
+  };}
+  refreshRangeUI();
   // size seg
   var sbtns=$('sizeSeg').querySelectorAll('.opt-btn');
   for(var i=0;i<sbtns.length;i++){sbtns[i].onclick=function(){for(var j=0;j<sbtns.length;j++)sbtns[j].classList.remove('on');this.classList.add('on');S.size=parseInt(this.dataset.size,10);$('sizeCustom').value='';};}
@@ -450,17 +470,23 @@ function initHome(){
 
 /* ---------- start round ---------- */
 function startRound(){
-  var pool;
-  if(S.range==='len'){pool=tiers[S.lenTier][1].slice();}
-  else if(S.range==='freq'){pool=(freqs[S.freqTier]||['',[]])[1].slice();}
-  else if(S.range==='cat'){
-    var sel=String(S.catSec||'');var m1=sel.match(/^c:(\d+)/);var m2=sel.match(/^s:(\d+):(.+)$/);
-    if(m2){var ci=parseInt(m2[1],10);var sl=m2[2];var gg=(cats[ci]&&cats[ci][2])||{};pool=(gg[sl]||[]).slice();}
-    else if(m1){pool=(cats[parseInt(m1[1],10)]||['',[]])[1].slice();}
-    else{pool=[];for(var i=0;i<DATA.length;i++)pool.push(i);}
+  var pool=[];
+  // 复习列表（独立模式）
+  if(S.flt.review){
+    var b=bank();for(var i=0;i<b.length;i++)pool.push(i);
+  } else {
+    var idxSet=null;
+    if(S.flt.len){var t=(tiers[S.lenTier]||['',[]])[1];idxSet=t.slice();}
+    if(S.flt.cat){var sel=String(S.catSec||'');var m1=sel.match(/^c:(\d+)/);var m2=sel.match(/^s:(\d+):(.+)$/);
+      var cl=(m2?(cats[parseInt(m2[1],10)][2][m2[2]]||[]):(m1?(cats[parseInt(m1[1],10)][1]||[]):[]));
+      idxSet= idxSet===null ? cl.slice() : idxSet.filter(function(x){return cl.indexOf(x)>=0;});
+    }
+    if(S.flt.freq){var fl=(freqs[S.freqTier]||['',[]])[1];
+      idxSet= idxSet===null ? fl.slice() : idxSet.filter(function(x){return fl.indexOf(x)>=0;});
+    }
+    if(idxSet===null){pool=[];for(var i=0;i<DATA.length;i++)pool.push(i);}
+    else{pool=idxSet;}
   }
-  else if(S.range==='review'){pool=[];var b=bank();for(var i=0;i<b.length;i++)pool.push(i);}
-  else{pool=[];for(var i=0;i<DATA.length;i++)pool.push(i);}
   shuffle(pool);
   S.queue=pool.slice(0,S.size);S.pos=0;S.right=0;S.wrong=0;S.answered=false;S.hintLevel=0;S.sessionMissed=[];
   show('quiz');updateQuizTabs();step(0);
@@ -589,7 +615,7 @@ $('answer').addEventListener('keydown',function(e){if(e.key==='Enter'){e.prevent
 $('playBtn').onclick=function(){var b=bank();var word=b[S.queue[S.pos]][0];if(S.mode==='audioImage')startSpeechLoop(word);else sayWord(word);};
 $('peekLink').onclick=peek;
 $('againBtn').onclick=function(){startRound();};
-$('missBtn').onclick=function(){S.range='review';S.queue=[];var b=bank();for(var i=0;i<b.length;i++)S.queue.push(i);shuffle(S.queue);S.queue=S.queue.slice(0,S.size);S.pos=0;S.right=0;S.wrong=0;S.answered=false;S.hintLevel=0;S.sessionMissed=[];show('quiz');updateQuizTabs();step(0);};
+$('missBtn').onclick=function(){S.flt={len:false,cat:false,freq:false,review:true};S.queue=[];var b=bank();for(var i=0;i<b.length;i++)S.queue.push(i);shuffle(S.queue);S.queue=S.queue.slice(0,S.size);S.pos=0;S.right=0;S.wrong=0;S.answered=false;S.hintLevel=0;S.sessionMissed=[];show('quiz');updateQuizTabs();step(0);};
 $('homeBtn').onclick=function(){show('home');};
 
 /* ---------- init ---------- */
