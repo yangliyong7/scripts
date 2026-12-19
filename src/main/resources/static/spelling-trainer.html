@@ -298,7 +298,7 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
   </div>
   <div class="feedback" id="feedback"></div>
   <div class="reveal-word hidden" id="reveal"></div>
-  <p class="hint-line" id="hintLine">先看图或听音，再试着拼出这个单词。</p>
+  <p class="hint-line" id="hintLine"></p>
   <p class="peek-link" id="peekLink">看一眼答案</p>
 </div>
 
@@ -439,7 +439,7 @@ function step(dir){
   $('answer').value='';$('answer').className='spell-input';
   $('feedback').textContent='';$('feedback').className='feedback';
   $('reveal').classList.add('hidden');$('reveal').textContent='';
-  $('hintLine').textContent='先看图或听音，再试着拼出这个单词。';
+  $('hintLine').textContent='';
   $('peekLink').classList.remove('hidden');
   stopSpeech();carouselStop();
   render();
