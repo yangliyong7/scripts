@@ -4,6 +4,7 @@ After=network.target
 
 [Service]
 Type=simple
+# 仓库路径按实际部署位置调整（下面两处 /root/.openclaw/workspace/scripts）
 WorkingDirectory=/root/.openclaw/workspace/scripts
 Environment=PYTHONPATH=/opt/kokoro-lib:/opt/kokoro-deps
 Environment=KOKORO_CACHE_DIR=/var/www/vocab/audio

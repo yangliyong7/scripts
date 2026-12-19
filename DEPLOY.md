@@ -166,3 +166,32 @@ bash tools/vocab/fetch_models.sh
 
 脚本默认走 hf-mirror，失败自动回退 huggingface.co；已存在的文件会跳过，可反复执行。跑完会打印 `model` 和 `vendor` 的体积，正常约 205MB / 38MB —— 对不上就是有文件没下全，按第 1 节补齐。
 服务器无法出外网时改用第 2 节方式 A（scp 整目录上传）。
+
+---
+
+## 7. 整句朗读（Kokoro 本地 TTS）
+
+例句朗读不再用有道（有道对整句基本 500，逐词拼被否），改成**本机跑的 Kokoro-82M 神经 TTS**：
+
+```
+浏览器  → /api/tts?text=整句   → Spring Boot(8081) → 127.0.0.1:8099 Kokoro → mp3
+                                                         ↳ 缓存 /var/www/vocab/audio/<sha1>.mp3
+单词仍走  → /api/pronounce/<word> → 有道 dictvoice（词典真人音）
+```
+
+**模型权重 ~197MB 不入 git**（超过 GitHub 单文件限制，同 model/、vendor/ 策略），clone 之后补一次：
+
+```bash
+bash tools/fetch_kokoro.sh        # 模型 + python 依赖(/opt/kokoro-deps) + kokoro_onnx 包(/opt/kokoro-lib)
+sudo cp tools/kokoro-tts.service /etc/systemd/system/
+sudo systemctl daemon-reload && sudo systemctl enable --now kokoro-tts
+curl -s http://127.0.0.1:8099/health     # {"ok":true,"ready":true}
+```
+
+依赖/踩坑：
+- `onnxruntime` 必须 **1.19.2**（1.32 加载本模型会 segfault）；脚本里已钉死
+- `pip` 国内走 `https://mirrors.tencentyun.com/pypi/simple`（脚本默认）
+- GitHub release 直连很慢会断，脚本用 `gh-proxy.com` + `curl -C -` 反复续传到字节数匹配
+- 跨机部署时改 `tools/kokoro-tts.service` 里的 `WorkingDirectory`/`ExecStart` 路径
+- nginx 需放行 `/api/tts`（见 www.easybuyvip.com 配置；本机 nginx 在 `/usr/sbin/nginx`）
+- 改了 `dashboard.html` 必须重新 `mvnw package`（它是 jar 内静态资源）
