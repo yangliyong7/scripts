@@ -429,15 +429,15 @@ function initHome(){
   c1.innerHTML='';
   for(var i=0;i<cats.length;i++){var o=document.createElement('option');o.value=i;o.textContent=cats[i][0]+' ('+cats[i][1].length+'词)';c1.appendChild(o);}
   function fillCat2(keep){
-    var i=parseInt(c1.value,10)||0;var sm=cats[i][2]||{};
+    var i=parseInt(c1.value,10)||0;var sm=cats[i][2]||{};var total=(cats[i][1]||[]).length;
     c2.innerHTML='';
-    var first='';
-    for(var sb in sm){var oo=document.createElement('option');oo.value=sb;oo.textContent=sb+' ('+sm[sb].length+'词)';c2.appendChild(oo);if(!first)first=sb;}
-    if(keep){var ks=String(S.catSec||'');var m=ks.match(/^s:(\d+):(.+)$/);if(m&&parseInt(m[1],10)===i&&sm[m[2]]){c2.value=m[2];}else{c2.value=first;}}
-    else{c2.value=first;}
+    var oa=document.createElement('option');oa.value='all';oa.textContent='全部 ('+total+'词)';c2.appendChild(oa);
+    for(var sb in sm){var oo=document.createElement('option');oo.value=sb;oo.textContent=sb+' ('+sm[sb].length+'词)';c2.appendChild(oo);}
+    if(keep){var ks=String(S.catSec||'');var m=ks.match(/^s:(\d+):(.+)$/);if(m&&parseInt(m[1],10)===i&&sm[m[2]]){c2.value=m[2];}else{c2.value='all';}}
+    else{c2.value='all';}
     syncCatSec();
   }
-  function syncCatSec(){var i=parseInt(c1.value,10)||0;var v=c2.value;S.catSec=(v?'s:'+i+':'+v:'c:'+i);}
+  function syncCatSec(){var i=parseInt(c1.value,10)||0;var v=c2.value;S.catSec=(v==='all'?'c:'+i:'s:'+i+':'+v);}
   c1.onchange=function(){fillCat2(false);if(window.__updPool)window.__updPool();};
   c2.onchange=function(){syncCatSec();if(window.__updPool)window.__updPool();};
   /* 恢复上次选择（c:i 或 s:i:二级） */
