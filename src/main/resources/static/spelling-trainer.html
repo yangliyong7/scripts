@@ -237,7 +237,8 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
       <select class="opt-input" id="lenSelect" style="width:100%;border-radius:10px;padding:12px 14px"></select>
     </div>
     <div id="catBox" class="hidden" style="margin-bottom:20px">
-      <select class="opt-input" id="catSelect" style="width:100%;border-radius:10px;padding:12px 14px"></select>
+      <select class="opt-input" id="cat1Select" style="width:100%;border-radius:10px;padding:12px 14px;margin-bottom:8px"></select>
+      <select class="opt-input" id="cat2Select" style="width:100%;border-radius:10px;padding:12px 14px"></select>
     </div>
     <div class="field-label">每轮词数</div>
     <div class="opt-row" id="sizeSeg">
@@ -403,15 +404,25 @@ function initHome(){
   $('statRight').textContent=totalRight;
   var sel=$('lenSelect');sel.innerHTML='';
   for(var i=0;i<tiers.length;i++){var o=document.createElement('option');o.value=i;o.textContent=tiers[i][0]+' 个字母 ('+tiers[i][1].length+'词)';sel.appendChild(o);}
-  var csel=$('catSelect');csel.innerHTML='';
-  for(var i=0;i<cats.length;i++){
-    var cname=cats[i][0], list=cats[i][1], sm=cats[i][2]||{};
-    var og=document.createElement('optgroup'); og.label=cname+' ('+list.length+'词)';
-    var o0=document.createElement('option'); o0.value='c:'+i; o0.textContent=cname+' — 全部 ('+list.length+'词)'; og.appendChild(o0);
-    for(var sb in sm){ var oo=document.createElement('option'); oo.value='s:'+i+':'+sb; oo.textContent=cname+' / '+sb+' ('+sm[sb].length+'词)'; og.appendChild(oo); }
-    csel.appendChild(og);
+  var c1=$('cat1Select'), c2=$('cat2Select');
+  c1.innerHTML='';
+  for(var i=0;i<cats.length;i++){var o=document.createElement('option');o.value=i;o.textContent=cats[i][0]+' ('+cats[i][1].length+'词)';c1.appendChild(o);}
+  function fillCat2(keep){
+    var i=parseInt(c1.value,10)||0;var sm=cats[i][2]||{};var total=cats[i][1].length;
+    c2.innerHTML='';
+    var o0=document.createElement('option');o0.value='all';o0.textContent='全部 ('+total+'词)';c2.appendChild(o0);
+    for(var sb in sm){var oo=document.createElement('option');oo.value=sb;oo.textContent=sb+' ('+sm[sb].length+'词)';c2.appendChild(oo);}
+    if(keep){var ks=String(S.catSec||'');var m=ks.match(/^s:(\d+):(.+)$/);if(m&&parseInt(m[1],10)===i){c2.value=m[2];}else{c2.value='all';}}
+    else{c2.value='all';}
+    syncCatSec();
   }
-  if(!S.catSec) S.catSec='c:0'; csel.value=S.catSec;
+  function syncCatSec(){var i=parseInt(c1.value,10)||0;var v=c2.value;S.catSec=(v==='all'?'c:'+i:'s:'+i+':'+v);}
+  c1.onchange=function(){fillCat2(false);};
+  c2.onchange=syncCatSec;
+  /* 恢复上次选择（c:i 或 s:i:二级） */
+  var cs=String(S.catSec||'');var mi=cs.match(/^(?:c|s):(\d+)/);
+  if(mi){c1.value=mi[1];}
+  fillCat2(true);
   // mode seg
   var btns=$('modeSeg').querySelectorAll('.opt-btn');
   for(var i=0;i<btns.length;i++){btns[i].onclick=function(){for(var j=0;j<btns.length;j++)btns[j].classList.remove('on');this.classList.add('on');S.mode=this.dataset.mode;};}
@@ -426,7 +437,6 @@ function initHome(){
   for(var i=0;i<sbtns.length;i++){sbtns[i].onclick=function(){for(var j=0;j<sbtns.length;j++)sbtns[j].classList.remove('on');this.classList.add('on');S.size=parseInt(this.dataset.size,10);$('sizeCustom').value='';};}
   $('sizeCustom').oninput=function(){var v=parseInt(this.value,10);if(v>0){S.size=v;for(var j=0;j<sbtns.length;j++)sbtns[j].classList.remove('on');this.classList.add('on');}};
   $('lenSelect').onchange=function(){S.lenTier=parseInt(this.value,10);};
-  $('catSelect').onchange=function(){S.catSec=this.value;};
   $('startBtn').onclick=startRound;
 }
 
