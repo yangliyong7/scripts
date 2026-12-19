@@ -195,3 +195,18 @@ curl -s http://127.0.0.1:8099/health     # {"ok":true,"ready":true}
 - 跨机部署时改 `tools/kokoro-tts.service` 里的 `WorkingDirectory`/`ExecStart` 路径
 - nginx 需放行 `/api/tts`（见 www.easybuyvip.com 配置；本机 nginx 在 `/usr/sbin/nginx`）
 - 改了 `dashboard.html` 必须重新 `mvnw package`（它是 jar 内静态资源）
+
+### 8. 为什么改完 data.js 后 admin.easybuyvip.com 还是旧数据
+
+`admin.easybuyvip.com` 的 nginx 是 **`proxy_pass http://127.0.0.1:8081`**（整个 admin 站都是
+Spring Boot 提供的静态资源，来自 `target/scripts-0.1.0.jar` 里的 `BOOT-INF/classes/static/`）。
+
+而 `tools/deploy_vocab.sh` 只把文件拷到 **/var/www/vocab/**（www.easybuyvip.com 用 nginx 直接服务），
+**不会更新 jar 里的副本**。所以：
+
+| 域名 | 静态文件来自 | 改完怎么生效 |
+|---|---|---|
+| www.easybuyvip.com | /var/www/vocab/ | `sh tools/deploy_vocab.sh` |
+| admin.easybuyvip.com | jar 内 BOOT-INF/classes/static/ | `sh tools/restart_scripts.sh`（= mvnw package + systemctl restart） |
+
+结论：**改了 js/data.js、*.html 后要两个都跑一遍**，否则 admin 站还是旧内容。
