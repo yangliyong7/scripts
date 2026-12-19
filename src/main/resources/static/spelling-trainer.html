@@ -403,6 +403,19 @@ var S={mode:'audioImage',range:'all',size:20,lenTier:0,catTier:0,catSec:'',freqT
 var screens={home:$('home'),quiz:$('quiz'),result:$('result')};
 function show(name){for(var k in screens)screens[k].classList.toggle('hidden',k!==name);}
 
+function updatePoolInfo(){
+  var el=document.getElementById('roundSummary');if(!el)return;
+  var total=poolFor().length;
+  var bits=[];
+  if(S.flt.len&&tiers[S.lenTier])bits.push(tiers[S.lenTier][0]+' 字母');
+  if(S.flt.cat){var cs=String(S.catSec||'');var m2=cs.match(/^s:(\d+):(.+)$/);var m1=cs.match(/^c:(\d+)/);
+    if(m2)bits.push(cats[parseInt(m2[1],10)][0]+' / '+m2[2]);else if(m1)bits.push(cats[parseInt(m1[1],10)][0]);}
+  if(S.flt.freq&&freqs[S.freqTier])bits.push('词频 '+freqs[S.freqTier][0]);
+  if(S.flt.review)bits.push('复习列表');
+  el.textContent='当前筛选：'+(bits.length?bits.join(' ∩ '):'全部')+' → 共 '+total+' 词';
+  el.classList.toggle('hidden',total===0);
+  if(total===0)el.textContent='当前筛选没有匹配的词（换一下条件吧）';
+}
 /* ---------- home setup ---------- */
 function initHome(){
   $('statTotal').textContent=DATA.length;
@@ -425,8 +438,8 @@ function initHome(){
     syncCatSec();
   }
   function syncCatSec(){var i=parseInt(c1.value,10)||0;var v=c2.value;S.catSec=(v?'s:'+i+':'+v:'c:'+i);}
-  c1.onchange=function(){fillCat2(false);};
-  c2.onchange=syncCatSec;
+  c1.onchange=function(){fillCat2(false);if(window.__updPool)window.__updPool();};
+  c2.onchange=function(){syncCatSec();if(window.__updPool)window.__updPool();};
   /* 恢复上次选择（c:i 或 s:i:二级） */
   var cs=String(S.catSec||'');var mi=cs.match(/^(?:c|s):(\d+)/);
   if(mi){c1.value=mi[1];}
@@ -449,8 +462,9 @@ function initHome(){
     $('lenBox').classList.toggle('hidden',!S.flt.len);
     $('catBox').classList.toggle('hidden',!S.flt.cat);
     $('freqBox').classList.toggle('hidden',!S.flt.freq);
+    updatePoolInfo();
   }
-  window.__refreshRangeUI=refreshRangeUI;
+  window.__refreshRangeUI=refreshRangeUI;window.__updPool=updatePoolInfo;
   for(var i=0;i<rbtns.length;i++){rbtns[i].onclick=function(){
     var r=this.dataset.range;
     if(r==='all'){S.flt={len:false,cat:false,freq:false,review:false};}
@@ -463,30 +477,30 @@ function initHome(){
   var sbtns=$('sizeSeg').querySelectorAll('.opt-btn');
   for(var i=0;i<sbtns.length;i++){sbtns[i].onclick=function(){for(var j=0;j<sbtns.length;j++)sbtns[j].classList.remove('on');this.classList.add('on');S.size=parseInt(this.dataset.size,10);$('sizeCustom').value='';};}
   $('sizeCustom').oninput=function(){var v=parseInt(this.value,10);if(v>0){S.size=v;for(var j=0;j<sbtns.length;j++)sbtns[j].classList.remove('on');this.classList.add('on');}};
-  $('lenSelect').onchange=function(){S.lenTier=parseInt(this.value,10);};
-  $('freqSelect').onchange=function(){S.freqTier=parseInt(this.value,10);};
+  $('lenSelect').onchange=function(){S.lenTier=parseInt(this.value,10);if(window.__updPool)window.__updPool();};
+  $('freqSelect').onchange=function(){S.freqTier=parseInt(this.value,10);if(window.__updPool)window.__updPool();};
   $('startBtn').onclick=startRound;
 }
 
 /* ---------- start round ---------- */
-function startRound(){
+function poolFor(){
   var pool=[];
-  // 复习列表（独立模式）
-  if(S.flt.review){
-    var b=bank();for(var i=0;i<b.length;i++)pool.push(i);
-  } else {
-    var idxSet=null;
-    if(S.flt.len){var t=(tiers[S.lenTier]||['',[]])[1];idxSet=t.slice();}
-    if(S.flt.cat){var sel=String(S.catSec||'');var m1=sel.match(/^c:(\d+)/);var m2=sel.match(/^s:(\d+):(.+)$/);
-      var cl=(m2?(cats[parseInt(m2[1],10)][2][m2[2]]||[]):(m1?(cats[parseInt(m1[1],10)][1]||[]):[]));
-      idxSet= idxSet===null ? cl.slice() : idxSet.filter(function(x){return cl.indexOf(x)>=0;});
-    }
-    if(S.flt.freq){var fl=(freqs[S.freqTier]||['',[]])[1];
-      idxSet= idxSet===null ? fl.slice() : idxSet.filter(function(x){return fl.indexOf(x)>=0;});
-    }
-    if(idxSet===null){pool=[];for(var i=0;i<DATA.length;i++)pool.push(i);}
-    else{pool=idxSet;}
+  if(S.flt.review){var b=bank();for(var i=0;i<b.length;i++)pool.push(i);return pool;}
+  var idxSet=null;
+  if(S.flt.len){var t=(tiers[S.lenTier]||['',[]])[1];idxSet=t.slice();}
+  if(S.flt.cat){var sel=String(S.catSec||'');var m1=sel.match(/^c:(\d+)/);var m2=sel.match(/^s:(\d+):(.+)$/);
+    var cl=(m2?(cats[parseInt(m2[1],10)][2][m2[2]]||[]):(m1?(cats[parseInt(m1[1],10)][1]||[]):[]));
+    idxSet= idxSet===null ? cl.slice() : idxSet.filter(function(x){return cl.indexOf(x)>=0;});
   }
+  if(S.flt.freq){var fl=(freqs[S.freqTier]||['',[]])[1];
+    idxSet= idxSet===null ? fl.slice() : idxSet.filter(function(x){return fl.indexOf(x)>=0;});
+  }
+  if(idxSet===null){pool=[];for(var i=0;i<DATA.length;i++)pool.push(i);}
+  else{pool=idxSet;}
+  return pool;
+}
+function startRound(){
+  var pool=poolFor();
   shuffle(pool);
   S.queue=pool.slice(0,S.size);S.pos=0;S.right=0;S.wrong=0;S.answered=false;S.hintLevel=0;S.sessionMissed=[];
   show('quiz');updateQuizTabs();step(0);
