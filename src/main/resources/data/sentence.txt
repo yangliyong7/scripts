@@ -191,7 +191,6 @@ audition: She planned to audition for the lead role in the new musical drama.
 augmented: The hospital has augmented capacity to handle more patients during the flu season.
 aura: There is an aura of peace and quiet around the old temple.
 authentic: This restaurant serves authentic Thai food cooked by local chefs.
-authenticity: Specialists examined the painting to prove the authenticity of this ancient artwork.
 authority: The manager has authority over all staff in this department.
 avalanche: The star received an avalanche of messages after she posted the short video online.
 aversion: Many people have an aversion to spiders and will avoid them.
@@ -784,7 +783,6 @@ cowboy: He bought a leather cowboy hat as a souvenir on his trip to Texas.
 coyote: At night while camping in the desert, we heard the eerie howl of coyotes in the distance.
 crack: We cracked open some walnuts and shared them on the picnic blanket.
 cracker: She packed a packet of crackers for the hiking trip.
-crackerjack: The firm hired a crackerjack team of data analysts to tackle the problem.
 cracking: The cracking of the walls was caused by long-term dampness.
 crackpot: Many online videos promote crackpot theories about ancient civilisations.
 cradle: China is the cradle of oriental civilization.
@@ -2248,7 +2246,6 @@ newt: The great crested newt is a protected amphibian famous for its capacity to
 nibble: Water beetles may nibble on the eggs of the great crested newt.
 nickel: Nickel alloy resists corrosion and extreme heat, making it essential for aircraft engine components.
 niece: Her teenage niece is passionate about environmental protection and often takes part in beach clean‑ups.
-nifty: This a nifty little gadget that measures water temperature instantly.
 nightclub: Many young locals choose to go to a nightclub at weekends as a way to release stress after busy working days.
 nightmare: Coordinating transport and accommodation for thousands of festival visitors turned into a logistical nightmare.
 nightstand: The witness said the keys were left on the nightstand rather than on the desk.

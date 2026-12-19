@@ -724,6 +724,7 @@ comely: The portrait shows a comely young woman in a blue dress.
 comet: Halley's comet returns to the inner solar system roughly every seventy-six years.
 comfort: Learning a new language requires stepping outside your comfort zone.
 commemorate: The city held a ceremony to commemorate the anniversary of the earthquake.
+commend: The reports commend her bravery.
 commensurate: Salaries should be commensurate with experience and qualifications.
 commentary: Experts provided commentary on the government's new education policy.
 commerce: E-commerce has transformed the way consumers shop for everyday products.
@@ -829,6 +830,7 @@ contemporary: In contemporary society, the line between work and personal life i
 contend: Economists contend that investment in public transport yields long-term economic returns.
 contender: She is a strong contender for this year's innovation prize.
 content: Sunflower margarine has the same fat content as butter.
+contentious: Sanctions are expected to be among the most contentious issues.
 contestant: Each contestant had sixty seconds to answer the quiz question.
 contestation: What that does is take these decisions out of the space of democratic contestation.
 contiguous: England is contiguous with Wales.
@@ -1731,6 +1733,7 @@ grumpy: Many people feel grumpy if they fail to get enough uninterrupted sleep.
 guarded: The spokeswoman gave a guarded response to reporters.
 guardrail: A sturdy roadside guardrail prevented the vehicle from falling down the slope.
 guava: Vendors at the local market sell ripe fresh guava alongside other tropical produce.
+guerrilla: The rival guerrilla groups had agreed to stop fighting and settle their differences peaceably.
 guild: The craft guild set strict standards for the quality of handmade goods.
 guile: The antagonist was full of guile and manipulated others for personal gain.
 guillotine: During the revolution, many prisoners were executed by guillotine.
@@ -2655,6 +2658,7 @@ palatial: The palatial station hall dwarfs its modest train traffic.
 pallid: The pallid leaves signalled that the seedlings lacked iron.
 palm: Date palms line the oasis road.
 pamper: Spa weekends pamper tired bodies and busy minds.
+panacea: Trade is not a panacea for the world’s economic or social ills.
 panache: She answered the hostile interview panel with unexpected panache.
 pancreatic: Pancreatic cancer remains one of the hardest to treat.
 pandemonium: Pandemonium erupted when the gates opened earlier than announced.
@@ -3792,7 +3796,6 @@ toner: Replace the printer toner before the quarterly report.
 tonic: The coastal walk proved a real tonic for the tired team.
 tonne: The crane lifts a tonne of steel in one pass.
 topsoil: Rich topsoil washed away, leaving bare subsoil.
-topnotch: The hotel's topnotch breakfast justifies the price.
 topple: High winds toppled the crane onto the ring road.
 torpedo: The submarine fired a torpedo during exercises.
 torrent: A torrent of rain flooded the underpass in minutes.
