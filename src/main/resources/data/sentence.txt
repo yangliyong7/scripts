@@ -1080,7 +1080,6 @@ duck: When I first tried snowboarding, I took to it like a duck to water.
 duct: The air is circulated through long air ducts inside the building.
 dude: Dude, that was an amazing goal!
 dull: Many students find traditional lectures dull and fail to concentrate.
-dullness: Automation may reduce the dullness of repetitive factory work, but it also threatens jobs.
 dumb: When my boss asked who broke the printer, everyone played dumb.
 dummy: We did a dummy run before the actual launch to check for problems.
 dump: She dumped him after he forgot her birthday again.
@@ -1713,7 +1712,6 @@ illuminates: The links between climate change and food insecurity are illuminate
 illusion: This painting creates an optical illusion that tricks our eyes.
 illustrate: The researcher uses real‑life cases to illustrate his argument.
 illustration: Many cities face housing shortages. Tokyo serves as a good illustration.
-imbecile: It was an imbecile decision to ignore the evidence.
 immeasurable: Traditional cultural heritage carries immeasurable value for future generations.
 immense: Many young workers face immense pressure from heavy workloads.
 imminent: If the dam continues to crack, the local residents will face imminent danger.

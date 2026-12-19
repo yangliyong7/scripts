@@ -222,6 +222,7 @@ anticipate: In anticipation of the widely anticipated launch, stores increased t
 anticipatory: Anticipatory measures taken before the flood saved hundreds of homes from damage.
 antidote: Regular exercise is an antidote to mental fatigue.
 antigen: Researchers developed a new vaccine that delivers a viral antigen to trigger an immune response.
+antioxidant: Lycopene is a powerful antioxidant capable of mopping up the harmful molecules linked to cancer.
 antipathy: His antipathy toward modern architecture softened after visiting the award-winning library.
 antiquity: In antiquity, olive oil was used not only for cooking but also for lighting and perfume.
 antiseptic: Clean the wound and apply antiseptic before covering it.
@@ -1635,6 +1636,7 @@ gadget: Many students rely on electronic gadgets such as tablets and wireless he
 gaffe: During the job interview, he made a gaffe by accidentally criticising a company that turned out to be the interviewer's former employer.
 gage: In medieval times, a knight might throw down the gage to challenge another knight to combat.
 gait: The physiotherapist examined the patient's walking gait to identify possible problems with balance and coordination.
+gallbladder: Complications from gallbladder surgery can sometimes be diagnosed and treated with ERCP.
 gallery: The city opened a new art gallery to showcase contemporary paintings and encourage more young people to appreciate art.
 gallows: Emergency workers sometimes use gallows humour to cope with the emotional stress of dealing with life-threatening situations.
 gander: Could you take a gander at my code when you have a moment? I can't figure out why the application keeps crashing.
