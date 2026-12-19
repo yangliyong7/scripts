@@ -1778,7 +1778,18 @@ document.addEventListener('visibilitychange', function(){
 
 /* ============ TTS (有道真人发音 /api/pronounce，浏览器 TTS 兜底) ============ */
 var TTS={ voice:null, ready:false, audio:null, token:0, session:0, playing:null,
-  accent:(function(){try{var v=localStorage.getItem('mx_accent');return v==='uk'?'uk':'us';}catch(e){return 'us';}})() };
+  accent:(function(){
+    /* 优先级：地址栏 ?lang=en/?lang=uk/?lang=en-gb 或 ?accent=uk  >  localStorage > 默认 us */
+    try{
+      var m=String(location.search||'').match(/[?&](?:lang|accent)=([^&]*)/i);
+      if(m){
+        var v=decodeURIComponent(m[1]).trim().toLowerCase();
+        if(v==='en'||v==='uk'||v==='en-gb'||v==='en_gb'||v==='gb') return 'uk';
+        if(v==='us'||v==='en-us'||v==='en_us') return 'us';
+      }
+    }catch(e){}
+    try{var lv=localStorage.getItem('mx_accent');return lv==='uk'?'uk':'us';}catch(e){return 'us';}
+  })() };
 function ttsAccent(){ return TTS.accent==='uk' ? 'uk' : 'us'; }
 function ttsPronounType(){ return TTS.accent==='uk' ? 1 : 2; }
 function ttsSupported(){ return (typeof window!=='undefined') && ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window); }

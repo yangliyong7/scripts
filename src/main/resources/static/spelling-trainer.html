@@ -383,7 +383,8 @@ function carouselStop(){if(S.carouselTimer){clearInterval(S.carouselTimer);S.car
 var tiers=(function(){var g={};for(var i=0;i<DATA.length;i++){var L=DATA[i][0].length;var k=L<=4?'3-4':(L<=6?'5-6':(L<=8?'7-8':(L<=10?'9-10':(L<=12?'11-12':'13+'))));(g[k]=g[k]||[]).push(i);}var o=['3-4','5-6','7-8','9-10','11-12','13+'];var r=[];for(var k=0;k<o.length;k++){if(g[o[k]])r.push([o[k],g[o[k]]]);}return r;})();
 
 /* ---------- state ---------- */
-var S={mode:'audioImage',range:'all',size:20,lenTier:0,accent:store.get('mx_accent','us'),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
+var URL_ACCENT=(function(){try{var m=String(location.search||'').match(/[?&](?:lang|accent)=([^&]*)/i);if(m){var v=decodeURIComponent(m[1]).trim().toLowerCase();if(v==='en'||v==='uk'||v==='en-gb'||v==='en_gb'||v==='gb')return 'uk';if(v==='us'||v==='en-us'||v==='en_us')return 'us';}}catch(e){}return '';})();
+var S={mode:'audioImage',range:'all',size:20,lenTier:0,accent:(URL_ACCENT||store.get('mx_accent','us')),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
 
 /* ---------- load sentences ---------- */
 (function(){try{var arr=window.VOCAB_SENTENCES||[];for(var i=0;i<arr.length;i++){if(arr[i].word&&arr[i].sentence)S.sentences[String(arr[i].word).toLowerCase()]=arr[i].sentence;}}catch(e){}})();
