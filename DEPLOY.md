@@ -210,3 +210,16 @@ Spring Boot 提供的静态资源，来自 `target/scripts-0.1.0.jar` 里的 `BO
 | admin.easybuyvip.com | jar 内 BOOT-INF/classes/static/ | `sh tools/restart_scripts.sh`（= mvnw package + systemctl restart） |
 
 结论：**改了 js/data.js、*.html 后要两个都跑一遍**，否则 admin 站还是旧内容。
+
+### 9. mysql 与 data.js 的同步（别忘了）
+
+`vocabulary.vocab_word` 表是 data.js 的投影（dashboard 的 `/api/vocab/all` 读的就是它）。
+**`tools/deploy_vocab.sh` 不会自动跑 sync_mysql**，改完 data.js 要手动：
+
+```bash
+python3 tools/sync_mysql.py --check     # 看差异
+python3 tools/sync_mysql.py             # 增量写入（新增/更新）
+python3 tools/sync_mysql.py --prune     # 顺带删掉 data.js 里已不存在的词
+```
+
+不跑的话：admin/dashboard 后端接口（/api/vocab/*）会继续返回旧词（比如已删的 authenticity）。
