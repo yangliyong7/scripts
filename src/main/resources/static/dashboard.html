@@ -1794,7 +1794,7 @@ function ttsAudio(){
   }
   return TTS.audio;
 }
-/* 有道发音源：单词语音走 /api/pronounce，整句走浏览器 TTS */
+/* 浏览器 TTS 兜底（有道接口拿不到时的最后手段） */
 function ttsSpeakWeird(text, rate){
   if(!ttsSupported()) return false;
   try{
@@ -1806,24 +1806,50 @@ function ttsSpeakWeird(text, rate){
     return true;
   }catch(e){ console.error('speak failed', e); return false; }
 }
+/* 播放一段有道发音（/api/pronounce/...），结束/失败回调 */
+function ttsPlayOne(url, onEnd, onFail){
+  var a=ttsAudio();
+  var fin=false;
+  function done(ok){
+    if(fin) return; fin=true;
+    try{ a.onended=null; a.onerror=null; }catch(e){}
+    if(ok){ if(onEnd) onEnd(); } else { if(onFail) onFail(); }
+  }
+  a.onended=function(){ done(true); };
+  a.onerror=function(){ done(false); };
+  a.src=url;
+  TTS.playing='api';
+  var p=a.play();
+  if(p && p.catch) p.catch(function(){ done(false); });
+}
+/* 分段朗读：先问后端拿可播放片段列表（有道对整句经常 500，后端拆段），再依次播放 */
+function ttsSpeakParts(text, onDone, onFail){
+  var w=String(text||'').trim();
+  if(!w){ if(onDone) onDone(); return; }
+  if(!window.fetch){ onFail(); return; }
+  var sess=++TTS.session;
+  fetch('/api/pronounce/parts?type=2&text='+encodeURIComponent(w))
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(arr){
+      if(sess!==TTS.session) return;            /* 已被新的播放/停止打断 */
+      if(!arr || !arr.length){ onFail(); return; }
+      var i=0;
+      function next(){
+        if(sess!==TTS.session) return;
+        if(i>=arr.length){ TTS.playing=null; if(onDone) onDone(); return; }
+        ttsPlayOne(arr[i++], function(){ setTimeout(next, 60); }, function(){ if(sess===TTS.session){ TTS.playing=null; if(onFail) onFail(); } });
+      }
+      next();
+    })
+    .catch(function(){ if(sess===TTS.session){ TTS.playing=null; onFail(); } });
+}
+/* 朗读：统一走有道（分段），全失败才退回浏览器 TTS */
 function speak(text, rate){
   var w=String(text==null?'':text).trim();
   if(!w) return;
   if(TTS.playing){ ttsStop(); }
-  /* 纯单词/短词：走有道真人发音；含空格或特殊字符的整句：退回浏览器 TTS */
-  if(/^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length<=40){
-    var my=++TTS.token;
-    var a=ttsAudio();
-    a.onerror=function(){ if(my!==TTS.token) return; TTS.playing=null; ttsSpeakWeird(w, rate); };
-    a.onended=function(){ if(my!==TTS.token) return; TTS.playing=null; };
-    a.src='/api/pronounce/'+encodeURIComponent(w)+'?type=2';
-    TTS.playing='api';
-    var p=a.play();
-    if(p && p.catch) p.catch(function(){ if(my!==TTS.token) return; TTS.playing=null; ttsSpeakWeird(w, rate); });
-    return;
-  }
-  TTS.playing='tts';
-  ttsSpeakWeird(w, rate);
+  TTS.playing='api';
+  ttsSpeakParts(w, function(){ TTS.playing=null; }, function(){ TTS.playing='tts'; ttsSpeakWeird(w, rate); });
 }
 function speakSeq(texts, rate){
   var list=(texts||[]).map(function(t){ return String(t==null?'':t).trim(); }).filter(Boolean);
@@ -1835,27 +1861,20 @@ function speakSeq(texts, rate){
     if(my!==TTS.session) return;      /* 被新播放/停止打断 */
     if(idx>=list.length){ TTS.playing=null; return; }
     var w=list[idx++];
-    if(/^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length<=40){
-      var a=ttsAudio();
-      var tk=++TTS.token;
-      a.onended=function(){ if(tk!==TTS.token || my!==TTS.session) return; setTimeout(next, 120); };
-      a.onerror=function(){ if(tk!==TTS.token || my!==TTS.session) return; next(); };
-      a.src='/api/pronounce/'+encodeURIComponent(w)+'?type=2';
-      TTS.playing='api';
-      var p=a.play();
-      if(p && p.catch) p.catch(function(){ if(tk!==TTS.token || my!==TTS.session) return; next(); });
-    } else {
-      TTS.playing='tts';
-      if(ttsSpeakWeird(w, rate)) setTimeout(next, Math.min(4000, 500+w.length*70));
-      else next();
-    }
+    TTS.playing='api';
+    ttsSpeakParts(w, function(){ if(my!==TTS.session) return; setTimeout(next, 120); },
+                     function(){ if(my!==TTS.session) return;
+                       TTS.playing='tts';
+                       if(ttsSpeakWeird(w, rate)) setTimeout(next, Math.min(4000, 500+w.length*70));
+                       else next();
+                     });
   }
   next();
 }
 function ttsStop(){
   ++TTS.token; ++TTS.session;   /* 打断 speak / speakSeq 的后续回调 */
   TTS.playing=null;
-  try{ if(TTS.audio) TTS.audio.pause(); }catch(e){}
+  try{ if(TTS.audio){ TTS.audio.onended=null; TTS.audio.onerror=null; TTS.audio.pause(); } }catch(e){}
   try{ if(ttsSupported()) window.speechSynthesis.cancel(); }catch(e){}
 }
 function ttsIsSpeaking(){

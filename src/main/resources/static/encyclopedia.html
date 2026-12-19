@@ -1318,34 +1318,37 @@ body{
     }
   }
 
-  /* 有道发音：/api/pronounce/<word>?type=1(英音)/2(美音) 返回 audio/mpeg */
+  /* 有道发音：/api/pronounce/<word>?type=1(英音)/2(美音) 返回 audio/mpeg。
+     整句例句在有道侧经常 500，后端 /api/pronounce/parts 会拆成可播放片段列表，
+     这里依次串联播放；全失败才退回浏览器 TTS。 */
   function play(entry, word){
     stopCurrent();
     var my = ++token;
     setSpeaking(entry, true);
 
-    if(!audio){
-      audio = new Audio();
-      audio.preload = 'auto';
-    }
-    audio.onended = function(){
-      if(my !== token) return;
-      setSpeaking(entry, false);
-    };
-    audio.onerror = function(){
-      if(my !== token) return;
-      setSpeaking(entry, false);
-      fallbackSpeak(word);
-    };
-    audio.src = '/api/pronounce/' + encodeURIComponent(word) + '?type=' + PRON_TYPE;
-    var p = audio.play();
-    if(p && p.catch){
-      p.catch(function(){
+    function finish(){ if(my === token) setSpeaking(entry, false); }
+    function fail(){ if(my !== token) return; setSpeaking(entry, false); fallbackSpeak(word); }
+
+    fetch('/api/pronounce/parts?type=' + PRON_TYPE + '&text=' + encodeURIComponent(word))
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(arr){
         if(my !== token) return;
-        setSpeaking(entry, false);
-        fallbackSpeak(word);
-      });
-    }
+        if(!arr || !arr.length){ fail(); return; }
+        var i = 0;
+        function next(){
+          if(my !== token) return;
+          if(i >= arr.length){ finish(); return; }
+          var src = arr[i++];
+          if(!audio){ audio = new Audio(); audio.preload = 'auto'; }
+          audio.onended = function(){ setTimeout(next, 60); };
+          audio.onerror = function(){ fail(); };
+          audio.src = src;
+          var p = audio.play();
+          if(p && p.catch) p.catch(function(){ fail(); });
+        }
+        next();
+      })
+      .catch(function(){ fail(); });
   }
 
   /* 后端不可用时的兜底：浏览器自带 TTS */
