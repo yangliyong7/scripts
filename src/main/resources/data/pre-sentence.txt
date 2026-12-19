@@ -548,6 +548,7 @@ caramel: The dessert was drizzled with warm caramel sauce and topped with sea sa
 carapace: The turtle’s carapace is made of bone covered by hard scales called scutes.
 caravan: A vehicle I would really like to have is a camper van—an old van converted so you can sleep and cook in it .
 carbohydrate: Complex carbohydrates such as whole grains and vegetables release energy more slowly than simple sugars.
+cardamom: Arab tea, called karak, has cardamom, ginger, milk and sugar.
 cardiac: He went into cardiac arrest and was brought back to life immediately after the initial shock.
 cardinal: The cardinal rule of academic writing is to cite every source you use.
 caregiver: He became a full-time caregiver for his elderly mother after she had a stroke.
@@ -1430,6 +1431,7 @@ expedition: The research expedition sailed to the remote polar region to collect
 expel: The school may expel students who bring weapons on campus.
 expend: Many animals expend large amounts of energy during mating displays, which increases their risk of hunger and predation.
 expenditure: Public expenditure on education and healthcare is widely seen as an investment in long‑term social development.
+explicate: We shall have to explicate its basic assumptions before we can assess its implications.
 explicitly: The report explicitly states that poverty is one of the main barriers to equal access to secondary education.
 explode: The crowd’s quiet protest exploded into unrest after security forces moved in.
 exploitation: Strict labour laws aim to stop the exploitation of low‑paid migrant workers by dishonest employers.
@@ -1913,6 +1915,7 @@ impersonate: Fraudsters may impersonate public officials to extract confidential
 impersonation: Sophisticated digital tools have greatly lowered the barrier to successful identity impersonation across online platforms.
 impetuous: Regret often follows impetuous decisions made amid heightened emotional distress.
 impetus: Growing public concern over carbon emissions provided the impetus for sweeping legislative reform.
+implicate: The results implicate poor hygiene as one cause of the outbreak.
 implication: The widespread adoption of automated labour carries far‑reaching implications for the future structure of the job market.
 imply: Silence in such formal negotiations cannot reasonably be taken to imply consent to the proposed terms.
 importune: Campaign representatives were warned not to importune residents repeatedly for donations at their doorsteps.
@@ -3871,6 +3874,7 @@ typo: One typo changed the delivery address entirely.
 tyrannical: The tyrannical supervisor banned all leave during product launches.
 tyranny: Digital tyranny tracks every click we make.
 ugly: The pipeline dispute turned ugly in court.
+ulcer: The ulcer had been troubling her for several years.
 ulna: The ulna runs parallel to the radius in the forearm.
 ulterior: He had an ulterior motive for volunteering.
 ultraviolet: Ultraviolet index peaks at midday in summer.

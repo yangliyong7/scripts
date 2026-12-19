@@ -1295,7 +1295,6 @@ figure of speech: The writer uses this figure of speech to make his description 
 filet: Filet mignon is cut from the tenderest part of beef and is popular in western restaurants.
 filial: Filial piety is a core traditional value in many East Asian cultures.
 filth: Disease spreads quickly because of the filth in slums.
-filthier: The back alley became filthier after heavy rain, with rubbish floating in the puddles.
 filthy: The report showed that some migrant workers lived in filthy conditions without clean running water.
 filtration: The report showed that some migrant workers lived in filthy conditions without clean running water.
 fin: The shark’s sharp dorsal fin sticks out above the water as it swims near the surface.
@@ -2229,7 +2228,6 @@ nausea: A wave of nausea washed over me after I ate the unripe banana.
 nauseous: Many passengers began to feel nauseous as the small boat rocked violently on rough waves.
 navigable: The river remains navigable year‑round, allowing cargo barges to transport grain to inland market towns.
 navy: She chose a formal jacket in deep navy blue, which suited the professional conference setting.
-neaf: “Give me your neaf,” the fairy said, reaching out her small hand.
 neat: Engineers found a neat solution to reduce energy waste without rebuilding the whole system.
 nectar: The nectar gland secretes sweet liquid to attract pollinators such as butterflies and hummingbirds.
 nectarine: I picked a ripe nectarine from the fruit stall, and it was juicier than an apple.
@@ -2988,7 +2986,6 @@ scenery: The train passed through stunning mountain scenery.
 scent: The air was filled with the scent of fresh roses.
 schematic: The schematic diagram illustrates how the heating system circulates water.
 scheme: The government launched a new scheme to help young people find work.
-schmutz: There is a little schmutz on the phone screen.
 scholarship: She won a scholarship to study engineering at the university.
 scissors: She used a sharp pair of scissors to cut the paper.
 scoff: Some people scoff at the idea that individuals can help fight climate change.
@@ -3260,7 +3257,6 @@ spontaneous: This spontaneous reaction releases heat and does not need external 
 spook: The cat was spooked by the thunder and hid under the sofa.
 spooky: Legends say the spooky house has been empty for a hundred years.
 spotless: The researcher had a spotless record of ethical practice in fieldwork.
-spotless white: The cloth was spotless white before the chemical spill.
 spout: The whale can spout water high into the air when it surfaces to breathe.
 sprain: She slipped and sprained her ankle while jogging.
 spray: She uses hair spray to keep her hairstyle in place.
