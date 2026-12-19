@@ -310,6 +310,13 @@ body.dash-collapsed .side-expand-tab { display:flex; }
     </ul>
     <ul class="layui-nav layui-layout-right">
       <li class="layui-nav-item" id="topStats" style="pointer-events:none"></li>
+      <li class="layui-nav-item" id="accentNav">
+        <a href="javascript:;" title="朗读口音"><i class="layui-icon layui-icon-speaker"></i> <span id="accentLabel">美音</span></a>
+        <dl class="layui-nav-child">
+          <dd><a href="javascript:;" data-accent="us">美音（默认）</a></dd>
+          <dd><a href="javascript:;" data-accent="uk">英音</a></dd>
+        </dl>
+      </li>
     </ul>
   </div>
 
@@ -1770,7 +1777,10 @@ document.addEventListener('visibilitychange', function(){
 });
 
 /* ============ TTS (有道真人发音 /api/pronounce，浏览器 TTS 兜底) ============ */
-var TTS={ voice:null, ready:false, audio:null, token:0, session:0, playing:null };
+var TTS={ voice:null, ready:false, audio:null, token:0, session:0, playing:null,
+  accent:(function(){try{var v=localStorage.getItem('mx_accent');return v==='uk'?'uk':'us';}catch(e){return 'us';}})() };
+function ttsAccent(){ return TTS.accent==='uk' ? 'uk' : 'us'; }
+function ttsPronounType(){ return TTS.accent==='uk' ? 1 : 2; }
 function ttsSupported(){ return (typeof window!=='undefined') && ('speechSynthesis' in window) && ('SpeechSynthesisUtterance' in window); }
 function ttsInit(){
   if(!ttsSupported()) return;
@@ -1827,7 +1837,7 @@ function ttsSpeakText(text, onDone, onFail){
   var w=String(text||'').trim();
   if(!w){ if(onDone) onDone(); return; }
   var sess=++TTS.session;
-  ttsPlayOne('/api/tts?text='+encodeURIComponent(w), function(){ if(sess===TTS.session && onDone) onDone(); },
+  ttsPlayOne('/api/tts?text='+encodeURIComponent(w)+'&accent='+ttsAccent(), function(){ if(sess===TTS.session && onDone) onDone(); },
     function(){ if(sess===TTS.session && onFail) onFail(); });
 }
 function speak(text, rate){
@@ -1837,7 +1847,7 @@ function speak(text, rate){
   TTS.playing='api';
   var isWord=/^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length<=40;
   if(isWord){
-    ttsPlayOne('/api/pronounce/'+encodeURIComponent(w)+'?type=2',
+    ttsPlayOne('/api/pronounce/'+encodeURIComponent(w)+'?type='+ttsPronounType(),
       function(){ TTS.playing=null; },
       function(){ TTS.playing='tts'; ttsSpeakWeird(w, rate); });
   } else {
@@ -1862,7 +1872,7 @@ function speakSeq(texts, rate){
       if(ttsSpeakWeird(w, rate)) setTimeout(next, Math.min(4000, 500+w.length*70));
       else next();
     };
-    if(isWord) ttsPlayOne('/api/pronounce/'+encodeURIComponent(w)+'?type=2', ok, bad);
+    if(isWord) ttsPlayOne('/api/pronounce/'+encodeURIComponent(w)+'?type='+ttsPronounType(), ok, bad);
     else ttsSpeakText(w, ok, bad);
   }
   next();
@@ -1895,6 +1905,25 @@ document.addEventListener('click', function(e){
   setTimeout(function(){ btn.classList.remove('speaking'); }, Math.min(4000, 400+String(txt).length*70));
 });
 ttsInit();
+/* 发音口音切换：写入 localStorage + 刷新顶栏文案 */
+(function(){
+  function sync(){
+    var el=document.getElementById('accentLabel');
+    if(el) el.textContent = ttsAccent()==='uk' ? '英音' : '美音';
+    var nav=document.getElementById('accentNav');
+    if(nav){ var ds=nav.querySelectorAll('[data-accent]'); for(var i=0;i<ds.length;i++) ds[i].style.fontWeight = ds[i].dataset.accent===ttsAccent() ? '700' : '400'; }
+  }
+  document.addEventListener('click', function(e){
+    var a=e.target.closest && e.target.closest('#accentNav [data-accent]');
+    if(!a) return;
+    e.preventDefault();
+    TTS.accent = a.dataset.accent==='uk' ? 'uk' : 'us';
+    try{ localStorage.setItem('mx_accent', TTS.accent); }catch(err){}
+    sync();
+    if(typeof ttsStop==='function') ttsStop();
+  });
+  sync();
+})();
 
 /* ============ Practice: example-sentence cloze ============ */
 var PZ={ pool:[], collocPool:[], cur:null, mode:'type', target:'colloc', locked:false, bound:false, answered:false,

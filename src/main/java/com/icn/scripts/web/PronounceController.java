@@ -96,7 +96,8 @@ public class PronounceController {
     /** 整句朗读：转发到本地 Kokoro TTS（一次合成整句，非逐词拼接）。 */
     @GetMapping("/api/tts")
     public ResponseEntity<?> tts(@RequestParam("text") String text,
-                                 @RequestParam(value = "voice", defaultValue = "af_heart") String voice,
+                                 @RequestParam(value = "accent", defaultValue = "us") String accent,
+                                 @RequestParam(value = "voice", defaultValue = "") String voice,
                                  @RequestParam(value = "speed", defaultValue = "1.0") String speed) {
         String t = text == null ? "" : text.trim();
         if (t.isEmpty() || t.indexOf('\n') >= 0) {
@@ -105,7 +106,12 @@ public class PronounceController {
                     .body("{\"error\":\"bad text\"}");
         }
         if (t.length() > MAX_TTS_LEN) t = t.substring(0, MAX_TTS_LEN);
-        String v = voice == null || voice.isBlank() ? "af_heart" : voice.replaceAll("[^A-Za-z0-9_]", "");
+        // accent=us(默认)/uk；显式 voice 可覆盖（bf_*/bm_* 自动英音音素化）
+        String acc = accent == null ? "us" : accent.trim().toLowerCase();
+        boolean uk = acc.equals("uk") || acc.equals("en-gb") || acc.equals("en_gb") || acc.equals("gb");
+        String v = voice == null || voice.isBlank()
+                ? (uk ? "bf_emma" : "af_heart")
+                : voice.replaceAll("[^A-Za-z0-9_]", "");
         String sp = speed == null || speed.isBlank() ? "1.0" : speed.replaceAll("[^0-9.]", "");
 
         String key = "tts:" + v + ":" + sp + ":" + t.toLowerCase();
@@ -116,7 +122,7 @@ public class PronounceController {
 
         try {
             String url = KOKORO_URL + URLEncoder.encode(t, StandardCharsets.UTF_8)
-                    + "&voice=" + v + "&speed=" + sp;
+                    + "&voice=" + v + (uk ? "&accent=uk" : "&accent=us") + "&speed=" + sp;
             HttpRequest req = HttpRequest.newBuilder(URI.create(url))
                     .GET()
                     .timeout(Duration.ofSeconds(90))

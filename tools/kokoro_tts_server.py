@@ -9,8 +9,10 @@
   python3 tools/kokoro_tts_server.py [--port 8099] [--voice af_heart] [--speed 1.0]
 
 接口:
-  GET /tts?text=<urlencoded>&voice=af_heart&speed=1.0
+  GET /tts?text=<urlencoded>[&accent=us|uk][&voice=...][&speed=1.0]
       -> 200 audio/mpeg （整句一次合成；磁盘缓存命中时是毫秒级）
+      accent=us 用美音音色 af_heart（默认），uk 用英音 bf_emma；
+      也可显式传 voice 覆盖（bf_*/bm_* 自动按 en-gb 音素化，af_*/am_* 按 en-us）
   GET /health -> {"ok":true,"ready":true}
 """
 import argparse
@@ -29,7 +31,8 @@ MODEL_DIR = os.path.join(BASE, "models", "kokoro")
 MODEL = os.path.join(MODEL_DIR, "kokoro-v1.0.fp16.onnx")
 VOICES = os.path.join(MODEL_DIR, "voices.bin")
 CACHE_DIR = os.environ.get("KOKORO_CACHE_DIR", "/var/www/vocab/audio")
-DEFAULT_VOICE = "af_heart"
+DEFAULT_VOICE = "af_heart"          # 美音女声（默认）
+DEFAULT_VOICE_UK = "bf_emma"        # 英音女声
 MAX_TEXT = 400
 
 _model = None
@@ -52,22 +55,36 @@ def get_model():
     return _model
 
 
-def cache_path(text, voice, speed):
-    key = "%s|%.2f|%s" % (voice, float(speed), text)
+def lang_for(voice):
+    """voice 前缀决定口音：bf_/bm_ = 英音(en-gb)，af_/am_ = 美音(en-us)。"""
+    v = (voice or "").lower()
+    return "en-gb" if v.startswith(("bf_", "bm_")) else "en-us"
+
+
+def resolve_voice(voice, accent):
+    """accent=uk -> 英音音色；否则美音。传了具体 voice 就用它。"""
+    if voice:
+        return voice
+    a = (accent or "").lower()
+    return DEFAULT_VOICE_UK if a in ("uk", "en-gb", "en_gb", "gb") else DEFAULT_VOICE
+
+
+def cache_path(text, voice, speed, lang):
+    key = "%s|%s|%.2f|%s" % (voice, lang, float(speed), text)
     h = hashlib.sha1(key.encode("utf-8")).hexdigest()
     return os.path.join(CACHE_DIR, h + ".mp3"), h
 
 
-def synth_mp3(text, voice, speed):
+def synth_mp3(text, voice, speed, lang):
     """合成整句 -> mp3 bytes（带磁盘缓存）。"""
     speed = float(speed)
-    path, h = cache_path(text, voice, speed)
+    path, h = cache_path(text, voice, speed, lang)
     if os.path.exists(path) and os.path.getsize(path) > 200:
         with open(path, "rb") as f:
             return f.read(), True
 
     k = get_model()
-    audio, sr = k.create(text, voice=voice, speed=float(speed), lang="en-us")
+    audio, sr = k.create(text, voice=voice, speed=float(speed), lang=lang)
     if audio is None or len(audio) == 0:
         raise RuntimeError("empty audio")
 
@@ -126,7 +143,9 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/tts":
             qs = parse_qs(u.query)
             text = (qs.get("text") or [""])[0].strip()
-            voice = (qs.get("voice") or [DEFAULT_VOICE])[0]
+            accent = (qs.get("accent") or [""])[0]
+            raw_voice = (qs.get("voice") or [""])[0].strip()
+            voice = resolve_voice(raw_voice, accent)
             try:
                 speed = float((qs.get("speed") or ["1.0"])[0])
             except ValueError:
@@ -136,14 +155,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(400, "application/json", b'{"error":"missing text"}')
             if len(text) > MAX_TEXT:
                 text = text[:MAX_TEXT]
+            lang = lang_for(voice)
             t0 = time.time()
             try:
-                mp3, hit = synth_mp3(text, voice, speed)
+                mp3, hit = synth_mp3(text, voice, speed, lang)
             except Exception as e:
                 log("synth failed:", e)
                 return self._send(500, "application/json",
                                   json.dumps({"error": str(e)[:200]}).encode())
-            log("tts %.1fs %s %s" % (time.time() - t0, "HIT" if hit else "gen", text[:48]))
+            log("tts %.1fs %s %s [%s/%s]" % (time.time() - t0, "HIT" if hit else "gen", text[:48], voice, lang))
             return self._send(200, "audio/mpeg", mp3)
 
         self._send(404, "application/json", b'{"error":"not found"}')

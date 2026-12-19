@@ -1335,7 +1335,7 @@ body{
     var isWord = /^[A-Za-z][A-Za-z' -]*$/.test(w) && w.length <= 40;
     audio.src = isWord
       ? '/api/pronounce/' + encodeURIComponent(w) + '?type=' + PRON_TYPE
-      : '/api/tts?text=' + encodeURIComponent(w);
+      : '/api/tts?text=' + encodeURIComponent(w) + '&accent=' + (PRON_TYPE === 1 ? 'uk' : 'us');
     var p = audio.play();
     if(p && p.catch){
       p.catch(function(){ fail(); });

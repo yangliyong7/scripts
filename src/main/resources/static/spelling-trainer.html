@@ -221,6 +221,11 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
       <button class="opt-btn on" data-mode="audioImage">图像 + 听音</button>
       <button class="opt-btn" data-mode="audio">听音拼写</button>
     </div>
+    <div class="field-label">发音口音</div>
+    <div class="opt-row" id="accentSeg">
+      <button class="opt-btn on" data-accent="us">美音</button>
+      <button class="opt-btn" data-accent="uk">英音</button>
+    </div>
     <div class="field-label">词库范围</div>
     <div class="opt-row" id="rangeSeg">
       <button class="opt-btn on" data-range="all">全部词汇</button>
@@ -350,8 +355,8 @@ if(typeof window!=='undefined'&&'speechSynthesis' in window){primeVoices();if(wi
 function makeUtterance(word){var u=new SpeechSynthesisUtterance(word);u.lang='en-US';u.rate=0.95;u.pitch=1;u.volume=1;var v=pickEnglishVoice();if(v){u.voice=v;u.lang=v.lang||'en-US';}return u;}
 /* 朗读：单词走有道词典音（/api/pronounce），整句走本地 Kokoro TTS（/api/tts，一次合成整句） */
 var pronounceAudio=null;
-function youdaoUrl(text){return '/api/pronounce/'+encodeURIComponent(String(text||''))+'?type=2';}
-function ttsUrl(text){return '/api/tts?text='+encodeURIComponent(String(text||''));}
+function youdaoUrl(text){return '/api/pronounce/'+encodeURIComponent(String(text||''))+'?type='+(S.accent==='uk'?1:2);}
+function ttsUrl(text){return '/api/tts?text='+encodeURIComponent(String(text||''))+'&accent='+(S.accent==='uk'?'uk':'us');}
 function stopPronounceAudio(){try{if(pronounceAudio){pronounceAudio.onended=null;pronounceAudio.onerror=null;pronounceAudio.pause();pronounceAudio=null;}}catch(e){}}
 /* 通用：播放一个音频 URL，结束/失败回调 */
 function playAudioUrl(url,onDone,onFail){var a=null;try{a=new Audio();a.preload='auto';}catch(e){if(onFail)onFail();return;}var fin=false;function end(ok){if(fin)return;fin=true;try{a.onended=null;a.onerror=null;}catch(e){}if(ok){if(onDone)onDone();}else{if(onFail)onFail();}}a.onended=function(){end(true);};a.onerror=function(){end(false);};a.src=url;var p=a.play();if(p&&p.catch){p.catch(function(){end(false);});}pronounceAudio=a;}
@@ -378,7 +383,7 @@ function carouselStop(){if(S.carouselTimer){clearInterval(S.carouselTimer);S.car
 var tiers=(function(){var g={};for(var i=0;i<DATA.length;i++){var L=DATA[i][0].length;var k=L<=4?'3-4':(L<=6?'5-6':(L<=8?'7-8':(L<=10?'9-10':(L<=12?'11-12':'13+'))));(g[k]=g[k]||[]).push(i);}var o=['3-4','5-6','7-8','9-10','11-12','13+'];var r=[];for(var k=0;k<o.length;k++){if(g[o[k]])r.push([o[k],g[o[k]]]);}return r;})();
 
 /* ---------- state ---------- */
-var S={mode:'audioImage',range:'all',size:20,lenTier:0,queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
+var S={mode:'audioImage',range:'all',size:20,lenTier:0,accent:store.get('mx_accent','us'),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
 
 /* ---------- load sentences ---------- */
 (function(){try{var arr=window.VOCAB_SENTENCES||[];for(var i=0;i<arr.length;i++){if(arr[i].word&&arr[i].sentence)S.sentences[String(arr[i].word).toLowerCase()]=arr[i].sentence;}}catch(e){}})();
@@ -396,6 +401,9 @@ function initHome(){
   // mode seg
   var btns=$('modeSeg').querySelectorAll('.opt-btn');
   for(var i=0;i<btns.length;i++){btns[i].onclick=function(){for(var j=0;j<btns.length;j++)btns[j].classList.remove('on');this.classList.add('on');S.mode=this.dataset.mode;};}
+  // accent seg
+  var abtns=$('accentSeg').querySelectorAll('.opt-btn');
+  for(var i=0;i<abtns.length;i++){abtns[i].classList.toggle('on',abtns[i].dataset.accent===S.accent);abtns[i].onclick=function(){for(var j=0;j<abtns.length;j++)abtns[j].classList.remove('on');this.classList.add('on');S.accent=this.dataset.accent;store.set('mx_accent',S.accent);};}
   // range seg
   var rbtns=$('rangeSeg').querySelectorAll('.opt-btn');
   for(var i=0;i<rbtns.length;i++){rbtns[i].onclick=function(){for(var j=0;j<rbtns.length;j++)rbtns[j].classList.remove('on');this.classList.add('on');S.range=this.dataset.range;$('lenBox').classList.toggle('hidden',S.range!=='len');};}
