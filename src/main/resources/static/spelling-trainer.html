@@ -384,10 +384,11 @@ var tiers=(function(){var g={};for(var i=0;i<DATA.length;i++){var L=DATA[i][0].l
 
 /* ---------- state ---------- */
 var URL_ACCENT=(function(){try{var m=String(location.search||'').match(/[?&](?:lang|accent)=([^&]*)/i);if(m){var v=decodeURIComponent(m[1]).trim().toLowerCase();if(v==='en'||v==='uk'||v==='en-gb'||v==='en_gb'||v==='gb')return 'uk';if(v==='us'||v==='en-us'||v==='en_us')return 'us';}}catch(e){}return '';})();
-var S={mode:'audioImage',range:'all',size:20,lenTier:0,accent:(URL_ACCENT||store.get('mx_accent','us')),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
+var S={mode:'audioImage',range:'all',size:20,lenTier:0,accent:(URL_ACCENT||store.get('mx_accent','us')),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},memos:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
 
 /* ---------- load sentences ---------- */
 (function(){try{var arr=window.VOCAB_SENTENCES||[];for(var i=0;i<arr.length;i++){if(arr[i].word&&arr[i].sentence)S.sentences[String(arr[i].word).toLowerCase()]=arr[i].sentence;}}catch(e){}})();
+(function(){try{var arr=window.VOCAB||[];for(var i=0;i<arr.length;i++){if(arr[i].word&&arr[i].memo)S.memos[String(arr[i].word).toLowerCase()]=arr[i].memo;}}catch(e){}})();
 /* ---------- UI refs ---------- */
 var screens={home:$('home'),quiz:$('quiz'),result:$('result')};
 function show(name){for(var k in screens)screens[k].classList.toggle('hidden',k!==name);}
@@ -470,7 +471,7 @@ function render(){
     pic.onload=function(){if(token!==S.imageToken)return;pic.style.visibility='visible';};
     pic.onerror=function(){if(token!==S.imageToken)return;pic.style.visibility='hidden';};
     pic.src=imagePath(word);
-    setSlideCn(mean);setSlideSent(word);
+    setSlideCn(memoOf(word)||mean);setSlideSent(word);
     carouselStart();
   } else {
     $('imageStage').classList.remove('hidden');
@@ -484,6 +485,7 @@ function render(){
   }
 }
 function setSlideCn(t){var el=$('slideCn');if(el)el.textContent=t||'';}
+function memoOf(word){var m=S.memos[String(word||'').toLowerCase()];return (m||'').trim();}
 function setSlideSent(word){var s=(S.sentences[word.toLowerCase()]||'').trim();$('sentText').textContent=s||'No example sentence.';}
 
 /* ---------- check ---------- */
