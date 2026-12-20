@@ -1036,7 +1036,6 @@ dock: Employees who arrive late may be docked pay.
 dockland: The company is based in Docklands, near the river.
 doctored: The video was clearly doctored using AI to make the politician appear confused.
 documentary: I recently watched a documentary about the deep ocean, and it was fascinating.
-dodgy: He got into a dodgy deal and lost all his savings.
 doggone: Doggone it! I forgot my keys again.
 doll: My favourite toy as a child was a rag doll my grandmother made for me.
 domestic: Stricter laws are needed to protect victims of domestic violence.
