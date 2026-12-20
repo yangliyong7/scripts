@@ -4017,6 +4017,7 @@ voracious: The voracious reader finishes a book a night.
 vouch: I can vouch for her work on the last project.
 vow: The couple exchanged vows under the old oak.
 vulcanise: Heat and sulphur vulcanise raw rubber into tyres.
+wade: We had to wade across the shallow river to reach the old mill.
 wage: The minimum wage rises each April.
 wager: He lost his wager on the final over.
 waistcoat: The waiter's waistcoat dates from the hotel's opening.
