@@ -1450,7 +1450,8 @@ function synPos(m){ m=String(m||''); var h=m.match(/^\s*(n|v|vt|vi|a|adj|adv|pre
 function synPosNorm(p){ return ({vt:'v',vi:'v',adj:'a'})[p]||p; }
 function synIndexOf(word){ var V=window.VOCAB||[], wl=String(word).toLowerCase(); for(var i=0;i<V.length;i++){ if(String(V[i].word).toLowerCase()===wl) return i; } return -1; }
 function ensureVectors(){ return freqEnsureVecs(); }
-/* Get same-POS semantic neighbours for a word that already exists in VOCAB (fully offline via vectors.js). */
+/* Get same-POS semantic neighbours for a word that already exists in VOCAB (fully offline via vectors.js).
+   排序加权：同分类(subLabel) 的强烈优先，其次同词根/词干，避免 centrifuge/relapse 这种纯向量噪声。 */
 function synNeighbors(word, limit){
   limit = limit || 8;
   var V=window.VOCAB||[]; var qi=synIndexOf(word);
@@ -1458,6 +1459,8 @@ function synNeighbors(word, limit){
   return ensureVectors().then(function(){
     var dim=SEM.dim, i8=SEM.vecs, n=SEM.n||V.length;
     var qpos=synPosNorm(synPos(V[qi].meaning));
+    var qsub=V[qi].subLabel||'';
+    var qw=String(V[qi].word||'').toLowerCase();
     var qb=qi*dim, scored=[];
     for(var k=0;k<n;k++){
       if(k===qi) continue;
@@ -1466,10 +1469,26 @@ function synNeighbors(word, limit){
       for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[kb+d]; }
       var sim=dot/127/127;
       if(sim<0.55) continue;
-      scored.push({ word:V[k].word, meaning:V[k].meaning||'', sim:sim });
+      var sub=String(V[k].subLabel||'');
+      var w2=String(V[k].word||'').toLowerCase();
+      var sameSub = qsub && sub===qsub;
+      // 同子类大幅加分（同义词大多同组）；同词干/同前缀少量加分 → 把 centrifuge 这类噪声排到后面
+      var score = sim;
+      if(sameSub) score += 0.25;
+      var pre=0; while(pre<qw.length&&pre<w2.length&&qw[pre]===w2[pre]) pre++;
+      if(pre>=4) score += 0.05;
+      // 同组优先入选，其次按 sim
+      scored.push({ word:V[k].word, meaning:V[k].meaning||'', sim:sim, sameSub:sameSub, score:score });
     }
-    scored.sort(function(a,b){ return b.sim-a.sim; });
-    return { found:true, qpos:qpos, list:scored.slice(0,limit) };
+    // 先同子类（按 sim），再其余（按 sim），避免同组被噪声挤掉
+    scored.sort(function(a,b){
+      if(a.sameSub!==b.sameSub) return a.sameSub?-1:1;
+      return b.sim-a.sim;
+    });
+    var sameSubList=scored.filter(function(x){return x.sameSub;});
+    var rest=scored.filter(function(x){return !x.sameSub;});
+    var out=sameSubList.slice(0,Math.min(limit,sameSubList.length)).concat(rest.slice(0,Math.max(0,limit-sameSubList.length)));
+    return { found:true, qpos:qpos, list:out };
   });
 }
 /* ---- curated IELTS paraphrase clusters (window.IELTS_PARA) ---- */
@@ -1500,11 +1519,17 @@ function bindSynChips(box, fromWord){
     c.addEventListener('click', function(e){ if(e.target.classList.contains('spk')) return; var w=c.dataset.word; try{ openWordDetail(w,'同义替换 · 来自「'+fromWord+'」',[w]); }catch(err){ console.error(err); } });
   });
 }
-function synSemanticInto(word, mount, done){
+function synSemanticInto(word, mount, done, exclude){
   mount.innerHTML='<div class="syn-loading">智能匹配中…</div>';
   synNeighbors(word, 8).then(function(r){
     if(!r.found || !r.list.length){ mount.innerHTML='<div class="syn-empty">没有足够相近的同词性语义近邻。</div>'; if(done)done(); return; }
-    mount.innerHTML='<div class="syn-list">'+r.list.map(function(x){ return synChip(x.word, Math.round(x.sim*100)+'%', x.meaning); }).join('')+'</div>';
+    var list=r.list;
+    if(exclude && exclude.length){
+      var ex={}; exclude.forEach(function(w){ ex[String(w).toLowerCase()]=1; });
+      var f=list.filter(function(x){ return !ex[String(x.word).toLowerCase()]; });
+      if(f.length) list=f;
+    }
+    mount.innerHTML='<div class="syn-list">'+list.map(function(x){ return synChip(x.word, Math.round(x.sim*100)+'%', x.meaning); }).join('')+'</div>';
     bindSynChips(mount, word); if(done)done();
   }).catch(function(e){ mount.innerHTML='<div class="syn-empty">语义近邻加载失败：'+esc(e.message||e)+'</div>'; if(done)done(); });
 }
@@ -1534,7 +1559,7 @@ function renderSynBlock(word, box){
   if(!curatedHtml){
     if(synIndexOf(word)<0){ box.innerHTML='<div class="syn-empty">这个词暂无同义替换。</div>'; return; }
     box.innerHTML='<div class="syn-grp"><div class="syn-grp-h">🧩 语义近义（同词性·仅供参考）</div><div class="synSem"><div class="syn-loading">智能匹配准备中…</div></div></div>';
-    synSemanticInto(word, box.querySelector('.synSem')); return;
+    synSemanticInto(word, box.querySelector('.synSem'), null, Object.keys(curatedWords)); return;
   }
 
   // Case B: curated exists → render it, plus optional lazy "展开语义近义"
@@ -1545,7 +1570,7 @@ function renderSynBlock(word, box){
   box.innerHTML=curatedHtml+extra+'<div class="syn-note">替换簇来自人工整理的雅思改写库，请按语境取舍。</div>';
   bindSynChips(box, word);
   var mb=box.querySelector('.syn-more');
-  if(mb){ mb.addEventListener('click', function(){ mb.remove(); synSemanticInto(word, box.querySelector('.synSem')); }); }
+  if(mb){ mb.addEventListener('click', function(){ mb.remove(); synSemanticInto(word, box.querySelector('.synSem'), null, Object.keys(curatedWords)); }); }
 }
 function openWordDetail(title,subtitle,words,notes){
   if(!window.layer){ alert('详情组件加载失败'); return; }
@@ -3172,13 +3197,22 @@ function freqSemanticSearch(q){
     SEM.busy=true;
     freqEnsureVecs().then(function(){
       var dim=SEM.dim, i8=SEM.vecs, n=SEM.n||V.length, qb=qi*dim, scores=new Array(n);
+      // 同义词优先：把人工同义簇(paraphrase.js)里的词往前推，避免 centrifuge/relapse 这种纯向量噪声排在前面
+      var synSet={}, qc=paraClusters(V[qi].word);
+      (function(){ for(var ci=0;ci<qc.length;ci++){ qc[ci].en.forEach(function(x){ String(x).split('↔').forEach(function(s){ var k=s.trim().toLowerCase(); if(k && k!==String(V[qi].word).toLowerCase()) synSet[k]=1; }); }); } })();
+      var sameSub=(V[qi].subLabel||'');
       for(var i=0;i<n;i++){
         if(i===qi){ scores[i]=127*127; continue; }
-        var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[base+d]; } scores[i]=dot;
+        var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[base+d]; }
+        var bonus=0;
+        // dot 量级是 127*127*sim（~16000 满值），12 分太不够 → 同义簇 +4000（≈0.25 sim）才推得动
+        if(synSet[String(V[i].word||'').toLowerCase()]) bonus=4000;
+        else if(sameSub && V[i].subLabel===sameSub) bonus=900;
+        scores[i]=dot + bonus;
       }
       var idx=[]; for(var i=0;i<n;i++) idx.push(i);
       idx.sort(function(a,b){ return scores[b]-scores[a]; });
-      var top=idx.slice(0,600).map(function(i,rank){ return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:(scores[i]/127/127) }; });
+      var top=idx.slice(0,600).map(function(i,rank){ var s=scores[i]/127/127; if(s>1) s=1; return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:s }; });
       semStatus('智能搜索已就绪 ✓','#16a34a');
       renderFreqSemantic(q,top); SEM.busy=false;
     }).catch(function(e){ semStatus('智能搜索加载失败，请重试','#b91c1c'); SEM.busy=false; });

@@ -45,7 +45,7 @@ window.IELTS_PARA = {
     { pos:'n', zh:'缺点，坏处', tag:['写作'], en:['disadvantage','drawback','downside','shortcoming','flaw','demerit','handicap','con'] },
     { pos:'n', zh:'方法，途径', tag:['写作'], en:['method','way','approach','means','technique','strategy','tactic','avenue','mode'] },
     { pos:'n', zh:'原因', tag:['阅读','写作'], en:['cause','reason','factor','source','origin','driver','rationale'] },
-    { pos:'n', zh:'结果，影响', tag:['写作','阅读'], en:['result','effect','outcome','consequence','impact','upshot','repercussion'] },
+    { pos:'n', zh:'结果，影响', tag:['写作','阅读'], en:['result','effect','outcome','consequence','impact','upshot','repercussion','ramification','implication','aftermath'] },
     { pos:'n', zh:'人们', tag:['写作','口语'], en:['people','individuals','the public','citizens','the populace','folks','human beings','society'] },
     { pos:'n', zh:'孩子，年轻人', tag:['听力','口语'], en:['children','kids','young people','the young','youth','juveniles','minors','under-18s'] },
     { pos:'n', zh:'学生', tag:['写作','口语'], en:['students','pupils','learners','undergraduates','scholars','schoolchildren','the student body'] },
