@@ -3202,7 +3202,8 @@ function freqSemanticSearch(q){
       (function(){ for(var ci=0;ci<qc.length;ci++){ qc[ci].en.forEach(function(x){ String(x).split('↔').forEach(function(s){ var k=s.trim().toLowerCase(); if(k && k!==String(V[qi].word).toLowerCase()) synSet[k]=1; }); }); } })();
       var sameSub=(V[qi].subLabel||'');
       for(var i=0;i<n;i++){
-        if(i===qi){ scores[i]=127*127; continue; }
+        // 本单词永远置顶：给一个远高于任何加成（同时簇词最多 4000）的分数
+        if(i===qi){ scores[i]=127*127 + 100000; continue; }
         var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[base+d]; }
         var bonus=0;
         // dot 量级是 127*127*sim（~16000 满值），12 分太不够 → 同义簇 +4000（≈0.25 sim）才推得动
