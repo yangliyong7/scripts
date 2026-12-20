@@ -2322,6 +2322,7 @@ marshal: The parade marshal lined up the bands on Fifth Avenue.
 marsupial: The kangaroo is a marsupial that carries its young in a pouch.
 martyrdom: The chapel commemorates the saint's martyrdom.
 mascot: The panda is the mascot of the city's zoo and its T-shirts alike.
+masses: The new metro line will bring cheap travel to the masses in the outer suburbs.
 massif: The massif blocks clouds, keeping the valley dry.
 masterpiece: The restored altarpiece is considered the painter's masterpiece.
 mastery: True mastery of an instrument takes a decade of practice.
