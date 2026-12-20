@@ -3791,7 +3791,6 @@ vulgar: The platform removes videos that contain vulgar language.
 vulnerability: Programmers regularly test software to identify and patch every security vulnerability before hackers exploit it.
 vulnerable: Children, the elderly and people with disabilities are widely recognised as a vulnerable group in society.
 vulture: A scavenging vulture can spot the body of a dead animal from great heights and descend rapidly to feed.
-wacko: Some artists come up with weird and wacky ideas to attract public attention.
 wacky: Young designers are encouraged to share wacky ideas in this workshop.
 wadding: The antique ornament was carefully wrapped in cotton wadding before transportation.
 waddle: A fluffy duckling waddled towards the lake to join its family.
