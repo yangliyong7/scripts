@@ -232,14 +232,18 @@ body{font-family:var(--font);background:var(--bg);color:var(--ink);line-height:1
       <button class="opt-btn" data-range="len">按长度</button>
       <button class="opt-btn" data-range="cat">按分类</button>
       <button class="opt-btn" data-range="freq">按词频</button>
+      <button class="opt-btn" data-range="pos">按词性</button>
       <button class="opt-btn" data-range="review">复习列表</button>
     </div>
-    <div class="desc" style="margin:-10px 0 14px;font-size:12px">可多选：长度 / 分类 / 词频 交叉筛选（都不选 = 全部 8000 词）</div>
+    <div class="desc" style="margin:-10px 0 14px;font-size:12px">可多选：长度 / 分类 / 词频 / 词性 交叉筛选（都不选 = 全部 8000 词）</div>
     <div id="lenBox" class="hidden" style="margin-bottom:20px">
       <select class="opt-input" id="lenSelect" style="width:100%;border-radius:10px;padding:12px 14px"></select>
     </div>
     <div id="freqBox" class="hidden" style="margin-bottom:20px">
       <select class="opt-input" id="freqSelect" style="width:100%;border-radius:10px;padding:12px 14px"></select>
+    </div>
+    <div id="posBox" class="hidden" style="margin-bottom:20px">
+      <select class="opt-input" id="posSelect" style="width:100%;border-radius:10px;padding:12px 14px"></select>
     </div>
     <div id="catBox" class="hidden" style="margin-bottom:20px">
       <select class="opt-input" id="cat1Select" style="width:100%;border-radius:10px;padding:12px 14px;margin-bottom:8px"></select>
@@ -390,11 +394,12 @@ function carouselStop(){if(S.carouselTimer){clearInterval(S.carouselTimer);S.car
 /* ---------- length tiers ---------- */
 var cats=(function(){var v=(window.VOCAB||[]);var order=(window.VOCAB_CATS||[]).map(function(c){return c.label;});var g={},sub={};for(var i=0;i<DATA.length;i++){var c=(v[i]&&v[i].catLabel)||'';if(!c)continue;(g[c]=g[c]||[]).push(i);var sl=(v[i]&&v[i].subLabel)||'';if(sl){(sub[c]=sub[c]||{});(sub[c][sl]=sub[c][sl]||[]).push(i);}}var out=[];for(var j=0;j<order.length;j++){if(g[order[j]])out.push([order[j],g[order[j]],sub[order[j]]||{}]);}for(var c2 in g){if(order.indexOf(c2)<0)out.push([c2,g[c2],sub[c2]||{}]);}return out;})();
 var freqs=(function(){var v=(window.VOCAB||[]);var defs=[['高频 1-500',0,500],['次高 501-1500',501,1500],['中等 1501-4000',1501,4000],['较低 4001-10000',4001,10000],['低频 10001+',10001,1e9]];var g=[];for(var b=0;b<defs.length;b++){g.push([defs[b][0],[]]);}for(var i=0;i<DATA.length;i++){var f=(v[i]&&v[i].freq)||0;if(f===0){g[defs.length-1][1].push(i);continue;}for(var b2=0;b2<defs.length;b2++){if(f>=defs[b2][1]&&f<=defs[b2][2]){g[b2][1].push(i);break;}}}return g;})();
+var posList=(function(){var v=(window.VOCAB||[]);var defs=[['名词 n.',['n']],['动词 v.',['v']],['形容词 adj.',['adj']],['副词 adv.',['adv']],['其他 (prep/conj/pron/num/int)',['other']]];var g=[];for(var b=0;b<defs.length;b++)g.push([defs[b][0],[]]);var re=/^\s*(n|v|vt|vi|a|adj|adv|prep|conj|pron|num|int|aux|art|phr)\./i;for(var i=0;i<DATA.length;i++){var m=String((v[i]&&v[i].meaning)||'');var h=m.match(re);var p=h?h[1].toLowerCase():'';var key='other';if(p==='n')key='n';else if(p==='v'||p==='vt'||p==='vi')key='v';else if(p==='adj'||p==='a')key='adj';else if(p==='adv')key='adv';for(var b2=0;b2<defs.length;b2++){if(defs[b2][1][0]===key){g[b2][1].push(i);break;}}}return g;})();
 var tiers=(function(){var g={};for(var i=0;i<DATA.length;i++){var L=DATA[i][0].length;var k=L<=4?'3-4':(L<=6?'5-6':(L<=8?'7-8':(L<=10?'9-10':(L<=12?'11-12':'13+'))));(g[k]=g[k]||[]).push(i);}var o=['3-4','5-6','7-8','9-10','11-12','13+'];var r=[];for(var k=0;k<o.length;k++){if(g[o[k]])r.push([o[k],g[o[k]]]);}return r;})();
 
 /* ---------- state ---------- */
 var URL_ACCENT=(function(){try{var m=String(location.search||'').match(/[?&](?:lang|accent)=([^&]*)/i);if(m){var v=decodeURIComponent(m[1]).trim().toLowerCase();if(v==='en'||v==='uk'||v==='en-gb'||v==='en_gb'||v==='gb')return 'uk';if(v==='us'||v==='en-us'||v==='en_us')return 'us';}}catch(e){}return '';})();
-var S={mode:'audioImage',range:'all',size:20,lenTier:0,catTier:0,catSec:'',freqTier:0,flt:{len:false,cat:false,freq:false},accent:(URL_ACCENT||store.get('mx_accent','us')),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},memos:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
+var S={mode:'audioImage',range:'all',size:20,lenTier:0,catTier:0,catSec:'',freqTier:0,posTier:0,flt:{len:false,cat:false,freq:false,pos:false},accent:(URL_ACCENT||store.get('mx_accent','us')),queue:[],pos:0,right:0,wrong:0,answered:false,hintLevel:0,sessionMissed:[],imageToken:0,slide:0,carouselTimer:0,sentences:{},memos:{},speechToken:0,speechLoopActive:false,speechSpeaking:false,speechTimer:0};
 
 /* ---------- load sentences ---------- */
 (function(){try{var arr=window.VOCAB_SENTENCES||[];for(var i=0;i<arr.length;i++){if(arr[i].word&&arr[i].sentence)S.sentences[String(arr[i].word).toLowerCase()]=arr[i].sentence;}}catch(e){}})();
@@ -411,6 +416,7 @@ function updatePoolInfo(){
   if(S.flt.cat){var cs=String(S.catSec||'');var m2=cs.match(/^s:(\d+):(.+)$/);var m1=cs.match(/^c:(\d+)/);
     if(m2)bits.push(cats[parseInt(m2[1],10)][0]+' / '+m2[2]);else if(m1)bits.push(cats[parseInt(m1[1],10)][0]);}
   if(S.flt.freq&&freqs[S.freqTier])bits.push('词频 '+freqs[S.freqTier][0]);
+  if(S.flt.pos&&posList[S.posTier])bits.push('词性 '+posList[S.posTier][0]);
   if(S.flt.review)bits.push('复习列表');
   el.textContent='当前筛选：'+(bits.length?bits.join(' ∩ '):'全部')+' → 共 '+total+' 词';
   el.classList.toggle('hidden',total===0);
@@ -425,6 +431,8 @@ function initHome(){
   for(var i=0;i<tiers.length;i++){var o=document.createElement('option');o.value=i;o.textContent=tiers[i][0]+' 个字母 ('+tiers[i][1].length+'词)';sel.appendChild(o);}
   var fsel=$('freqSelect');fsel.innerHTML='';
   for(var i=0;i<freqs.length;i++){var fo=document.createElement('option');fo.value=i;fo.textContent=freqs[i][0]+' ('+freqs[i][1].length+'词)';fsel.appendChild(fo);}
+  var psel=$('posSelect');psel.innerHTML='';
+  for(var i=0;i<posList.length;i++){var po=document.createElement('option');po.value=i;po.textContent=posList[i][0]+' ('+posList[i][1].length+'词)';psel.appendChild(po);}
   var c1=$('cat1Select'), c2=$('cat2Select');
   c1.innerHTML='';
   for(var i=0;i<cats.length;i++){var o=document.createElement('option');o.value=i;o.textContent=cats[i][0]+' ('+cats[i][1].length+'词)';c1.appendChild(o);}
@@ -455,20 +463,21 @@ function initHome(){
   function refreshRangeUI(){
     for(var i=0;i<rbtns.length;i++){
       var r=rbtns[i].dataset.range;
-      var on = (r==='all') ? (!S.flt.len&&!S.flt.cat&&!S.flt.freq&&!S.flt.review)
+      var on = (r==='all') ? (!S.flt.len&&!S.flt.cat&&!S.flt.freq&&!S.flt.pos&&!S.flt.review)
                : (r==='review') ? !!S.flt.review : !!S.flt[r];
       rbtns[i].classList.toggle('on',on);
     }
     $('lenBox').classList.toggle('hidden',!S.flt.len);
     $('catBox').classList.toggle('hidden',!S.flt.cat);
     $('freqBox').classList.toggle('hidden',!S.flt.freq);
+    $('posBox').classList.toggle('hidden',!S.flt.pos);
     updatePoolInfo();
   }
   window.__refreshRangeUI=refreshRangeUI;window.__updPool=updatePoolInfo;
   for(var i=0;i<rbtns.length;i++){rbtns[i].onclick=function(){
     var r=this.dataset.range;
-    if(r==='all'){S.flt={len:false,cat:false,freq:false,review:false};}
-    else if(r==='review'){S.flt.review=!S.flt.review;if(S.flt.review){S.flt.len=S.flt.cat=S.flt.freq=false;}}
+    if(r==='all'){S.flt={len:false,cat:false,freq:false,pos:false,review:false};}
+    else if(r==='review'){S.flt.review=!S.flt.review;if(S.flt.review){S.flt.len=S.flt.cat=S.flt.freq=S.flt.pos=false;}}
     else{S.flt.review=false;S.flt[r]=!S.flt[r];}
     refreshRangeUI();
   };}
@@ -479,6 +488,7 @@ function initHome(){
   $('sizeCustom').oninput=function(){var v=parseInt(this.value,10);if(v>0){S.size=v;for(var j=0;j<sbtns.length;j++)sbtns[j].classList.remove('on');this.classList.add('on');}};
   $('lenSelect').onchange=function(){S.lenTier=parseInt(this.value,10);if(window.__updPool)window.__updPool();};
   $('freqSelect').onchange=function(){S.freqTier=parseInt(this.value,10);if(window.__updPool)window.__updPool();};
+  $('posSelect').onchange=function(){S.posTier=parseInt(this.value,10);if(window.__updPool)window.__updPool();};
   $('startBtn').onclick=startRound;
 }
 
@@ -494,6 +504,9 @@ function poolFor(){
   }
   if(S.flt.freq){var fl=(freqs[S.freqTier]||['',[]])[1];
     idxSet= idxSet===null ? fl.slice() : idxSet.filter(function(x){return fl.indexOf(x)>=0;});
+  }
+  if(S.flt.pos){var pl=(posList[S.posTier]||['',[]])[1];
+    idxSet= idxSet===null ? pl.slice() : idxSet.filter(function(x){return pl.indexOf(x)>=0;});
   }
   if(idxSet===null){pool=[];for(var i=0;i<DATA.length;i++)pool.push(i);}
   else{pool=idxSet;}
