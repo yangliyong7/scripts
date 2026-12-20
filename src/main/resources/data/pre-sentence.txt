@@ -3307,6 +3307,7 @@ saturn: Saturn's rings are mostly ice and rock debris.
 saunter: Tourists saunter along the canal at a lazy pace.
 savant: The musical savant could reproduce any melody after a single hearing.
 sawtooth: The sawtooth roof admits light to the whole factory floor.
+scallion: Finely chopped scallion is often sprinkled over noodles and soup.
 scalp: Sunburn blisters the scalp of bald cyclists.
 scammer: The online scammer posed as a bank official.
 scamper: Squirrels scamper up the oak with every acorn.
