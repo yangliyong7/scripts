@@ -1359,7 +1359,6 @@ episodic: Episodic memory allows us to recall specific personal events in the pa
 epitaph: The poet wrote his own epitaph years before he died.
 epithet: The article argues that such racial epithets should never be used in public.
 epitome: With her gentle manners and thoughtful gestures, she is widely regarded as the epitome of grace and elegance.
-epitomise: This ancient temple epitomises the skill and spiritual beliefs of the civilisation that built it.
 epitomize: Volunteers who devote their time to disaster relief epitomize the spirit of solidarity within the community.
 epoch: The invention of accessible renewable energy technology marks an epoch in humanity’s fight against climate change.
 equanimity: She faced repeated criticism and unexpected setbacks with equanimity, focusing instead on practical solutions.
@@ -3791,6 +3790,7 @@ timid: A timid mouse hides at the slightest sound.
 tin: Biscuits in a tin survive the posting test.
 tinder: Dry grass is perfect tinder for the campfire.
 tinge: A tinge of regret coloured his farewell.
+tiptoe: He had to tiptoe past the sleeping baby in the next room.
 toad: A toad sat motionless beside the garden tap.
 tobacco: Tobacco advertising is banned from television.
 toil: Generations of miners toiled in the same pit.
