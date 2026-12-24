@@ -2039,7 +2039,6 @@ insomnia: Caffeine after noon worsens her insomnia.
 inspector: The safety inspector flagged three fire-exit violations.
 installment: He paid for the laptop in twelve monthly installments.
 instantaneous: Digital payments feel instantaneous across borders.
-instil: Good managers instil confidence rather than fear.
 instill: Coaches instill discipline through consistent routines rather than shouting.
 instinctive: Her instinctive reaction was to shield the child.
 instruct: The pilot instructed passengers to remain seated.
@@ -2358,6 +2357,7 @@ mend: Grandma mended the torn jacket with careful stitches.
 menial: Automation is taking over the most menial tasks first.
 menstruate: The app tracks when she is due to menstruate.
 mentality: A growth mentality turns failures into lessons.
+mentor: A good mentor guides new staff through their first year on the job.
 mercantile: The port grew rich on mercantile trade long before tourism arrived.
 merchandise: The band sells tour merchandise at every venue.
 mercurial: The mercurial artist could abandon a canvas mid-stroke and start anew.
