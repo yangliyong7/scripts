@@ -2038,7 +2038,6 @@ insofar: Insofar as budgets allow, every school gets a computer lab.
 insomnia: Caffeine after noon worsens her insomnia.
 inspector: The safety inspector flagged three fire-exit violations.
 installment: He paid for the laptop in twelve monthly installments.
-instalment: The novel appeared in weekly instalments in the magazine.
 instantaneous: Digital payments feel instantaneous across borders.
 instil: Good managers instil confidence rather than fear.
 instill: Coaches instill discipline through consistent routines rather than shouting.
@@ -2657,6 +2656,7 @@ oxidation: Rust is the oxidation of iron in moist air.
 oxide: Iron oxide gives Mars its rusty colour.
 ozone: The ozone layer filters harmful ultraviolet rays.
 pacifier: A pacifier calmed the infant through the flight.
+paddy: Farmers transplant rice seedlings into flooded paddy fields each spring.
 painstaking: Restoring the frescoes was painstaking, stroke by stroke.
 palate: Repeated tasting trains the palate to detect subtle differences.
 palatial: The palatial station hall dwarfs its modest train traffic.
