@@ -1638,6 +1638,7 @@ gage: In medieval times, a knight might throw down the gage to challenge another
 gait: The physiotherapist examined the patient's walking gait to identify possible problems with balance and coordination.
 gallbladder: Complications from gallbladder surgery can sometimes be diagnosed and treated with ERCP.
 gallery: The city opened a new art gallery to showcase contemporary paintings and encourage more young people to appreciate art.
+gallop: The horses broke into a gallop across the meadow.
 gallows: Emergency workers sometimes use gallows humour to cope with the emotional stress of dealing with life-threatening situations.
 gander: Could you take a gander at my code when you have a moment? I can't figure out why the application keeps crashing.
 gaol: In the nineteenth century, people could go to gaol for relatively minor offences, including certain unpaid debts.
