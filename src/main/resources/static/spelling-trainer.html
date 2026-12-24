@@ -601,7 +601,8 @@ function check(){
   }
   $('qRight').textContent='对 '+S.right;$('qWrong').textContent='错 '+S.wrong;
   $('peekLink').classList.add('hidden');
-  setTimeout(function(){if(S.answered)step(1);},ok?1200:2500);
+  // 检查后不再自动跳下一题：由用户点击页面空白处触发（见 quiz 上的 click 监听）
+  $('hintLine').textContent=($('hintLine').textContent||'')+' （点击空白处下一题）';
 }
 
 /* ---------- hint ---------- */
@@ -638,6 +639,19 @@ function showResult(){
 
 /* ---------- events ---------- */
 $('checkBtn').onclick=check;
+// 检查完（S.answered=true）后，点击页面空白处 -> 下一题；避免点到按钮/输入框误触发
+(function(){
+  var quiz=$('quiz');
+  if(!quiz)return;
+  quiz.addEventListener('click',function(e){
+    if(!S.answered)return;
+    var t=e.target||{};
+    var tn=(t.tagName||'').toUpperCase();
+    if(tn==='INPUT'||tn==='BUTTON'||tn==='A'||tn==='IMG')return;
+    if(t.closest&&t.closest('button, a, input, .check-btn, .audio-btn, .spell-row'))return;
+    step(1);
+  });
+})();
 $('answer').addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();if(S.answered)step(1);else check();}});
 $('playBtn').onclick=function(){var b=bank();var word=b[S.queue[S.pos]][0];if(S.mode==='audioImage')startSpeechLoop(word);else sayWord(word);};
 $('peekLink').onclick=peek;

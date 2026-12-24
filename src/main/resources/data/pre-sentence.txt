@@ -1868,7 +1868,7 @@ hydropower: The government plans to build a new hydropower plant in the mountain
 hyena: The spotted hyena is a highly adaptable predator that can hunt large animals and also feed on carcasses when food is scarce.
 hymn: During the Sunday service, members of the congregation gathered to sing hymns and participate in traditional religious ceremonies.
 hyperbole: Advertisers often use hyperbole to make their products appear more impressive, even when the claims are not entirely realistic.
-hyperglycaemia: Patients with severe hyperglycaemia may require urgent medical attention, particularly if they develop signs of dehydration or confusion.
+hyperglycemia: Patients with severe hyperglycemia may require urgent medical attention, particularly if they develop signs of dehydration or confusion.
 hypersonic: Travelling at hypersonic speed creates extreme heat and aerodynamic pressure, making the design of aircraft particularly challenging.
 hypochondriac: He admits that he is a hypochondriac, as he often worries that minor symptoms might indicate a serious illness.
 hypocrite: The manager seemed like a complete hypocrite because he demanded punctuality from employees while frequently arriving late himself.
