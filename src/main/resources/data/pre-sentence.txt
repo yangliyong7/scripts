@@ -2038,9 +2038,7 @@ insofar: Insofar as budgets allow, every school gets a computer lab.
 insomnia: Many people suffer from insomnia due to stress.
 inspector: A health inspector visited the restaurant to check hygiene standards.
 installment: Consumers can choose to pay for the device in monthly installments.
-instalment: The novel appeared in weekly instalments in the magazine.
 instantaneous: Modern chatbots can provide an almost instantaneous response to user queries.
-instil: Good managers instil confidence rather than fear.
 instill: Coaches instill discipline through consistent routines rather than shouting.
 instinctive: When facing danger, people often have an instinctive reaction to escape.
 instruct: The manager instructed staff to review the safety procedure.
@@ -2359,6 +2357,7 @@ mend: Grandma mended the torn jacket with careful stitches.
 menial: Automation is taking over the most menial tasks first.
 menstruate: The app tracks when she is due to menstruate.
 mentality: A growth mentality turns failures into lessons.
+mentor: A good mentor guides new staff through their first year on the job.
 mercantile: The port grew rich on mercantile trade long before tourism arrived.
 merchandise: The band sells tour merchandise at every venue.
 mercurial: The mercurial artist could abandon a canvas mid-stroke and start anew.
@@ -2657,6 +2656,7 @@ oxidation: Rust is the oxidation of iron in moist air.
 oxide: Iron oxide gives Mars its rusty colour.
 ozone: The ozone layer filters harmful ultraviolet rays.
 pacifier: A pacifier calmed the infant through the flight.
+paddy: Farmers transplant rice seedlings into flooded paddy fields each spring.
 painstaking: Restoring the frescoes was painstaking, stroke by stroke.
 palate: Repeated tasting trains the palate to detect subtle differences.
 palatial: The palatial station hall dwarfs its modest train traffic.
