@@ -3754,7 +3754,7 @@ tenacious: Tenacious follow-up finally extracted the overdue payment.
 tendon: The Achilles tendon snaps with a sound like a whip.
 tensile: Steel's tensile strength makes suspension bridges possible.
 tentative: We agreed on a tentative date for the handover.
-tenuous: The link between the two events is tenuous at best.
+tenuous: The team had only a tenuous hold on first place after losing their last two games.
 tenure: Professors earn tenure after six years of review.
 terminator: The terminator line divides day and night on the globe.
 termite: Termites hollowed the joist under the bathroom.
