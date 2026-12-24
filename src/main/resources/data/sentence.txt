@@ -3574,7 +3574,6 @@ tradition: Many communities try to preserve their cultural tradition amid the in
 traffic jam: A heavy traffic jam on the main road delayed hundreds of commuters and increased vehicle exhaust emissions.
 tragedy: War and displacement represent a human tragedy that destroys families and interrupts children’s education.
 tragic: Several passengers were killed in the tragic accident.
-trail: The hiking trail winds through forest and moorland, giving walkers views of lakes and native wildlife.
 trait: Self‑discipline is a valuable personality trait that helps students stay focused and achieve long‑term academic goals.
 traitor: Those who leak state secrets are traitors to their country.
 trajectory: The flight trajectory of a projectile depends on launch angle, speed and air resistance.

@@ -3816,6 +3816,7 @@ tract: A large tract of wetland gained protected status.
 traction: Snow tyres gain traction on the alpine switchbacks.
 tractor: The tractor ploughed the field before the forecast rain.
 trademark: The company trademark protects its logo worldwide.
+trail: Tired from the long walk, I trailed behind my friends as they hurried towards the viewpoint
 trailblazer: The clinic is a trailblazer in telemedicine.
 trailer: The film's trailer promised more than the movie delivered.
 tramp: A tramp once slept in the station's waiting room.
