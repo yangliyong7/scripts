@@ -188,7 +188,7 @@ anarchy: After the government collapsed, the city descended into anarchy.
 anatomic: Researchers recorded each anatomic feature to compare populations living at different altitudes.
 anatomy: A solid grasp of human anatomy is fundamental for any medical career.
 ancestor: The primitive water mill is the ancestor of many modern hydraulic machines.
-ancillary: Technicians checked all ancillary equipment before starting the main trial.
+ancillary: The hotel offers ancillary services such as laundry and airport transfers for busy guests.
 anecdotal: The claim rests only on anecdotal evidence and has not been validated by large‑scale trials.
 anesthesia: General anesthesia is commonly used for long and complex surgical procedures.
 angler: A patient angler can spend hours by the lake waiting for a bite.
