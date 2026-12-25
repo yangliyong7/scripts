@@ -21,7 +21,7 @@ esac
 if [ "$BUILD" = 1 ]; then
   echo "[restart] 打包 target/scripts-0.1.0.jar ..."
   chmod +x mvnw 2>/dev/null || true
-  JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64} sh mvnw -q -o -DskipTests package
+  JAVA_HOME=${JAVA_HOME:-/usr/lib/jvm/java-21-openjdk-amd64} sh mvnw -q -DskipTests package
   echo "[restart] 打包完成 $(date '+%F %T')"
 fi
 
