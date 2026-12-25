@@ -2418,34 +2418,34 @@ mobilize: If you could mobilize the resources, you could get it done.
 moderation: Sweet food is eaten only in moderation; the key is balance rather than complete avoidance.
 modernization: The country’s economic modernization depended heavily on investment in infrastructure and technology, rather than on traditional agriculture alone.
 modernize: There is a pressing need to modernize the electoral system so that it reflects current demographic realities.
-modest: 
-modish: The modish café changes its menu with every fashion cycle.
-module: Students choose one optional module per semester.
-mold: Damp walls sprout black mold within weeks.
-moldy: The moldy documents had to be freeze-dried before archivists could handle them.
-molecule: A water molecule joins two hydrogen atoms to one oxygen.
-molest: The coach was banned for life for molesting young athletes.
-mollify: A public apology mollified the critics, though the lawsuit continued.
-molten: Molten steel pours from the furnace into moulds.
-momentous: The momentous vote granted women suffrage after decades of campaigning.
-monetary: Tightening monetary policy cooled the housing market.
-monger: Tabloid fear-mongers exaggerate every new health scare.
-monograph: She published a monograph on coastal erosion patterns.
-monolithic: The monolithic tower blocks are being replaced by mixed housing.
-monologue: The audition required a two-minute monologue.
-monopoly: Regulators broke up the telecom monopoly to spur competition.
-monotone: A monotone delivery can make even thrilling research sound dull.
-monotonous: Factory line work feels monotonous within a week.
-monsoon: The monsoon fills the reservoirs that irrigate the dry season.
-montage: The opening montage compresses fifty years into three minutes.
-monumental: Completing the canal was a monumental engineering feat.
-moot: Whether the old law still applies is a moot point.
-morality: Fables teach morality through memorable stories.
-moratorium: The government declared a moratorium on deep-sea mining pending review.
-morbidity: Vaccination reduces both mortality and morbidity from flu.
-mores: Office mores about dress have relaxed remarkably.
-moribund: The moribund high street is being reborn as a food quarter.
-morose: The morose teenager brightened only when talking about astronomy.
+modest: The report showed a modest increase in employment, suggesting that the labour market was recovering slowly rather than dramatically.
+modish: He wore a modish gray suit and hat, clearly aware of the impression he was making.
+module: The course is divided into six modules, and you have to take all of them to qualify for the certificate.
+mold: The programme broke the mould of the traditional TV chat show by inviting ordinary people rather than celebrities.
+moldy: There was moldy bread in her fridge, so she threw it out immediately.
+molecule: A water molecule consists of two hydrogen atoms and one oxygen atom .
+molest: He was sent to jail for molesting children.
+mollify: He tried to mollify his critics with an apology, but many remained unconvinced.
+molten: The volcano spewed a fountain of molten rock 650 feet into the air, forcing nearby villages to evacuate.
+momentous: The government faced a momentous decision: whether to intervene militarily or pursue diplomatic channels.
+monetary: The central bank tightened monetary policy to curb rising inflation, despite concerns about slowing growth.
+monger: Critics dismissed the report as fear-mongering, arguing that the risks had been grossly exaggerated.
+monograph: The gallery published the artist’s first monograph to coincide with her retrospective exhibition.
+monolithic: The party is not as monolithic as myth would have it, with deep divisions over economic policy.
+monologue: Browning’s dramatic monologues allow readers to hear a character’s inner thoughts while simultaneously questioning their reliability.
+monopoly: The company has acquired a virtual monopoly on the logging industry in this area, leaving small operators with almost no room to compete.
+monotone: He answered the questions in a monotone, barely looking up from his notes.
+monotonous: The factory worker quit because the monotonous work on the assembly line was driving him crazy.
+monsoon: Farmers eagerly anticipate the monsoon season as it brings much-needed rainfall to replenish parched fields and ensure a successful harvest.
+montage: The episode ends with a video montage of sweet moments backed by soft music.
+monumental: Cleaning up the contaminated river will be a monumental task, requiring decades of coordinated effort.
+moot: Whether the new policy will actually reduce traffic congestion remains a moot point, as experts continue to disagree on the evidence.
+morality: Critics argued that the new entertainment law was an attempt to legislate public morality, rather than a genuine measure to protect consumers.
+moratorium: The government imposed a moratorium on new offshore drilling permits until environmental assessments were completed.
+morbidity: In developing countries, waterborne diarrhoeal illness continues to be a leading cause of morbidity and mortality.
+mores: Social mores have changed in such a way that overt racism is now widely condemned, forcing prejudiced attitudes to become more subtle.
+moribund: The new government promised to revive the moribund economy by attracting foreign investment and cutting bureaucracy.
+morose: He came home tired and morose-looking after a long and unsuccessful day’s work.
 mortar: Bricklayers spread mortar between each course of bricks.
 mortuary: The coroner ordered the body moved to the mortuary.
 mosaic: Roman bath floors survive as intricate mosaic.
