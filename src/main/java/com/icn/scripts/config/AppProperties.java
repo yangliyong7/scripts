@@ -12,7 +12,7 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public class AppProperties {
 
     private String contentRoot = ".";
-    private String indexRedirect = "/dashboard.html";
+    private String indexRedirect = "/index.html";
     private Proxy proxy = new Proxy();
     private Asr asr = new Asr();
     private Embed embed = new Embed();

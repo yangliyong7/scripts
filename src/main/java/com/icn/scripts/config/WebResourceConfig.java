@@ -7,7 +7,8 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 /**
  * All web pages and assets live on the classpath under src/main/resources/static,
- * which Spring Boot serves from "/" by default. Only the root URL redirect remains here.
+ * which Spring Boot serves from "/" by default (Spring Boot forwards "/" to
+ * static/index.html). Only the /sentence.txt alias remains here.
  */
 @Configuration
 public class WebResourceConfig implements WebMvcConfigurer {
@@ -28,6 +29,10 @@ public class WebResourceConfig implements WebMvcConfigurer {
 
     @Override
     public void addViewControllers(ViewControllerRegistry registry) {
-        registry.addRedirectViewController("/", props.getIndexRedirect());
+        // Root "/" is served by static/index.html (Spring Boot's welcome page).
+        String target = props.getIndexRedirect();
+        if (target != null && !target.isBlank() && !"/index.html".equals(target)) {
+            registry.addRedirectViewController("/", target);
+        }
     }
 }
