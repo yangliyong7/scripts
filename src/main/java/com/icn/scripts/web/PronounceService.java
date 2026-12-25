@@ -3,43 +3,64 @@ package com.icn.scripts.web;
 import com.icn.scripts.cache.AudioCached;
 import com.icn.scripts.cache.AudioCached.Eviction;
 import com.icn.scripts.config.AppProperties;
-import java.io.IOException;
-import java.net.URI;
-import java.net.URLEncoder;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClientException;
 
 /**
  * 发音取数：单词走有道 dictvoice，整句走本地 Kokoro TTS。返回 mp3 的 {@code byte[]}，失败返回 {@code null}。
  *
- * <p>缓存由方法上的 {@link AudioCached} + {@code AudioCacheAspect} 负责（声明式），本类只写"怎么取音频"，
- * 不碰缓存。两个方法都靠 key 把口音/语速/文本区分开，null 结果不会被缓存。
+ * <p>HTTP 用 Spring 官方推荐的 {@link RestClient}（Boot 3.2+ 取代 RestTemplate）。底层仍复用你原来那个带
+ * connect 超时/跟随重定向的 JDK {@link HttpClient}——通过 {@link JdkClientHttpRequestFactory} 挂进去，
+ * 只是把 per-request 的读超时改成按上游各自的 factory 设置（有道 15s、Kokoro 90s）。
+ *
+ * <p>缓存由方法上的 {@link AudioCached} + {@code AudioCacheAspect} 负责（声明式），本类只写"怎么取音频"。
  */
 @Service
 public class PronounceService {
 
     private static final Logger log = LoggerFactory.getLogger(PronounceService.class);
 
-    /** 有道的固定发音地址（不带签名，实测可用）。 */
-    private static final String DICT_VOICE = "https://dict.youdao.com/dictvoice?audio=";
+    /** 有道的固定发音地址（不带签名，实测可用）。{audio}/{type} 由 RestClient 模板展开并自动编码。 */
+    private static final String DICT_VOICE = "https://dict.youdao.com/dictvoice?audio={audio}&type={type}";
 
     /** 本地 Kokoro TTS 服务（tools/kokoro_tts_server.py）。 */
-    private static final String KOKORO_URL = "http://127.0.0.1:8099/tts?text=";
+    private static final String KOKORO = "http://127.0.0.1:8099/tts?text={text}&voice={voice}&accent={accent}&speed={speed}";
 
-    private final HttpClient client;
+    /** 有道需要像浏览器一样的 UA 才稳定返回真人音。 */
+    private static final String BROWSER_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+            + "(KHTML, like Gecko) Chrome/125.0 Safari/537.36";
+
+    private final RestClient youdaoClient;
+    private final RestClient kokoroClient;
 
     public PronounceService(AppProperties props) {
-        this.client = HttpClient.newBuilder()
+        HttpClient http = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .connectTimeout(Duration.ofMillis(props.getProxy().getConnectTimeoutMs()))
                 .build();
+        this.youdaoClient = RestClient.builder()
+                .requestFactory(factory(http, Duration.ofSeconds(15)))
+                .defaultHeader(HttpHeaders.USER_AGENT, BROWSER_UA)
+                .defaultHeader(HttpHeaders.ACCEPT, "*/*")
+                .build();
+        this.kokoroClient = RestClient.builder()
+                .requestFactory(factory(http, Duration.ofSeconds(90)))
+                .defaultHeader(HttpHeaders.ACCEPT, "audio/*")
+                .build();
+    }
+
+    private static JdkClientHttpRequestFactory factory(HttpClient http, Duration readTimeout) {
+        JdkClientHttpRequestFactory f = new JdkClientHttpRequestFactory(http);
+        f.setReadTimeout(readTimeout);
+        return f;
     }
 
     /** 单词发音（有道真人词典音）。key 按 type=1 英音 / 其余美音 + 小写词。缓存 64MB、30 天未访问过期（对齐浏览器 Cache-Control）。 */
@@ -58,23 +79,16 @@ public class PronounceService {
 
     private byte[] fetchFromYoudao(String text, int type) {
         try {
-            String url = DICT_VOICE + URLEncoder.encode(text, StandardCharsets.UTF_8) + "&type=" + type;
-            HttpRequest req = HttpRequest.newBuilder(URI.create(url))
-                    .GET()
-                    .timeout(Duration.ofSeconds(15))
-                    .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
-                            + "(KHTML, like Gecko) Chrome/125.0 Safari/537.36")
-                    .header("Accept", "*/*")
-                    .build();
-            HttpResponse<byte[]> resp = client.send(req, HttpResponse.BodyHandlers.ofByteArray());
-            if (resp.statusCode() != 200 || resp.body() == null || resp.body().length < 256) {
-                log.debug("pronounce upstream {} for '{}' ({} bytes)", resp.statusCode(), text,
-                        resp.body() == null ? 0 : resp.body().length);
+            byte[] body = youdaoClient.get()
+                    .uri(DICT_VOICE, text, type)
+                    .retrieve()                                  // 非 2xx 抛 RestClientResponseException
+                    .body(byte[].class);
+            if (body == null || body.length < 256) {
+                log.debug("pronounce empty/short for '{}' ({} bytes)", text, body == null ? 0 : body.length);
                 return null;
             }
-            return resp.body();
-        } catch (IOException | InterruptedException e) {
-            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+            return body;
+        } catch (RestClientException e) {                        // 含超时/IO/4xx-5xx，均视为失败(不缓存)
             log.debug("pronounce fetch failed for '{}': {}", text, e.toString());
             return null;
         }
@@ -83,23 +97,16 @@ public class PronounceService {
     /** 转发整句到本地 Kokoro TTS，成功返回 mp3 字节，失败/异常返回 null。 */
     private byte[] synthesizeTts(String t, String v, String sp, boolean uk) {
         try {
-            String url = KOKORO_URL + URLEncoder.encode(t, StandardCharsets.UTF_8)
-                    + "&voice=" + v + (uk ? "&accent=uk" : "&accent=us") + "&speed=" + sp;
-            HttpRequest req = HttpRequest.newBuilder(URI.create(url))
-                    .GET()
-                    .timeout(Duration.ofSeconds(90))
-                    .header("Accept", "audio/*")
-                    .build();
-            HttpResponse<byte[]> resp = client.send(req, HttpResponse.BodyHandlers.ofByteArray());
-            byte[] body = resp.body();
-            if (resp.statusCode() != 200 || body == null || body.length < 256) {
-                log.warn("tts upstream {} for '{}'", resp.statusCode(),
-                        t.length() > 40 ? t.substring(0, 40) : t);
+            byte[] body = kokoroClient.get()
+                    .uri(KOKORO, t, v, uk ? "uk" : "us", sp)
+                    .retrieve()
+                    .body(byte[].class);
+            if (body == null || body.length < 256) {
+                log.warn("tts upstream short/empty for '{}'", t.length() > 40 ? t.substring(0, 40) : t);
                 return null;
             }
             return body;
-        } catch (IOException | InterruptedException e) {
-            if (e instanceof InterruptedException) Thread.currentThread().interrupt();
+        } catch (RestClientException e) {
             log.warn("tts fetch failed: {}", e.toString());
             return null;
         }

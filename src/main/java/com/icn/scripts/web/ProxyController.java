@@ -3,36 +3,52 @@ package com.icn.scripts.web;
 import com.icn.scripts.config.AppProperties;
 import java.net.URI;
 import java.net.http.HttpClient;
-import java.net.http.HttpRequest;
-import java.net.http.HttpResponse;
 import java.time.Duration;
-import java.util.Optional;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClient;
 
 /**
  * Java port of static/proxy.js "/proxy?url=".
  * Some podcast RSS hosts (TED via acast, VOA via voanews) send no Access-Control-Allow-Origin,
  * so the browser cannot fetch the episode list directly. This endpoint fetches upstream,
  * follows redirects manually (capped), and re-serves the body with CORS: *.
+ *
+ * <p>HTTP 走 Spring 推荐的 {@link RestClient}，但因为是"任意 URL 透传代理"，需要三件非常规能力，
+ * 所以用 {@code .exchange()} 逐跳处理而非 {@code .retrieve()}：
+ * (1) 不自动跟随重定向——底层 JDK client 设 {@code Redirect.NEVER}，把 3xx 交回我们自己数跳数、解析
+ * {@code Location}；(2) 原样把上游 4xx/5xx 状态透传给前端；(3) 读上游 {@code Content-Type} 再回写。
+ * 传入的是 {@link URI} 对象而非模板串，避免把被代理 URL 当模板二次编码（URL 里可能有 {}、%、已编码字符）。
  */
 @RestController
 public class ProxyController {
 
     private final AppProperties props;
-    private final HttpClient client;
+    private final RestClient restClient;
 
     public ProxyController(AppProperties props) {
         this.props = props;
-        this.client = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.NEVER)
+        HttpClient http = HttpClient.newBuilder()
+                .followRedirects(HttpClient.Redirect.NEVER)   // 自己手动跟随、限跳数
                 .connectTimeout(Duration.ofMillis(props.getProxy().getConnectTimeoutMs()))
                 .build();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
+        factory.setReadTimeout(Duration.ofMillis(props.getProxy().getReadTimeoutMs()));
+        this.restClient = RestClient.builder()
+                .requestFactory(factory)
+                .defaultHeader(HttpHeaders.USER_AGENT, props.getProxy().getUserAgent())
+                .defaultHeader(HttpHeaders.ACCEPT, "*/*")
+                .build();
     }
+
+    /** 单跳上游响应里我们要用到的部分（exchange 回调内读完即关流）。 */
+    private record Upstream(int status, String location, String contentType, byte[] body) {}
 
     @GetMapping("/proxy")
     public ResponseEntity<byte[]> proxy(@RequestParam(value = "url", required = false) String url) {
@@ -59,22 +75,26 @@ public class ProxyController {
                     return new ResponseEntity<>("only http(s) allowed".getBytes(), cors, HttpStatus.BAD_REQUEST);
                 }
 
-                HttpRequest req = HttpRequest.newBuilder(uri)
-                        .GET()
-                        .timeout(Duration.ofMillis(cfg.getReadTimeoutMs()))
-                        .header("User-Agent", cfg.getUserAgent())
-                        .header("Accept", "*/*")
-                        .build();
+                Upstream up = restClient.get()
+                        .uri(uri)
+                        .exchange((request, response) -> {
+                            HttpHeaders h = response.getHeaders();
+                            return new Upstream(
+                                    response.getStatusCode().value(),
+                                    h.getFirst(HttpHeaders.LOCATION),
+                                    h.getFirst(HttpHeaders.CONTENT_TYPE),
+                                    response.getBody().readAllBytes());
+                        });
+                if (up == null) {
+                    return new ResponseEntity("upstream empty".getBytes(), cors, HttpStatus.BAD_GATEWAY);
+                }
 
-                HttpResponse<byte[]> resp = client.send(req, HttpResponse.BodyHandlers.ofByteArray());
-                int code = resp.statusCode();
-
+                int code = up.status();
                 if (code >= 301 && code <= 308) {
-                    Optional<String> loc = resp.headers().firstValue("location");
-                    if (loc.isEmpty()) {
+                    if (up.location() == null || up.location().isBlank()) {
                         return new ResponseEntity(("upstream " + code).getBytes(), cors, HttpStatus.BAD_GATEWAY);
                     }
-                    current = uri.resolve(loc.get()).toString();
+                    current = uri.resolve(up.location()).toString();
                     continue;
                 }
 
@@ -82,9 +102,14 @@ public class ProxyController {
                     return new ResponseEntity(("upstream " + code).getBytes(), cors, HttpStatus.valueOf(code));
                 }
 
-                String contentType = resp.headers().firstValue("content-type").orElse("application/octet-stream");
-                cors.setContentType(org.springframework.http.MediaType.parseMediaType(contentType));
-                return new ResponseEntity<>(resp.body(), cors, HttpStatus.OK);
+                MediaType mt;
+                try {
+                    mt = MediaType.parseMediaType(up.contentType() == null ? "application/octet-stream" : up.contentType());
+                } catch (RuntimeException e) {
+                    mt = MediaType.APPLICATION_OCTET_STREAM;
+                }
+                cors.setContentType(mt);
+                return new ResponseEntity<>(up.body(), cors, HttpStatus.OK);
             }
             return new ResponseEntity<>("too many redirects".getBytes(), cors, HttpStatus.BAD_GATEWAY);
         } catch (Exception e) {
