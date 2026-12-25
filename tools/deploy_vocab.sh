@@ -3,15 +3,17 @@
 #
 # 用法:  sh tools/deploy_vocab.sh [文件名...]
 #        不带参数 = 部署 spelling-trainer.html + encyclopedia.html + reading.html
-#                   + sentence.txt + js/data.js（唯一数据源，页面用 <script src> 引入）
+#                   + dashboard.html + sentence.txt
+#                   + js/vocab.js（页面运行时从后端 /api/vocab/all 取数）+ 派生 js 文件
 #                   + 两个 .backup.html 备份文件
 #                   + 首页 index.html（仓库根 -> /var/www/index.html）
 #
-# 部署前自动执行两个同步：
+# 数据源已是 MySQL vocabulary 库：页面运行时用 js/vocab.js 调 GET /api/vocab/all 渲染，
+# 不再随包部署 js/data.js。改词只写库，无需重新部署这些静态文件。
+#
+# 部署前自动执行一个同步：
 #   1) review.xlsx -> REVIEW_WORDS (spelling-trainer.html)
-#   2) sentence.txt -> data.js 例句（data.js 为唯一数据源，encyclopedia 运行时从它渲染，
-#      故 encyclopedia.html 与 data.js 必须一起部署）
-# 保证线上永远是「最新 Excel 词表 + 最新例句 + 现有代码逻辑」。
+# 保证线上永远是「最新 Excel 词表 + 现有代码逻辑」。
 # 部署后做 JS 语法检查，失败则不覆盖线上文件。
 
 set -e
@@ -22,7 +24,7 @@ cd "$ROOT"
 DEST=/var/www/vocab
 SRC=src/main/resources/static
 DATA=src/main/resources/data
-FILES=${*:-spelling-trainer.html encyclopedia.html reading.html dashboard.html sentence.txt js/data.js js/roots.js js/paraphrase.js js/extras.js js/vectors.js spelling-trainer.backup.html encyclopedia.backup.html index.html}
+FILES=${*:-spelling-trainer.html encyclopedia.html reading.html dashboard.html sentence.txt js/vocab.js js/roots.js js/paraphrase.js js/extras.js js/vectors.js spelling-trainer.backup.html encyclopedia.backup.html index.html}
 
 # index.html 是站点首页，对外是 http://www.easybuyvip.com/index.html
 # nginx: location = / -> 301 /index.html；location = /index.html -> root /var/www
@@ -32,7 +34,7 @@ default_src() { [ "$1" = "index.html" ] && [ -f "$SRC/index.html" ]; }
 echo "[deploy] 同步 review.xlsx 词表..."
 sh tools/hooks/sync_review_words.sh
 
-echo "[deploy] 同步 sentence.txt 例句..."
+echo "[deploy] 同步 sentence.txt 例句 -> 数据库..."
 sh tools/hooks/sync_sentences.sh
 
 # 2) 只部署指定文件（先在 static/ 下找，再到 data/ 找，如 sentence.txt）
@@ -118,7 +120,7 @@ fi
 
 # 4) 校验公开访问
 if command -v curl >/dev/null 2>&1; then
-  for u in / /vocab/spelling-trainer.html /vocab/js/data.js /vocab/reading.html; do
+  for u in / /vocab/spelling-trainer.html /vocab/js/vocab.js /vocab/reading.html; do
     code=$(curl -s -o /dev/null -w '%{http_code}' "http://www.easybuyvip.com$u" || echo 000)
     echo "[deploy] 线上 $u HTTP $code"
   done

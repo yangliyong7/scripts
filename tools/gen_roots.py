@@ -26,9 +26,11 @@ sys.stdout.reconfigure(encoding="utf-8")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-DATA = os.path.join(ROOT, "src/main/resources/static/js/data.js")
 OUT = os.path.join(ROOT, "src/main/resources/static/js/roots.js")
 DICT_CACHE = "/tmp/en_words.txt"
+
+sys.path.insert(0, HERE)
+import vocabdb as vb  # noqa: E402  共用 MySQL 访问层（数据源＝vocabulary.vocab_word）
 DICT_URL = "https://gh-proxy.com/https://raw.githubusercontent.com/dwyl/english-words/master/words.txt"
 
 # (form, gloss_zh, type, source)
@@ -308,12 +310,8 @@ def load_dict(path):
     return out
 
 
-def load_vocab():
-    dec = json.JSONDecoder()
-    src = open(DATA, encoding="utf-8").read()
-    i = src.index("window.VOCAB")
-    vocab = dec.raw_decode(src[src.index("[", i):])[0]
-    return [v for v in vocab if v.get("word")]
+def load_vocab(db):
+    return [v for v in vb.load_words(db) if v.get("word")]
 
 
 def blocked_by_meaning(lw, meaning):
@@ -452,9 +450,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--dict", default=None)
+    vb.add_conn_args(ap)
     args = ap.parse_args()
 
-    entries = load_vocab()
+    db = vb.conn_from_args(args)
+    entries = load_vocab(db)
     words = [e["word"] for e in entries]
     vocab_set = set(w.lower() for w in words)
     dictionary = load_dict(args.dict or ensure_dict())

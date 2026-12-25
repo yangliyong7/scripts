@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-为 data.js 中的每个单词生成记忆技巧（memo 字段）
+为每个单词生成记忆技巧（memo 字段）——数据源＝MySQL vocabulary.vocab_word
 格式：<word> = <简洁的英文释义>
-使用 DeepSeek API 批量生成
+使用 DeepSeek API 批量生成，结果写回数据库（不再改 data.js）
 """
 
+import argparse
 import json
+import os
+import sys
 import time
 import urllib.request
 import urllib.error
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vocabdb as vb  # noqa: E402  共用 MySQL 访问层（数据源＝vocabulary.vocab_word）
 
 # DeepSeek API 配置
 API_KEY = "sk-171695e4bf254a6493cebf6c583cb175"
@@ -70,63 +76,56 @@ Words to process:
     return None
 
 def main():
-    # 读取 data.js
-    data_file = "C:/Users/ICN00069/Downloads/scripts/src/main/resources/static/js/data.js"
-    print(f"读取 {data_file}...")
-    
-    with open(data_file, 'r', encoding='utf-8') as f:
-        content = f.read()
-    
-    # 提取 VOCAB 数组
-    start = content.find('window.VOCAB = ') + len('window.VOCAB = ')
-    end = content.find(';', start)
-    vocab_str = content[start:end]
-    vocab = json.loads(vocab_str)
-    
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dry-run", action="store_true", help="只生成不落库")
+    vb.add_conn_args(ap)
+    args = ap.parse_args()
+
+    db = vb.conn_from_args(args)
+    print("读取数据库 vocabulary.vocab_word ...")
+    vocab = vb.load_words(db)
     print(f"共 {len(vocab)} 个词")
-    
+
     # 检查哪些词已经有 memo
-    need_memo = [v for v in vocab if 'memo' not in v]
+    need_memo = [v for v in vocab if not (v.get("memo") or "").strip()]
     print(f"需要生成记忆技巧: {len(need_memo)} 个词")
-    
+
     if not need_memo:
         print("所有词都已有记忆技巧！")
         return
-    
+
     # 分批处理
     total_batches = (len(need_memo) + BATCH_SIZE - 1) // BATCH_SIZE
     print(f"将分 {total_batches} 批处理\n")
-    
+
+    updates = {}
     for i in range(0, len(need_memo), BATCH_SIZE):
         batch = need_memo[i:i+BATCH_SIZE]
         batch_num = i // BATCH_SIZE + 1
         print(f"[{batch_num}/{total_batches}] 处理: {', '.join(v['word'] for v in batch)}")
-        
+
         words = [v['word'] for v in batch]
         results = call_deepseek(words)
-        
+
         if results:
-            # 将结果写回 vocab
             for item in results:
-                for v in vocab:
-                    if v['word'] == item['word']:
-                        v['memo'] = item['memo']
-                        print(f"  ✓ {item['word']}: {item['memo']}")
-                        break
+                memo = (item.get("memo") or "").strip()
+                if memo and item.get("word"):
+                    updates[item["word"]] = {"memo": memo}
+                    print(f"  ✓ {item['word']}: {memo}")
         else:
             print(f"  ✗ 批次处理失败")
-        
+
         time.sleep(DELAY)
-    
-    # 写回文件
-    print(f"\n写回文件...")
-    vocab_str_new = json.dumps(vocab, ensure_ascii=False, indent=2)
-    content_new = content[:start] + vocab_str_new + content[end:]
-    
-    with open(data_file, 'w', encoding='utf-8') as f:
-        f.write(content_new)
-    
-    print("完成！")
+
+    # 写回数据库
+    print(f"\n可写回 {len(updates)} 条，写库...")
+    if not updates:
+        print("没有可写回的记忆技巧。")
+        return
+
+    vb.apply_updates(db, updates, dry_run=args.dry_run)
+    print("完成！%s" % ("（dry-run 未落库）" if args.dry_run else ""))
 
 if __name__ == "__main__":
     main()

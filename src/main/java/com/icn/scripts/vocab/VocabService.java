@@ -12,16 +12,69 @@ import java.util.Map;
 /**
  * 词库查询服务（MySQL / MyBatis-Plus）。
  *
- * <p>替代原先「把 8000 词条打进 data.js 再整包下发」的做法：现在浏览器按需从
- * 这里取数据（分页、按分类、按词查），data.js 仅保留给静态兜底。
+ * <p>替代原先「把 8000 词条打进 data.js 再整包下发」的做法：MySQL 词库为唯一数据源，
+ * 现在浏览器按需从这里取数据（分页、按分类、按词查），不再依赖打包的 data.js。
  */
 @Service
 public class VocabService {
 
     private final VocabWordMapper mapper;
+    private final VocabCategoryMapper categoryMapper;
+    private final VocabSubcategoryMapper subcategoryMapper;
 
-    public VocabService(VocabWordMapper mapper) {
+    public VocabService(VocabWordMapper mapper, VocabCategoryMapper categoryMapper,
+                        VocabSubcategoryMapper subcategoryMapper) {
         this.mapper = mapper;
+        this.categoryMapper = categoryMapper;
+        this.subcategoryMapper = subcategoryMapper;
+    }
+
+    /**
+     * 分类元数据（code/label/color/icon/order + 实时 count），按 sort_order 升序。
+     * 每个一级带上其 subs（二级分类，来自 vocab_subcategory，按 sort_order 升序）。
+     * count 由 vocab_word 按 cat / (cat+sub) 实时聚合填充，不取表里的静态值，避免漂移。
+     */
+    public List<VocabCategory> listCategories() {
+        LambdaQueryWrapper<VocabCategory> q = new LambdaQueryWrapper<>();
+        q.orderByAsc(VocabCategory::getSortOrder);
+        List<VocabCategory> cats = categoryMapper.selectList(q);
+
+        Map<String, Long> catCounts = new LinkedHashMap<>();
+        for (VocabCategoryStat s : categoryStats()) {
+            catCounts.put(s.getCode(), s.getCount());
+        }
+
+        LambdaQueryWrapper<VocabSubcategory> sq = new LambdaQueryWrapper<>();
+        sq.orderByAsc(VocabSubcategory::getCatCode).orderByAsc(VocabSubcategory::getSortOrder);
+        List<VocabSubcategory> allSubs = subcategoryMapper.selectList(sq);
+        Map<String, Long> subCounts = subCategoryCounts();
+        Map<String, List<VocabSubcategory>> subsByCat = new LinkedHashMap<>();
+        for (VocabSubcategory sub : allSubs) {
+            Long n = subCounts.get(sub.getCatCode() + "|" + sub.getCode());
+            sub.setCount(n == null ? 0L : n);
+            subsByCat.computeIfAbsent(sub.getCatCode(), k -> new ArrayList<>()).add(sub);
+        }
+
+        for (VocabCategory c : cats) {
+            Long n = catCounts.get(c.getCode());
+            c.setCount(n == null ? 0L : n);
+            c.setSubs(subsByCat.getOrDefault(c.getCode(), new ArrayList<>()));
+        }
+        return cats;
+    }
+
+    /** 二级分类词条数：按 vocab_word 的 (cat, sub) 组合聚合，key = 'cat|sub'。 */
+    private Map<String, Long> subCategoryCounts() {
+        List<VocabWord> all = mapper.selectList(new LambdaQueryWrapper<VocabWord>()
+                .select(VocabWord::getCat, VocabWord::getSub));
+        Map<String, Long> counts = new LinkedHashMap<>();
+        for (VocabWord w : all) {
+            if (w.getCat() == null || w.getSub() == null || w.getSub().isEmpty()) {
+                continue;
+            }
+            counts.merge(w.getCat() + "|" + w.getSub(), 1L, Long::sum);
+        }
+        return counts;
     }
 
     /** 总数。 */
@@ -29,9 +82,9 @@ public class VocabService {
         return mapper.selectCount(null);
     }
 
-    /** 全量词表（供 dashboard 一次性加载，替代 data.js 整包）。
-     *  必须按 id 升序：id 即当初按 data.js 顺序插入的行序，与 vectors.js 的下标对齐一致，
-     *  换成分词/word 排序会导致语义向量错位。 */
+    /** 全量词表（供 dashboard / 各页面一次性加载，替代旧的 data.js 整包）。
+     *  必须按 id 升序：id 即首次入库时按词表顺序落下的行序，与 vectors.js 的下标对齐一致，
+     *  换成按词/word 排序会导致语义向量错位。 */
     public List<VocabWord> listAll() {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
         q.orderByAsc(VocabWord::getId);

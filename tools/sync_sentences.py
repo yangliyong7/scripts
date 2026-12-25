@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""把 pre-sentence.txt + sentence.txt 的例句同步进 static/js/data.js（window.VOCAB）。
+"""把 pre-sentence.txt + sentence.txt 的例句同步进 MySQL vocabulary.vocab_word。
 
 架构变更说明：
-- data.js 现在是词汇的唯一数据源；encyclopedia.html 与 spelling-trainer.html
-  都从 data.js 取内容（encyclopedia 运行时渲染，spelling 读 VOCAB_SENTENCES）。
-- 因此例句同步只需更新 data.js 里每条 VOCAB 的 sentence 字段即可，
-  不再需要（也无法）去改 encyclopedia.html 的静态词条区。
-- window.VOCAB_SENTENCES 是由 window.VOCAB 在运行时 filter/map 计算出来的，
-  无需单独维护；本脚本只重写 window.VOCAB 这个数组字面量。
+- vocab_word 现在是词汇的唯一数据源；encyclopedia.html 与 spelling-trainer.html
+  都从后端接口取内容（后端由 vocab_word 供数，含 sentence 列）。
+- 因此例句同步只更新 vocab_word 每行的 sentence 列即可，不再改 static/js/data.js。
+- 页面里的 VOCAB_SENTENCES 是运行时按 sentence 非空 filter/map 计算的，无需单独维护。
+
+连接: --host/--port/--user/--password/--database 或环境变量 MYSQL_*（默认本机 vocabulary 库）。
 
 例句来源（均为「词:例句」每行一条，按小写 word 匹配）：
 - pre-sentence.txt  预置/基础例句（当前 4085 词）—— **新词一律加在这里**
@@ -15,16 +15,16 @@
 - 两者词集完全不相交；**若将来出现同名词，以 sentence.txt 为准**（用户精挑的优先）
 
 行为：
-- 逐词更新 VOCAB[].sentence
-- 不新增/删除词条；txt 里多出来的、data.js 中不存在的词，记入日志提示
-- data.js 里存在但两个 txt 都没有的词，保持原样
-- 内容无变化时不写文件（避免无谓 diff）
+- 逐词更新 vocab_word.sentence
+- 不新增/删除词条；txt 里多出来的、库中不存在的词，记入日志提示
+- 库中存在但两个 txt 都没有的词，保持原样
+- 内容无变化时不写库（避免无谓 UPDATE）
 
 用法：
     python3 tools/sync_sentences.py            # 同步（有变化才写）
     python3 tools/sync_sentences.py --check     # 只检查，不写；有差异则 exit 1
 """
-import json
+import argparse
 import os
 import re
 import sys
@@ -36,7 +36,9 @@ except Exception:
     pass
 
 BASE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATAJS = os.path.join(BASE, "src", "main", "resources", "static", "js", "data.js")
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vocabdb as vb  # noqa: E402  共用 MySQL 访问层（数据源＝vocabulary.vocab_word）
 
 # 顺序即优先级：靠后的覆盖靠前的（用户的精选例句优先）
 SENTENCE_FILES = [
@@ -74,43 +76,11 @@ def load_sentences():
     return data, origin
 
 
-def extract_array(text, start_marker):
-    """从 start_marker 之后找到第一个 '['，做字符串感知的括号配平。
-    返回 (json_text, start, end)。"""
-    a = text.index(start_marker)
-    i = text.index("[", a)
-    depth = 0
-    in_str = False
-    esc = False
-    j = i
-    while j < len(text):
-        c = text[j]
-        if in_str:
-            if esc:
-                esc = False
-            elif c == "\\":
-                esc = True
-            elif c == '"':
-                in_str = False
-        else:
-            if c == '"':
-                in_str = True
-            elif c == "[":
-                depth += 1
-            elif c == "]":
-                depth -= 1
-                if depth == 0:
-                    return text[i:j + 1], i, j + 1
-        j += 1
-    raise ValueError("window.VOCAB 数组括号未配平，data.js 可能被破坏")
-
-
 def main():
-    check_only = "--check" in sys.argv[1:]
-
-    if not os.path.isfile(DATAJS):
-        print(f"[sync-sentences] 缺少 {DATAJS}，跳过", file=sys.stderr)
-        return 0
+    ap = argparse.ArgumentParser(description="同步例句到 vocab_word.sentence（写数据库）")
+    ap.add_argument("--check", action="store_true", help="只检查差异，不写库；有差异 exit 1")
+    vb.add_conn_args(ap)
+    args = ap.parse_args()
 
     sentences, origin = load_sentences()
     if not sentences:
@@ -119,20 +89,16 @@ def main():
     src_count = {}
     for name in origin.values():
         src_count[name] = src_count.get(name, 0) + 1
-    with open(DATAJS, encoding="utf-8") as fh:
-        src = fh.read()
 
-    try:
-        arr_text, arr_start, arr_end = extract_array(src, "window.VOCAB=")
-    except (ValueError, IndexError) as e:
-        print(f"[sync-sentences] 解析 data.js 失败：{e}", file=sys.stderr)
-        return 0
-    vocab = json.loads(arr_text)
+    db = vb.conn_from_args(args)
+    vocab = vb.load_words(db)
 
     stats = {"updated": 0, "same": 0}
+    updates = {}
     present = set()
     for entry in vocab:
-        key = str(entry.get("word", "")).strip().lower()
+        word = str(entry.get("word", "")).strip()
+        key = word.lower()
         if not key:
             continue
         present.add(key)
@@ -143,12 +109,13 @@ def main():
             stats["same"] += 1
             continue
         entry["sentence"] = want
+        updates[word] = {"sentence": want}
         stats["updated"] += 1
 
     missing = sorted(k for k in sentences if k not in present)
     if missing:
         print(
-            f"[sync-sentences] 例句源有 {len(missing)} 个词不在 data.js"
+            f"[sync-sentences] 例句源有 {len(missing)} 个词不在 vocab_word"
             f"（新增词需先建词条/分类，本脚本不自动追加）：{', '.join(missing[:10])}",
             file=sys.stderr,
         )
@@ -159,19 +126,16 @@ def main():
         print(f"[sync-sentences] 例句已是最新，无需改动（覆盖 {total} 条：{src_desc}）")
         return 0
 
-    if check_only:
+    if args.check:
         print(
-            f"[sync-sentences] 检测到 {stats['updated']} 条例句与例句源不一致 -> {DATAJS}",
+            f"[sync-sentences] 检测到 {stats['updated']} 条例句与例句源不一致 -> vocabulary.vocab_word",
             file=sys.stderr,
         )
         return 1
 
-    new_arr = json.dumps(vocab, ensure_ascii=False, separators=(",", ":"))
-    out = src[:arr_start] + new_arr + src[arr_end:]
-    with open(DATAJS, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(out)
+    vb.apply_updates(db, updates)
     print(
-        f"[sync-sentences] 已同步 {stats['updated']} 条例句 -> {DATAJS}"
+        f"[sync-sentences] 已同步 {stats['updated']} 条例句 -> vocabulary.vocab_word"
         f"（共 {len(vocab)} 词条；来源：{src_desc}）"
     )
     return 0

@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从有道词典 API 拉取英式音标，补全 data.js 中 phonetic 为空的词条。
+"""从有道词典 API 拉取英式音标，补全 phonetic 为空的词条（数据源＝MySQL vocabulary.vocab_word）。
 
 用法:
     python3 tools/fill_phonetics.py --dry-run          # 只报告缺多少、抽样前 20 条
-    python3 tools/fill_phonetics.py                    # 全量拉取并写回 data.js
+    python3 tools/fill_phonetics.py                    # 全量拉取并写回数据库
     python3 tools/fill_phonetics.py --limit 100        # 只补 100 条（测试）
     python3 tools/fill_phonetics.py --accent us        # 用美式音标（默认英式）
+
+连接: --host/--port/--user/--password/--database 或环境变量 MYSQL_*（默认本机 vocabulary 库）。
 
 设计要点（与 fill_meanings.py 保持一致）:
 - 本地缓存 /tmp/youdao_phonetic_cache.json —— 断了重跑不重复请求
 - 单条失败重试 3 次（退避 1s/2s/4s），仍失败则跳过并记入 /tmp/phonetic_failed.txt
 - 请求间隔 0.8s，避免被限流（429 会指数退避）
 - 只填空字段，绝不覆盖已有音标
-- 写回前备份原文件
 - 音标格式与现有数据一致：不加斜杠，纯 IPA 字符串
 """
 import argparse
 import json
 import os
 import re
-import shutil
 import sys
 import time
 import urllib.error
@@ -32,10 +32,11 @@ try:
 except Exception:
     pass
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATAJS = os.path.join(ROOT, "src", "main", "resources", "static", "js", "data.js")
 CACHE = "/tmp/youdao_phonetic_cache.json"
 FAILED = "/tmp/phonetic_failed.txt"
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vocabdb as vb  # noqa: E402  共用 MySQL 访问层（数据源＝vocabulary.vocab_word）
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
@@ -100,15 +101,11 @@ def main():
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--sleep", type=float, default=0.8)
     ap.add_argument("--accent", choices=["uk", "us"], default="uk")
+    vb.add_conn_args(ap)
     args = ap.parse_args()
 
-    src = open(DATAJS, encoding="utf-8").read()
-    marker = "window.VOCAB="
-    i = src.index(marker)
-    start = src.index("[", i)
-    dec = json.JSONDecoder()
-    vocab, end = dec.raw_decode(src[start:])
-    end += start
+    db = vb.conn_from_args(args)
+    vocab = vb.load_words(db)
 
     empty = [e for e in vocab if not (e.get("phonetic") or "").strip()]
     print("总词条 %d | 有音标 %d | 音标为空 %d"
@@ -180,20 +177,24 @@ def main():
         print("没有改动。")
         return
 
-    # 备份 + 写回
-    bak = DATAJS + ".bak"
-    shutil.copy2(DATAJS, bak)
-    new = src[:start] + json.dumps(vocab, ensure_ascii=False, separators=(",", ":")) + src[end:]
-    with open(DATAJS, "w", encoding="utf-8") as f:
-        f.write(new)
-    print("已写回 %s（备份: %s）" % (os.path.relpath(DATAJS, ROOT), os.path.basename(bak)))
+    # 写回数据库
+    updates = {}
+    for e in empty:
+        ph = (e.get("phonetic") or "").strip()
+        if ph:
+            updates[e["word"]] = {"phonetic": ph}
+
+    if not updates:
+        print("没有可写回的音标。")
+        return
+
+    vb.apply_updates(db, updates, dry_run=args.dry_run)
 
     # 复核
-    s2 = open(DATAJS, encoding="utf-8").read()
-    j2 = s2.index("window.VOCAB=")
-    v2, _ = json.JSONDecoder().raw_decode(s2[s2.index("[", j2):])
-    has = sum(1 for e in v2 if (e.get("phonetic") or "").strip())
-    print("复核: 总 %d | 有音标 %d (%.1f%%)" % (len(v2), has, 100.0 * has / len(v2)))
+    has = sum(1 for e in vocab if (e.get("phonetic") or "").strip())
+    print("已写库 vocabulary.vocab_word%d 条%s"
+          % (len(updates), "（dry-run 未落库）" if args.dry_run else ""))
+    print("复核: 总 %d | 有音标 %d (%.1f%%)" % (len(vocab), has, 100.0 * has / len(vocab)))
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ spring:
     resources:
       add-mappings: true
   datasource:
-    # 词库库：vocabulary（8000 条 vocab_word，由 tools/sync_mysql.py 从 data.js 增量同步）
+    # 词库库：vocabulary（vocab_word 为唯一数据源，页面经后端 /api/vocab 读取；tools/sync_mysql.py 仅作首次导入/灾备）
     url: jdbc:mysql://127.0.0.1:3306/vocabulary?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8&useUnicode=true
     driver-class-name: com.mysql.cj.jdbc.Driver
     # 专用低权限账号（只授权 vocabulary.*）；不要用 root（本机 root 走 auth_socket，JDBC 登不上）

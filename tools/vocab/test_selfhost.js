@@ -12,11 +12,14 @@ env.cacheDir = path.join(__dirname, 'hf-cache');
 
 const MODEL = 'Xenova/paraphrase-multilingual-MiniLM-L12-v2';
 
-function loadVocab() {
-  const lines = require('fs').readFileSync(path.join(process.cwd(), 'js/data.js'), 'utf8').split(/\r?\n/);
-  const line = lines.find(l => l.indexOf('window.VOCAB=') >= 0)
-    .replace(/^window\.VOCAB\s*=\s*/, '').replace(/;\s*$/, '');
-  return JSON.parse(line);
+const API = (process.argv.find(a => a.startsWith('--api=')) || '').slice(6)
+  || process.env.VOCAB_API || 'http://localhost:8081/api/vocab/all';
+async function fetchVocab() {
+  const res = await fetch(API);
+  if (!res.ok) throw new Error('GET ' + API + ' -> HTTP ' + res.status);
+  const arr = await res.json();
+  if (!Array.isArray(arr) || !arr.length) throw new Error('empty vocab from ' + API);
+  return arr;
 }
 
 (async () => {
@@ -25,7 +28,7 @@ function loadVocab() {
   const extractor = await pipeline('feature-extraction', MODEL, { quantized: true });
   console.log('model loaded in', ((Date.now() - t0) / 1000).toFixed(1), 's  (OFFLINE, no HF/jsdelivr)');
 
-  const V = loadVocab();
+  const V = await fetchVocab();
   const q = '皮肤发炎发痒';
   const t = await extractor(q, { pooling: 'mean', normalize: true });
   const v = t.data;

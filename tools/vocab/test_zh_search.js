@@ -9,11 +9,14 @@ env.allowRemoteModels = false; env.allowLocalModels = true; env.useBrowserCache 
 env.localModelPath = path.join(process.cwd(), 'model') + '/';
 env.cacheDir = path.join(__dirname, 'hf-cache');
 
-function loadVocab() {
-  const line = fs.readFileSync(path.join(process.cwd(), 'js/data.js'), 'utf8').split(/\r?\n/)
-    .find(l => l.indexOf('window.VOCAB=') >= 0)
-    .replace(/^window\.VOCAB\s*=\s*/, '').replace(/;\s*$/, '');
-  return JSON.parse(line);
+const API = (process.argv.find(a => a.startsWith('--api=')) || '').slice(6)
+  || process.env.VOCAB_API || 'http://localhost:8081/api/vocab/all';
+async function fetchVocab() {
+  const res = await fetch(API);
+  if (!res.ok) throw new Error('GET ' + API + ' -> HTTP ' + res.status);
+  const arr = await res.json();
+  if (!Array.isArray(arr) || !arr.length) throw new Error('empty vocab from ' + API);
+  return arr;
 }
 function loadVec() {
   const src = fs.readFileSync(path.join(process.cwd(), 'js/vectors.js'), 'utf8');
@@ -24,7 +27,7 @@ function loadVec() {
 
 (async () => {
   const extractor = await pipeline('feature-extraction', 'Xenova/paraphrase-multilingual-MiniLM-L12-v2', { quantized: true });
-  const V = loadVocab(); const { dim, n, scale, i8 } = loadVec();
+  const V = await fetchVocab(); const { dim, n, scale, i8 } = loadVec();
   console.log('vocab', V.length, '| vec n', n, 'dim', dim, 'scale', scale);
 
   const queries = ['皮肤发炎发痒', '价格上涨变贵', '解决处理问题', '非常重要关键', '使数量增加'];

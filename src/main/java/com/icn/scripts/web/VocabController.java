@@ -1,5 +1,6 @@
 package com.icn.scripts.web;
 
+import com.icn.scripts.vocab.VocabCategory;
 import com.icn.scripts.vocab.VocabService;
 import com.icn.scripts.vocab.VocabWord;
 import com.icn.scripts.web.response.ErrorResponse;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
  * <pre>
  * GET /api/vocab/stats                 总数 + 分类统计
  * GET /api/vocab/all                   全量词表（裸数组，供 dashboard 一次性加载）
+ * GET /api/vocab/cats                  分类元数据（裸数组，code/label/color/icon/order/count，每项含 subs 二级数组）
  * GET /api/vocab?offset=0&limit=50     分页（按 freq 降序）
  * GET /api/vocab/cat/{cat}             按一级分类（code 或中文名）
  * GET /api/vocab/sub/{sub}             按二级分类
@@ -44,6 +46,11 @@ public class VocabController {
     @GetMapping("/all")
     public List<VocabWord> all() {
         return service.listAll();
+    }
+
+    @GetMapping("/cats")
+    public List<VocabCategory> cats() {
+        return service.listCategories();
     }
 
     @GetMapping

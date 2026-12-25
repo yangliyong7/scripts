@@ -1,26 +1,26 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""从有道词典 API 拉取中文释义，补全 data.js 中 meaning 为空的词条。
+"""从有道词典 API 拉取中文释义，补全 meaning 为空的词条（数据源＝MySQL vocabulary.vocab_word）。
 
 用法:
     python3 tools/fill_meanings.py --dry-run          # 只报告缺多少、抽样前 20 条
-    python3 tools/fill_meanings.py                    # 全量拉取并写回 data.js
+    python3 tools/fill_meanings.py                    # 全量拉取并写回数据库
     python3 tools/fill_meanings.py --limit 100        # 只补 100 条（测试）
     python3 tools/fill_meanings.py --resume           # 从缓存继续（默认就会用缓存）
+
+连接: --host/--port/--user/--password/--database 或环境变量 MYSQL_*（默认本机 vocabulary 库）。
 
 特性:
 - 本地缓存 /tmp/youdao_cache.json —— 断了重跑不重复请求
 - 单条失败重试 3 次（退避 1s/2s/4s），仍失败则跳过并记入 /tmp/fill_failed.txt
 - 请求间隔 0.8s，避免被限流（429 会指数退避）
 - 只填空字段，绝不覆盖已有释义（尊重用户数据）
-- 写回前备份原文件
 """
 import argparse
 import json
 import os
 import random
 import re
-import shutil
 import sys
 import time
 import urllib.parse
@@ -31,10 +31,11 @@ try:
 except Exception:
     pass
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DATAJS = os.path.join(ROOT, "src", "main", "resources", "static", "js", "data.js")
 CACHE = "/tmp/youdao_cache.json"
 FAILED = "/tmp/fill_failed.txt"
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import vocabdb as vb  # noqa: E402  共用 MySQL 访问层（数据源＝vocabulary.vocab_word）
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
@@ -123,15 +124,11 @@ def main():
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--sleep", type=float, default=0.8)
+    vb.add_conn_args(ap)
     args = ap.parse_args()
 
-    src = open(DATAJS, encoding="utf-8").read()
-    marker = "window.VOCAB="
-    i = src.index(marker)
-    start = src.index("[", i)
-    dec = json.JSONDecoder()
-    vocab, end = dec.raw_decode(src[start:])
-    end += start
+    db = vb.conn_from_args(args)
+    vocab = vb.load_words(db)
 
     empty = [e for e in vocab if not (e.get("meaning") or "").strip()]
     print("总词条 %d | 有释义 %d | 释义为空 %d"
@@ -183,28 +180,24 @@ def main():
 
     print("\n拉取完成: ok=%d skip=%d fail=%d" % (ok, skipped, failed))
 
-    # 写回
-    changed = 0
+    # 写回数据库
+    updates = {}
     for e in vocab:
         if (e.get("meaning") or "").strip():
             continue
         m = cache.get(e["word"].lower())
         if m:
             e["meaning"] = m
-            changed += 1
+            updates[e["word"]] = {"meaning": m}
 
-    print("可写回 %d 条" % changed)
-    if not changed:
+    print("可写回 %d 条" % len(updates))
+    if not updates:
         print("没有可写回的释义。")
         return 0
 
-    shutil.copy2(DATAJS, DATAJS + ".bak")
-    new_arr = json.dumps(vocab, ensure_ascii=False, separators=(",", ":"))
-    out = src[:start] + new_arr + src[end:]
-    with open(DATAJS, "w", encoding="utf-8", newline="\n") as f:
-        f.write(out)
+    vb.apply_updates(db, updates, dry_run=args.dry_run)
     remain = sum(1 for e in vocab if not (e.get("meaning") or "").strip())
-    print("已写盘 -> %s（备份 .bak）" % DATAJS)
+    print("已写库 vocabulary.vocab_word%s" % ("（dry-run 未落库）" if args.dry_run else ""))
     print("剩余仍为空: %d 条" % remain)
     return 0
 

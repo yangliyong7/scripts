@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""把 static/js/data.js（window.VOCAB）增量同步进 MySQL 表 vocabulary.vocab_word。
+"""把 static/js/data.js（window.VOCAB）导入/回填 MySQL 表 vocabulary.vocab_word。
 
-设计目标：data.js 是唯一数据源，MySQL 只是它的投影；本脚本做「源 -> 表」的单向同步。
+数据源现状：MySQL 表 vocabulary.vocab_word 才是唯一数据源，页面通过后端接口从库里取数；
+data.js 已退役为历史快照。本脚本是「data.js -> 表」的单向导入器，用于 bootstrap 或灾难恢复
+（把某份 data.js 快照灌回库），不是日常步骤。日常增改请直接写库（fill_*/move_words/sync_sentences）。
 
 增量策略（避免每次全量重建）：
 - 以 word 为主键（表上 uk_word 唯一索引），逐条比对 9 个业务字段。
