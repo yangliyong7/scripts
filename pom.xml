@@ -41,6 +41,11 @@
       <groupId>com.github.ben-manes.caffeine</groupId>
       <artifactId>caffeine</artifactId>
     </dependency>
+    <!-- AOP: 自定义 @AudioCached 注解 + 环绕切面，把 PronounceService 的取音频方法声明式缓存。 -->
+    <dependency>
+      <groupId>org.springframework.boot</groupId>
+      <artifactId>spring-boot-starter-aop</artifactId>
+    </dependency>
     <!-- Lombok: @Data / @Builder for request & response DTOs (version managed by the parent). -->
     <dependency>
       <groupId>org.projectlombok</groupId>
