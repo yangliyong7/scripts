@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """
 从 static/file/review.xlsx 的各 sheet A 列读取单词，覆盖写入
-static/spelling-trainer.html 里的 REVIEW_WORDS 数组。
+static/js/spelling-trainer.js 里的 REVIEW_WORDS 数组。
 
 用法:
     python3 tools/sync_review_words.py            # 同步（有变化才写文件）
@@ -22,7 +22,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 XLSX = os.path.join(ROOT, "src", "main", "resources", "static", "file", "review.xlsx")
-HTML = os.path.join(ROOT, "src", "main", "resources", "static", "spelling-trainer.html")
+HTML = os.path.join(ROOT, "src", "main", "resources", "static", "js", "spelling-trainer.js")
 
 REVIEW_LINE = re.compile(r"^var REVIEW_WORDS = \[.*?\];$", re.MULTILINE | re.DOTALL)
 
@@ -65,7 +65,7 @@ def main():
     if not os.path.exists(XLSX):
         sys.exit("找不到 Excel: " + XLSX)
     if not os.path.exists(HTML):
-        sys.exit("找不到 HTML: " + HTML)
+        sys.exit("找不到文件: " + HTML)
 
     words = read_words(XLSX)
     if not words:
@@ -78,7 +78,7 @@ def main():
 
     m = REVIEW_LINE.search(html)
     if not m:
-        sys.exit("HTML 里找不到 `var REVIEW_WORDS = [...];` 这一行，无法自动同步")
+        sys.exit("JS 里找不到 `var REVIEW_WORDS = [...];` 这一行，无法自动同步")
 
     old_line = m.group(0)
     if old_line == new_line:
