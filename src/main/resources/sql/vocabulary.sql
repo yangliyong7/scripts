@@ -21,12 +21,19 @@ CREATE TABLE IF NOT EXISTS `vocab_word` (
   `sub` varchar(16) NOT NULL DEFAULT '' COMMENT '二级分类 code',
   `sub_label` varchar(10) NOT NULL DEFAULT '' COMMENT '二级分类名',
   `c` varchar(7) NOT NULL DEFAULT '' COMMENT '强调色 #RRGGBB，空串=无',
+  `disabled` tinyint NOT NULL DEFAULT '0' COMMENT '软删除/停用标记：0=启用，1=停用（保留行以维持 vectors.js 下标对齐）',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_word` (`word`),
   KEY `idx_cat` (`cat`),
   KEY `idx_sub` (`sub`),
-  KEY `idx_freq` (`freq`)
+  KEY `idx_freq` (`freq`),
+  KEY `idx_disabled` (`disabled`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='词汇表（页面唯一数据源，首版导入自旧 window.VOCAB）';
+
+-- 已存在的库加列（新库上面 CREATE 已含）：软删除采用「标记停用」而非物理删除，
+-- 以保持 vocab_word 行序（id 升序）与 vectors.js 的向量下标永久对齐，停用/恢复都不重排下标。
+-- ALTER TABLE `vocab_word` ADD COLUMN `disabled` tinyint NOT NULL DEFAULT '0' COMMENT '软删除/停用标记' AFTER `c`;
+-- ALTER TABLE `vocab_word` ADD KEY `idx_disabled` (`disabled`);
 
 -- ============ 分类元数据表（供 /api/vocab/cats）============
 -- 来源：本表即分类唯一数据源（首版导入自旧 window.VOCAB_CATS）。词条数不落库——count 由 /api/vocab/cats 端点按 vocab_word 实时聚合。

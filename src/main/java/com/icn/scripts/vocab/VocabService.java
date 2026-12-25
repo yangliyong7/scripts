@@ -2,6 +2,7 @@ package com.icn.scripts.vocab;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.icn.scripts.web.response.VocabCategoryStat;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -63,10 +64,11 @@ public class VocabService {
         return cats;
     }
 
-    /** 二级分类词条数：按 vocab_word 的 (cat, sub) 组合聚合，key = 'cat|sub'。 */
+    /** 二级分类词条数：按 vocab_word 的 (cat, sub) 组合聚合，key = 'cat|sub'。仅统计启用词。 */
     private Map<String, Long> subCategoryCounts() {
         List<VocabWord> all = mapper.selectList(new LambdaQueryWrapper<VocabWord>()
-                .select(VocabWord::getCat, VocabWord::getSub));
+                .select(VocabWord::getCat, VocabWord::getSub)
+                .eq(VocabWord::getDisabled, 0));
         Map<String, Long> counts = new LinkedHashMap<>();
         for (VocabWord w : all) {
             if (w.getCat() == null || w.getSub() == null || w.getSub().isEmpty()) {
@@ -77,24 +79,27 @@ public class VocabService {
         return counts;
     }
 
-    /** 总数。 */
+    /** 总数（仅启用词，停用词不计入对外展示口径）。 */
     public long count() {
-        return mapper.selectCount(null);
+        return mapper.selectCount(new LambdaQueryWrapper<VocabWord>().eq(VocabWord::getDisabled, 0));
     }
 
     /** 全量词表（供 dashboard / 各页面一次性加载，替代旧的 data.js 整包）。
      *  必须按 id 升序：id 即首次入库时按词表顺序落下的行序，与 vectors.js 的下标对齐一致，
-     *  换成按词/word 排序会导致语义向量错位。 */
+     *  换成按词/word 排序会导致语义向量错位。
+     *  注意：这里【包含】停用词（disabled=1）——向量下标对齐依赖完整行序，前端各展示页自行按
+     *  disabled 过滤，绝不能在此处 WHERE disabled=0，否则停用一行、其后所有词向量集体错位。 */
     public List<VocabWord> listAll() {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
         q.orderByAsc(VocabWord::getId);
         return mapper.selectList(q);
     }
 
-    /** 分页列表（offset/limit 风格，按 freq 降序 + word 升序保证稳定）。 */
+    /** 分页列表（offset/limit 风格，按 freq 降序 + word 升序保证稳定；仅启用词）。 */
     public List<VocabWord> page(int offset, int limit) {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
-        q.orderByDesc(VocabWord::getFreq).orderByAsc(VocabWord::getWord)
+        q.eq(VocabWord::getDisabled, 0)
+                .orderByDesc(VocabWord::getFreq).orderByAsc(VocabWord::getWord)
                 .last("LIMIT " + Math.max(0, offset) + "," + Math.max(0, Math.min(limit, 2000)));
         return mapper.selectList(q);
     }
@@ -102,7 +107,8 @@ public class VocabService {
     /** 按一级分类（cat code 或中文 label 都认）查询。 */
     public List<VocabWord> byCategory(String cat, int offset, int limit) {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
-        q.and(w -> w.eq(VocabWord::getCat, cat).or().eq(VocabWord::getCatLabel, cat))
+        q.eq(VocabWord::getDisabled, 0)
+                .and(w -> w.eq(VocabWord::getCat, cat).or().eq(VocabWord::getCatLabel, cat))
                 .orderByDesc(VocabWord::getFreq).orderByAsc(VocabWord::getWord)
                 .last("LIMIT " + Math.max(0, offset) + "," + Math.max(0, Math.min(limit, 2000)));
         return mapper.selectList(q);
@@ -111,32 +117,35 @@ public class VocabService {
     /** 按二级分类（sub code 或 subLabel）查询。 */
     public List<VocabWord> bySubCategory(String sub, int offset, int limit) {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
-        q.and(w -> w.eq(VocabWord::getSub, sub).or().eq(VocabWord::getSubLabel, sub))
+        q.eq(VocabWord::getDisabled, 0)
+                .and(w -> w.eq(VocabWord::getSub, sub).or().eq(VocabWord::getSubLabel, sub))
                 .orderByDesc(VocabWord::getFreq).orderByAsc(VocabWord::getWord)
                 .last("LIMIT " + Math.max(0, offset) + "," + Math.max(0, Math.min(limit, 2000)));
         return mapper.selectList(q);
     }
 
-    /** 按单词精确查询，找不到返回 null。 */
+    /** 按单词精确查询（仅启用词），找不到返回 null。 */
     public VocabWord byWord(String word) {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
-        q.eq(VocabWord::getWord, word).last("LIMIT 1");
+        q.eq(VocabWord::getWord, word).eq(VocabWord::getDisabled, 0).last("LIMIT 1");
         return mapper.selectOne(q);
     }
 
-    /** 前缀/模糊搜索（limit 上限 200）。 */
+    /** 前缀/模糊搜索（limit 上限 200；仅启用词）。 */
     public List<VocabWord> search(String prefix, int limit) {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
-        q.likeRight(VocabWord::getWord, prefix)
+        q.eq(VocabWord::getDisabled, 0)
+                .likeRight(VocabWord::getWord, prefix)
                 .orderByAsc(VocabWord::getWord)
                 .last("LIMIT " + Math.max(0, Math.min(limit, 200)));
         return mapper.selectList(q);
     }
 
-    /** 分类统计（按 cat code 聚合）：返回 code / label / count。 */
+    /** 分类统计（按 cat code 聚合）：返回 code / label / count。仅统计启用词。 */
     public List<VocabCategoryStat> categoryStats() {
         List<VocabWord> all = mapper.selectList(new LambdaQueryWrapper<VocabWord>()
-                .select(VocabWord::getCat, VocabWord::getCatLabel));
+                .select(VocabWord::getCat, VocabWord::getCatLabel)
+                .eq(VocabWord::getDisabled, 0));
         Map<String, VocabCategoryStat> byCat = new LinkedHashMap<>();
         for (VocabWord w : all) {
             VocabCategoryStat e = byCat.get(w.getCat());
@@ -151,5 +160,108 @@ public class VocabService {
             e.setCount(e.getCount() + 1);
         }
         return new ArrayList<>(byCat.values());
+    }
+
+    // ================= 后台管理 CRUD（写库） =================
+    // 删除 = 软删除（置 disabled），绝不物理删行：vocab_word 的 id 升序行序是 vectors.js
+    // 语义向量下标对齐的依据，删一行会让其后所有词的向量整体错位，且无法靠「恢复」还原。
+
+    /** 后台分页列表：可按词/释义模糊搜索；state=all|active|disabled；按 id 升序（含停用词）。 */
+    public VocabAdminPage listAdmin(String q, String state, int offset, int limit) {
+        int off = Math.max(0, offset);
+        int lim = Math.max(1, Math.min(limit, 500));
+        long total = mapper.selectCount(baseAdminQuery(q, state));
+        List<VocabWord> rows = mapper.selectList(
+                baseAdminQuery(q, state).orderByAsc(VocabWord::getId)
+                        .last("LIMIT " + off + "," + lim));
+        List<VocabAdminRow> items = new ArrayList<>(rows.size());
+        for (VocabWord w : rows) {
+            items.add(VocabAdminRow.of(w));
+        }
+        return new VocabAdminPage(total, items);
+    }
+
+    private LambdaQueryWrapper<VocabWord> baseAdminQuery(String q, String state) {
+        LambdaQueryWrapper<VocabWord> w = new LambdaQueryWrapper<>();
+        if ("active".equals(state)) {
+            w.eq(VocabWord::getDisabled, 0);
+        } else if ("disabled".equals(state)) {
+            w.eq(VocabWord::getDisabled, 1);
+        }
+        if (q != null && !q.isBlank()) {
+            String s = q.trim();
+            w.and(x -> x.like(VocabWord::getWord, s).or().like(VocabWord::getMeaning, s));
+        }
+        return w;
+    }
+
+    /** 精确取一行（含停用），供后台编辑回填；找不到返回 null。 */
+    public VocabAdminRow adminGet(long id) {
+        VocabWord w = mapper.selectById(id);
+        return w == null ? null : VocabAdminRow.of(w);
+    }
+
+    /** 新增：仅写核心字段，其余留默认。word 去首尾空格、唯一（对齐 uk_word），重复抛 IllegalArgumentException。 */
+    public VocabAdminRow create(VocabWordForm form) {
+        String word = form.getWord() == null ? "" : form.getWord().trim();
+        if (word.isEmpty()) {
+            throw new IllegalArgumentException("单词不能为空");
+        }
+        VocabWord e = new VocabWord();
+        e.setWord(word);
+        e.setPhonetic(trim(form.getPhonetic()));
+        e.setMeaning(trim(form.getMeaning()));
+        e.setSentence(trim(form.getSentence()));
+        e.setFreq(0);
+        e.setMemo("");
+        e.setCat("");
+        e.setCatLabel("");
+        e.setSub("");
+        e.setSubLabel("");
+        e.setC("");
+        e.setDisabled(0);
+        try {
+            mapper.insert(e);
+        } catch (DuplicateKeyException dup) {
+            throw new IllegalArgumentException("单词已存在：" + word);
+        }
+        return VocabAdminRow.of(mapper.selectById(e.getId()));
+    }
+
+    /** 更新核心字段（word 变更须重新过唯一约束）。id 不存在抛 IllegalArgumentException。 */
+    public VocabAdminRow update(long id, VocabWordForm form) {
+        VocabWord cur = mapper.selectById(id);
+        if (cur == null) {
+            throw new IllegalArgumentException("记录不存在: " + id);
+        }
+        String word = form.getWord() == null ? "" : form.getWord().trim();
+        if (word.isEmpty()) {
+            throw new IllegalArgumentException("单词不能为空");
+        }
+        cur.setWord(word);
+        cur.setPhonetic(trim(form.getPhonetic()));
+        cur.setMeaning(trim(form.getMeaning()));
+        cur.setSentence(trim(form.getSentence()));
+        try {
+            mapper.updateById(cur);
+        } catch (DuplicateKeyException dup) {
+            throw new IllegalArgumentException("单词已存在：" + word);
+        }
+        return VocabAdminRow.of(mapper.selectById(id));
+    }
+
+    /** 软删除/恢复：置 disabled 标记，保留行，vectors.js 下标不受影响。 */
+    public void setDisabled(long id, boolean disabled) {
+        if (mapper.selectById(id) == null) {
+            throw new IllegalArgumentException("记录不存在: " + id);
+        }
+        VocabWord upd = new VocabWord();
+        upd.setId(id);
+        upd.setDisabled(disabled ? 1 : 0);
+        mapper.updateById(upd);
+    }
+
+    private static String trim(String s) {
+        return s == null ? "" : s.trim();
     }
 }

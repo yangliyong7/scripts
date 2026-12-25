@@ -18,7 +18,7 @@ document.addEventListener('keydown', function(e){
   if(t){ e.preventDefault(); dashToggleSide(); }
 });
 
-var RAW_DATA = (window.VOCAB || []).filter(function(v){ return v && v.word && v.sentence && String(v.sentence).trim(); }).map(function(v){ return [v.word, v.sentence]; });
+var RAW_DATA = (window.VOCAB || []).filter(function(v){ return v && v.word && !v.disabled && v.sentence && String(v.sentence).trim(); }).map(function(v){ return [v.word, v.sentence]; });
 
 var PREPS = new Set([
   'about','above','across','after','against','along','among','around','as',
@@ -110,7 +110,7 @@ function renderCatChart(){
 var VOCAB_SET=(function(){
   var s={};
   (window.VOCAB||[]).forEach(function(v){
-    if(!v||!v.word) return; var w=String(v.word).trim().toLowerCase();
+    if(!v||!v.word||v.disabled) return; var w=String(v.word).trim().toLowerCase();
     if(/^[a-z]+$/.test(w)) s[w]=1;
   });
   return s;
@@ -428,7 +428,7 @@ function renderHitRank(){
 }
 function renderHitHeat(){
   var el=document.getElementById('hitHeatChart'); if(!el) return;
-  var V=window.VOCAB||[];
+  var V=(window.VOCAB||[]).filter(function(x){ return x && !x.disabled; });
   if(!V.length){ el.innerHTML='<div class="hr-empty">词库尚未加载。</div>'; return; }
   var sel=document.getElementById('heatRange'); var rv=sel?String(sel.value):'all'; var winDays=(rv==='all')?null:(parseInt(rv,10)||0);
   var counts={};
@@ -609,7 +609,7 @@ _on('barSort','click', function(e){
 
 /* ============ Entry lookup + word detail (used by roots/traps/extras) ============ */
 var ENTRY_FULL={};
-(window.VOCAB||[]).forEach(function(v){ if(v&&v.word) ENTRY_FULL[String(v.word).toLowerCase()]={ word:v.word, sentence:v.sentence, meaning:v.meaning||'', memo:v.memo||'', phonetic:v.phonetic||'' }; });
+(window.VOCAB||[]).forEach(function(v){ if(v&&v.word&&!v.disabled) ENTRY_FULL[String(v.word).toLowerCase()]={ word:v.word, sentence:v.sentence, meaning:v.meaning||'', memo:v.memo||'', phonetic:v.phonetic||'' }; });
 function lookupEntry(w){ var k=String(w).toLowerCase(); if(ENTRY_FULL[k])return ENTRY_FULL[k]; var cands=[k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/ed$/,''),k.replace(/d$/,'')]; for(var i=0;i<cands.length;i++){ if(cands[i]&&ENTRY_FULL[cands[i]])return ENTRY_FULL[cands[i]]; } return null; }
 /* ---- per-word profile + radar (for word detail modal) ---- */
 function syllEst(v){
@@ -810,7 +810,7 @@ function openWordDetail(title,subtitle,words,notes){
 
 /* ============ Page switcher (nav) ============ */
 function switchPage(page){
-  ['overview','roots','traps','wordweb','soundlab','errorlab','practice','review','freq'].forEach(function(p){
+  ['overview','roots','traps','wordweb','soundlab','errorlab','practice','review','freq','admin'].forEach(function(p){
     var el=document.getElementById('page-'+p); if(el) el.classList.toggle('active', p===page);
   });
   document.querySelectorAll('.layui-nav-tree .layui-nav-item').forEach(function(li){
@@ -825,6 +825,7 @@ function switchPage(page){
   if(page==='practice') renderPractice();
   if(page==='review') renderReview();
   if(page==='freq') renderFreqPage();
+  if(page==='admin') renderAdminPage();
   if(page!=='soundlab'){ wcStopFloat(); }
   else { try{ renderWordCloud(); }catch(e){ console.error(e); } wcStartFloat(); }
   try{ history.replaceState(null,'','#'+page); }catch(err){}
@@ -1188,7 +1189,7 @@ function pzBuildPool(){
   if(PZ.pool.length) return;
   var seen={};
   (window.VOCAB||[]).forEach(function(v){
-    if(!v||!v.word||!v.sentence) return;
+    if(!v||!v.word||v.disabled||!v.sentence) return;
     var w=String(v.word).trim();
     if(!w || w.split(/\s+/).length>3) return;
     var s=String(v.sentence).trim();
@@ -1396,7 +1397,7 @@ function fcBuildDeck(){
   if(FC.deck.length) return;
   var seen={};
   (window.VOCAB||[]).forEach(function(v){
-    if(!v||!v.word||!v.sentence) return;
+    if(!v||!v.word||v.disabled||!v.sentence) return;
     var w=String(v.word).trim(); if(!w||seen[w.toLowerCase()]) return; seen[w.toLowerCase()]=1;
     FC.deck.push({ word:w, meaning:v.meaning||'', sentence:String(v.sentence).trim(), phon:v.phonetic||'' });
   });
@@ -2263,7 +2264,7 @@ function renderErrorLab(){
 var freqSorted=null, freqSearch='', freqPage=1, freqPerPage=100, freqRows=[], freqBound=false;
 function freqData(){
   if(freqSorted) return freqSorted;
-  var V=(window.VOCAB||[]).slice();
+  var V=(window.VOCAB||[]).filter(function(x){ return x && !x.disabled; }).slice();
   V.sort(function(a,b){ return (b.freq||0)-(a.freq||0) || String(a.word).localeCompare(String(b.word)); });
   freqSorted=V; return V;
 }
@@ -2423,7 +2424,7 @@ function freqSemanticSearch(q){
       }
       var idx=[]; for(var i=0;i<n;i++) idx.push(i);
       idx.sort(function(a,b){ return scores[b]-scores[a]; });
-      var top=idx.slice(0,600).map(function(i,rank){ var s=scores[i]/127/127; if(s>1) s=1; return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:s }; });
+      var top=idx.filter(function(i){ return V[i] && !V[i].disabled; }).slice(0,600).map(function(i,rank){ var s=scores[i]/127/127; if(s>1) s=1; return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:s }; });
       semStatus('智能搜索已就绪 ✓','#16a34a');
       renderFreqSemantic(q,top); SEM.busy=false;
     }).catch(function(e){ semStatus('智能搜索加载失败，请重试','#b91c1c'); SEM.busy=false; });
@@ -2439,7 +2440,7 @@ function freqSemanticSearch(q){
     for(var i=0;i<n;i++){ var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=qv[d]*i8[base+d]; } scores[i]=dot; }
     var idx=[]; for(var i=0;i<n;i++) idx.push(i);
     idx.sort(function(a,b){ return scores[b]-scores[a]; });
-    var top=idx.slice(0,600).map(function(i,rank){ return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:(scores[i]/127) }; });
+    var top=idx.filter(function(i){ return V[i] && !V[i].disabled; }).slice(0,600).map(function(i,rank){ return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:(scores[i]/127) }; });
     renderFreqSemantic(q,top); semStatus('智能搜索已就绪 ✓','#16a34a'); SEM.busy=false;
   }).catch(function(e){ console.error('freqSemanticSearch failed:', e); semStatus('搜索失败：'+(e&&e.message||e),'#b91c1c'); SEM.busy=false; });
 }
@@ -2493,13 +2494,163 @@ function freqGoPage(p){
 }
 var _rzT; window.addEventListener('resize', function(){ clearTimeout(_rzT); _rzT=setTimeout(function(){ EC.forEach(function(c){ try{c.resize();}catch(e){} }); },200); });
 
+/* ============ 词库管理 (admin CRUD) ============ */
+var ADMIN={ q:'', state:'all', page:1, per:50, bound:false, token:'', total:0, rows:[] };
+function adminTokenGet(){
+  if(ADMIN.token) return ADMIN.token;
+  try{ ADMIN.token=window.sessionStorage.getItem('vocabAdminToken')||''; }catch(e){ ADMIN.token=''; }
+  return ADMIN.token;
+}
+function adminTokenSet(t){
+  ADMIN.token=t||'';
+  try{ if(ADMIN.token) window.sessionStorage.setItem('vocabAdminToken',ADMIN.token); else window.sessionStorage.removeItem('vocabAdminToken'); }catch(e){}
+}
+function adminPromptToken(cb){
+  if(!window.layer){ var t0=prompt('请输入词库管理口令：', ADMIN.token||''); if(t0!==null) adminTokenSet(t0.trim()); if(cb) cb(); return; }
+  layer.open({ type:1, title:'词库管理口令', area:['360px','auto'],'btn':['确定','取消'], shadeClose:false,
+    content:'<div style="padding:16px"><input type="password" id="adminTokenInput" class="layui-input" autocomplete="off"></div>',
+    success:function(){ var i=document.getElementById('adminTokenInput'); if(i){ i.focus(); } },
+    yes:function(idx){ var v=document.getElementById('adminTokenInput'); adminTokenSet(v?v.value.trim():''); layer.close(idx); if(cb) cb(); } });
+}
+function adminApi(path, opts){
+  opts=opts||{}; var h=opts.headers||{}; h['X-Admin-Token']=adminTokenGet();
+  return fetch(path, { method:opts.method||'GET', headers:h, body:opts.body||null })
+    .then(function(r){ return r.text().then(function(txt){ var d=null; try{ d=txt?JSON.parse(txt):null; }catch(e){ d={error:txt}; } return { status:r.status, ok:r.ok, data:d }; }); });
+}
+function renderAdminPage(){
+  if(!ADMIN.bound){ adminBind(); ADMIN.bound=true; }
+  if(!adminTokenGet()){ adminPromptToken(function(){ adminLoad(); }); return; }
+  adminLoad();
+}
+function adminBind(){
+  var sb=document.getElementById('adminSearchBtn');
+  var si=document.getElementById('adminSearchInput');
+  var st=document.getElementById('adminState');
+  function doSearch(){ ADMIN.q=si?si.value.trim():''; ADMIN.state=st?st.value:'all'; ADMIN.page=1; adminLoad(); }
+  if(sb) sb.addEventListener('click', doSearch);
+  if(si) si.addEventListener('keydown', function(e){ if(e.key==='Enter') doSearch(); });
+  if(st) st.addEventListener('change', doSearch);
+  var ab=document.getElementById('adminAddBtn'); if(ab) ab.addEventListener('click', function(){ adminOpenForm(null); });
+}
+function adminLoad(){
+  var body=document.getElementById('adminTableBody');
+  if(body) body.innerHTML='<tr><td colspan="7" style="padding:16px;color:#7a8699">加载中…</td></tr>';
+  var off=(ADMIN.page-1)*ADMIN.per;
+  var url='/api/vocab/admin/list?state='+encodeURIComponent(ADMIN.state)+'&q='+encodeURIComponent(ADMIN.q)+'&offset='+off+'&limit='+ADMIN.per;
+  adminApi(url).then(function(res){
+    if(res.status===401){ adminTokenSet(''); adminPromptToken(function(){ adminLoad(); }); return; }
+    if(res.status===403){ if(body) body.innerHTML='<tr><td colspan="7" style="padding:16px;color:#b91c1c">'+esc((res.data&&res.data.error)||'后台未启用')+'</td></tr>'; return; }
+    if(!res.ok){ if(body) body.innerHTML='<tr><td colspan="7" style="padding:16px;color:#b91c1c">加载失败：'+esc((res.data&&res.data.error)||res.status)+'</td></tr>'; return; }
+    var d=res.data||{}; ADMIN.rows=d.items||[]; ADMIN.total=d.total||0;
+    adminRenderTable();
+  }).catch(function(e){ if(body) body.innerHTML='<tr><td colspan="7" style="padding:16px;color:#b91c1c">网络错误：'+esc(e&&e.message||e)+'</td></tr>'; });
+}
+function adminRenderTable(){
+  var body=document.getElementById('adminTableBody'); if(!body) return;
+  if(!ADMIN.rows.length){ body.innerHTML='<tr><td colspan="7" style="padding:16px;color:#7a8699">无匹配词条</td></tr>'; }
+  else {
+    body.innerHTML=ADMIN.rows.map(function(r){
+      var dis=(r.disabled===1||r.disabled===true);
+      var cat=r.catLabel||r.cat||'—';
+      var mm=(r.meaning||''); if(mm.length>48) mm=mm.slice(0,48)+'…';
+      var st=dis?'<span style="color:#b91c1c">已停用</span>':'<span style="color:#16a34a">启用</span>';
+      var op='<button class="layui-btn layui-btn-xs" data-edit="'+r.id+'">编辑</button> '
+           + (dis ? '<button class="layui-btn layui-btn-xs layui-btn-normal" data-restore="'+r.id+'">恢复</button>'
+                  : '<button class="layui-btn layui-btn-xs layui-btn-danger" data-disable="'+r.id+'">停用</button>');
+      return '<tr'+(dis?' style="opacity:.6"':'')+'><td style="color:#94a3b8;font-variant-numeric:tabular-nums">'+r.id+'</td>'
+           + '<td><b>'+esc(r.word)+'</b></td><td style="color:#64748b;font-size:12px">'+esc(r.phonetic||'')+'</td>'
+           + '<td style="color:#475569;font-size:12px">'+esc(mm)+'</td><td style="font-size:12px;color:#64748b">'+esc(cat)+'</td>'
+           + '<td style="font-size:12px">'+st+'</td><td>'+op+'</td></tr>';
+    }).join('');
+    body.querySelectorAll('[data-edit]').forEach(function(b){ b.onclick=function(){ adminOpenForm(adminById(+b.getAttribute('data-edit'))); }; });
+    body.querySelectorAll('[data-disable]').forEach(function(b){ b.onclick=function(){ adminSetDisabled(+b.getAttribute('data-disable'), true); }; });
+    body.querySelectorAll('[data-restore]').forEach(function(b){ b.onclick=function(){ adminSetDisabled(+b.getAttribute('data-restore'), false); }; });
+  }
+  var cnt=document.getElementById('adminCount');
+  if(cnt){ var pages=Math.max(1,Math.ceil(ADMIN.total/ADMIN.per)); cnt.textContent='第 '+ADMIN.page+' / '+pages+' 页 · 共 '+ADMIN.total.toLocaleString()+' 条'; }
+  adminRenderPager();
+}
+function adminById(id){ for(var i=0;i<ADMIN.rows.length;i++){ if(ADMIN.rows[i].id===id) return ADMIN.rows[i]; } return null; }
+function adminRenderPager(){
+  var el=document.getElementById('adminPager'); if(!el) return;
+  var pages=Math.max(1,Math.ceil(ADMIN.total/ADMIN.per));
+  if(pages<=1){ el.innerHTML=''; return; }
+  function btn(p,label,dis,act){ return '<button type="button" '+(dis?'disabled ':'')+'data-ago="'+p+'"'+(act?' class="fp-active"':'')+'>'+label+'</button>'; }
+  var h=btn(1,'«',ADMIN.page===1,false)+btn(ADMIN.page-1,'‹',ADMIN.page===1,false);
+  var lo=Math.max(1,ADMIN.page-2), hi=Math.min(pages,ADMIN.page+2);
+  if(lo>1){ h+=btn(1,'1',false,ADMIN.page===1); if(lo>2) h+='<span class="fp-ellipsis">…</span>'; }
+  for(var p=lo;p<=hi;p++){ h+=btn(p,String(p),false,ADMIN.page===p); }
+  if(hi<pages){ if(hi<pages-1) h+='<span class="fp-ellipsis">…</span>'; h+=btn(pages,String(pages),false,ADMIN.page===pages); }
+  h+=btn(ADMIN.page+1,'›',ADMIN.page===pages,false)+btn(pages,'»',ADMIN.page===pages,false);
+  el.innerHTML=h;
+  el.querySelectorAll('[data-ago]').forEach(function(b){ b.onclick=function(){ var p=+b.getAttribute('data-ago'); if(p<1)p=1; if(p>pages)p=pages; ADMIN.page=p; adminLoad(); }; });
+}
+function adminOpenForm(row){
+  if(!window.layer){ return; }
+  var isNew=!row;
+  var r=row||{ word:'', phonetic:'', meaning:'', sentence:'' };
+  var html='<div style="padding:18px 22px">'
+    +'<div class="layui-form-item"><label style="display:block;font-size:13px;color:#475569;margin:0 0 4px">单词 *</label><input id="af_word" class="layui-input" value="'+esc(r.word||'')+'" maxlength="21" placeholder="英文单词"></div>'
+    +'<div class="layui-form-item"><label style="display:block;font-size:13px;color:#475569;margin:0 0 4px">音标</label><input id="af_phonetic" class="layui-input" value="'+esc(r.phonetic||'')+'" maxlength="46" placeholder="如 /ˈsentrɪfjuːdʒ/"></div>'
+    +'<div class="layui-form-item"><label style="display:block;font-size:13px;color:#475569;margin:0 0 4px">中文释义</label><textarea id="af_meaning" class="layui-textarea" maxlength="512" placeholder="释义">'+esc(r.meaning||'')+'</textarea></div>'
+    +'<div class="layui-form-item"><label style="display:block;font-size:13px;color:#475569;margin:0 0 4px">例句</label><textarea id="af_sentence" class="layui-textarea" maxlength="512" placeholder="例句">'+esc(r.sentence||'')+'</textarea></div>'
+    +'</div>';
+  layer.open({ type:1, title:(isNew?'新增单词':'编辑：'+(r.word||'')), area:['560px','auto'],'btn':['保存','取消'], shadeClose:false,
+    content:html,
+    success:function(){ var f=document.getElementById('af_word'); if(f) f.focus(); },
+    yes:function(idx){
+      var g=function(id){ var el=document.getElementById(id); return el?el.value:''; };
+      var form={ word:g('af_word').trim(), phonetic:g('af_phonetic').trim(), meaning:g('af_meaning').trim(), sentence:g('af_sentence').trim() };
+      if(!form.word){ layer.msg('单词不能为空',{icon:2}); return; }
+      adminSave(isNew?null:r.id, form, r.word, function(){ layer.close(idx); });
+    }
+  });
+}
+function adminSave(id, form, oldWord, done){
+  var method = id==null ? 'POST' : 'PUT';
+  var path = id==null ? '/api/vocab/admin' : '/api/vocab/admin/'+id;
+  adminApi(path, { method:method, headers:{'Content-Type':'application/json'}, body:JSON.stringify(form) }).then(function(res){
+    if(res.status===401){ adminTokenSet(''); adminPromptToken(function(){ adminSave(id,form,oldWord,done); }); return; }
+    if(!res.ok){ layer.msg((res.data&&res.data.error)||'保存失败', {icon:2}); return; }
+    var saved=res.data||{};
+    adminSyncLocal(oldWord, saved);
+    layer.msg('已保存', {icon:1});
+    if(done) done();
+    adminLoad();
+  }).catch(function(e){ layer.msg('网络错误：'+(e&&e.message||e), {icon:2}); });
+}
+function adminSetDisabled(id, dis){
+  adminApi('/api/vocab/admin/'+id+'/disabled?disabled='+(dis?'true':'false'), { method:'POST' }).then(function(res){
+    if(res.status===401){ adminTokenSet(''); adminPromptToken(function(){ adminSetDisabled(id,dis); }); return; }
+    if(!res.ok){ layer.msg((res.data&&res.data.error)||'操作失败', {icon:2}); return; }
+    var saved=res.data||{};
+    adminSyncLocal(saved.word, saved);
+    layer.msg(dis?'已停用（可在「仅停用」中恢复）':'已恢复', {icon:1});
+    adminLoad();
+  }).catch(function(e){ layer.msg('网络错误：'+(e&&e.message||e), {icon:2}); });
+}
+// 把一次写操作反映到内存里的 window.VOCAB，并失效依赖它的派生缓存，使各学习页无需整页刷新即可体现增/改/停用。
+// vectors.js 的下标对齐依赖 /all 全量按 id 升序返回；停用只改 disabled 标记（不删行），新增追加到数组末尾，
+// 因此既有词的下标不变，仅新词暂时不参与向量检索（重跑 gen_vectors.js 后补齐）。
+function adminSyncLocal(oldWord, saved){
+  var V=window.VOCAB; if(!Array.isArray(V)) return;
+  var lw=String((oldWord||saved.word||'')).toLowerCase();
+  var at=-1; for(var i=0;i<V.length;i++){ if(V[i]&&String(V[i].word).toLowerCase()===lw){ at=i; break; } }
+  function pack(){ return { word:saved.word, freq:saved.freq||0, phonetic:saved.phonetic||'', meaning:saved.meaning||'', sentence:saved.sentence||'', memo:saved.memo||'', cat:saved.cat||'', catLabel:saved.catLabel||'', sub:saved.sub||'', subLabel:saved.subLabel||'', c:saved.c||'', disabled:(saved.disabled===1||saved.disabled===true)?1:0 }; }
+  if(at>=0){ V[at]=pack(); }
+  else if(saved.id){ V.push(pack()); }
+  freqSorted=null; freqPage=1;
+  if(typeof PZ!=='undefined'&&PZ&&PZ.pool){ PZ.pool.length=0; }
+  if(typeof FC!=='undefined'&&FC&&FC.deck){ FC.deck.length=0; }
+}
+
 /* ============ Layui init (nav, escape close) ============ */
 if(window.layui && layui.element){ layui.element.render('nav'); }
 document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(window.layer) layer.closeAll('page'); } });
 
 /* ============ Deep-link support ============ */
 var initialHash=location.hash.replace('#','');
-if(['roots','traps','wordweb','soundlab','errorlab','practice','review','freq'].indexOf(initialHash)!==-1){
+if(['roots','traps','wordweb','soundlab','errorlab','practice','review','freq','admin'].indexOf(initialHash)!==-1){
   switchPage(initialHash);
 }
 })();

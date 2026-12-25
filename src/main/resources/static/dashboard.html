@@ -70,6 +70,7 @@
         <li class="layui-nav-item" data-page="errorlab"><a href="javascript:;"><i class="layui-icon layui-icon-survey"></i> 易错诊所</a></li>
         <li class="layui-nav-item" data-page="practice"><a href="javascript:;"><i class="layui-icon layui-icon-edit"></i> 填空练习</a></li>
         <li class="layui-nav-item" data-page="review"><a href="javascript:;"><i class="layui-icon layui-icon-star"></i> 复习卡片</a></li>
+        <li class="layui-nav-item" data-page="admin"><a href="javascript:;"><i class="layui-icon layui-icon-set"></i> 词库管理</a></li>
       </ul>
       <div class="side-stats" id="sidebarStats"></div>
     </div>
@@ -463,6 +464,46 @@
             <div class="freq-foot">
               <span id="freqTableCount" style="font-size:12px;color:#7a8699"></span>
               <div id="freqPager" class="freq-pager"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ========== Admin (词库管理 CRUD) ========== -->
+      <div id="page-admin" class="dash-page">
+        <div class="page-title">词库管理</div>
+        <div class="layui-card">
+          <div class="layui-card-header">
+            <span>词条</span>
+            <span style="float:right">
+              <button type="button" id="adminAddBtn" class="layui-btn layui-btn-sm">＋ 新增单词</button>
+              <select id="adminState" class="layui-input layui-input-sm" style="display:inline-block;width:120px;height:32px">
+                <option value="all">全部</option>
+                <option value="active">仅启用</option>
+                <option value="disabled">仅停用</option>
+              </select>
+              <input type="text" id="adminSearchInput" class="layui-input layui-input-sm" placeholder="搜索单词或释义…" style="display:inline-block;width:220px;height:32px">
+              <button type="button" id="adminSearchBtn" class="layui-btn layui-btn-sm layui-btn-primary">搜索</button>
+            </span>
+          </div>
+          <div class="layui-card-body">
+            <table class="layui-table" lay-even>
+              <thead>
+                <tr>
+                  <th style="width:70px">ID</th>
+                  <th style="width:150px">单词</th>
+                  <th style="width:120px">音标</th>
+                  <th>释义</th>
+                  <th style="width:110px">分类</th>
+                  <th style="width:80px">状态</th>
+                  <th style="width:150px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="adminTableBody"></tbody>
+            </table>
+            <div class="freq-foot">
+              <span id="adminCount" style="font-size:12px;color:#7a8699"></span>
+              <div id="adminPager" class="freq-pager"></div>
             </div>
           </div>
         </div>

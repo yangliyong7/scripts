@@ -62,6 +62,10 @@ app:
     model-path: models/minilm/model_quantized.onnx
     tokenizer-path: models/minilm/tokenizer.json
     max-length: 128
+  vocab:
+    # 词库后台（dashboard「词库管理」菜单）增删改口令。写接口需带请求头 X-Admin-Token 且与此一致。
+    # 留空 = 关闭写接口（一律 403），防止误开放删除权限。改成自己的口令即可启用。
+    admin-token: ${VOCAB_ADMIN_TOKEN:atlas-2026}
 
 logging:
   level:

@@ -1,8 +1,12 @@
 package com.icn.scripts.web;
 
+import com.icn.scripts.config.AppProperties;
+import com.icn.scripts.vocab.VocabAdminPage;
+import com.icn.scripts.vocab.VocabAdminRow;
 import com.icn.scripts.vocab.VocabCategory;
 import com.icn.scripts.vocab.VocabService;
 import com.icn.scripts.vocab.VocabWord;
+import com.icn.scripts.vocab.VocabWordForm;
 import com.icn.scripts.web.response.ErrorResponse;
 import com.icn.scripts.web.response.VocabPageResponse;
 import com.icn.scripts.web.response.VocabSearchResponse;
@@ -23,6 +27,12 @@ import org.springframework.web.bind.annotation.*;
  * GET /api/vocab/sub/{sub}             按二级分类
  * GET /api/vocab/{word}                单词精确查询
  * GET /api/vocab/search?prefix=ab&limit=20  前缀搜索
+ *
+ * 词库后台（dashboard「词库管理」，增删改查）——需请求头 X-Admin-Token，见 app.vocab.admin-token：
+ * GET    /api/vocab/admin/list         分页 + 搜索（含停用词）  ?q=&state=all|active|disabled&offset=&limit=
+ * POST   /api/vocab/admin              新增（核心字段）
+ * PUT    /api/vocab/admin/{id}         修改核心字段
+ * POST   /api/vocab/admin/{id}/disabled 软删除/恢复（?disabled=true|false），不物理删行以保向量下标对齐
  * </pre>
  */
 @RestController
@@ -30,9 +40,11 @@ import org.springframework.web.bind.annotation.*;
 public class VocabController {
 
     private final VocabService service;
+    private final AppProperties props;
 
-    public VocabController(VocabService service) {
+    public VocabController(VocabService service, AppProperties props) {
         this.service = service;
+        this.props = props;
     }
 
     @GetMapping("/stats")
@@ -88,6 +100,74 @@ public class VocabController {
                     .body(ErrorResponse.builder().error("word not found: " + word).build());
         }
         return ResponseEntity.ok(w);
+    }
+
+    // ================= 词库后台 CRUD（需 X-Admin-Token） =================
+
+    @GetMapping("/admin/list")
+    public ResponseEntity<?> adminList(@RequestHeader(value = "X-Admin-Token", required = false) String token,
+                                       @RequestParam(required = false, defaultValue = "") String q,
+                                       @RequestParam(required = false, defaultValue = "all") String state,
+                                       @RequestParam(defaultValue = "0") int offset,
+                                       @RequestParam(defaultValue = "50") int limit) {
+        ResponseEntity<?> denied = guard(token);
+        if (denied != null) return denied;
+        VocabAdminPage page = service.listAdmin(q, state, offset, limit);
+        return ResponseEntity.ok(page);
+    }
+
+    @PostMapping("/admin")
+    public ResponseEntity<?> adminCreate(@RequestHeader(value = "X-Admin-Token", required = false) String token,
+                                         @RequestBody VocabWordForm form) {
+        ResponseEntity<?> denied = guard(token);
+        if (denied != null) return denied;
+        try {
+            return ResponseEntity.ok(service.create(form));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.builder().error(e.getMessage()).build());
+        }
+    }
+
+    @PutMapping("/admin/{id}")
+    public ResponseEntity<?> adminUpdate(@RequestHeader(value = "X-Admin-Token", required = false) String token,
+                                         @PathVariable long id,
+                                         @RequestBody VocabWordForm form) {
+        ResponseEntity<?> denied = guard(token);
+        if (denied != null) return denied;
+        try {
+            return ResponseEntity.ok(service.update(id, form));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.builder().error(e.getMessage()).build());
+        }
+    }
+
+    @PostMapping("/admin/{id}/disabled")
+    public ResponseEntity<?> adminSetDisabled(@RequestHeader(value = "X-Admin-Token", required = false) String token,
+                                              @PathVariable long id,
+                                              @RequestParam(defaultValue = "true") boolean disabled) {
+        ResponseEntity<?> denied = guard(token);
+        if (denied != null) return denied;
+        try {
+            service.setDisabled(id, disabled);
+            VocabAdminRow row = service.adminGet(id);
+            return ResponseEntity.ok(row == null ? ErrorResponse.builder().error("not found").build() : row);
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(ErrorResponse.builder().error(e.getMessage()).build());
+        }
+    }
+
+    /** 口令校验：未配置口令 → 403（后台关闭）；口令不符 → 401。通过返回 null。 */
+    private ResponseEntity<?> guard(String token) {
+        String expected = props.getVocab().getAdminToken();
+        if (expected == null || expected.isBlank()) {
+            return ResponseEntity.status(403)
+                    .body(ErrorResponse.builder().error("后台未启用：请在 application.yml 配置 app.vocab.admin-token").build());
+        }
+        if (token == null || !expected.equals(token)) {
+            return ResponseEntity.status(401)
+                    .body(ErrorResponse.builder().error("口令无效").build());
+        }
+        return null;
     }
 
     private static VocabPageResponse envelope(List<VocabWord> rows, int offset, int limit) {

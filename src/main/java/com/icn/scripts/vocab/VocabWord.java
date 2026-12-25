@@ -39,4 +39,9 @@ public class VocabWord {
 
     /** 强调色 #RRGGBB，空串=无。 */
     private String c;
+
+    /** 软删除/停用标记：0=启用，1=停用。行始终保留在 vocab_word 中，
+     *  以维持 id 升序行序与 vectors.js 向量下标对齐；停用词在各展示页过滤掉，
+     *  但 /api/vocab/all 仍原样返回，物理删除才会破坏对齐。 */
+    private Integer disabled;
 }

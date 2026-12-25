@@ -16,6 +16,7 @@ public class AppProperties {
     private Proxy proxy = new Proxy();
     private Asr asr = new Asr();
     private Embed embed = new Embed();
+    private Vocab vocab = new Vocab();
 
     public String getContentRoot() { return contentRoot; }
     public void setContentRoot(String contentRoot) { this.contentRoot = contentRoot; }
@@ -31,6 +32,9 @@ public class AppProperties {
 
     public Embed getEmbed() { return embed; }
     public void setEmbed(Embed embed) { this.embed = embed; }
+
+    public Vocab getVocab() { return vocab; }
+    public void setVocab(Vocab vocab) { this.vocab = vocab; }
 
     public static class Proxy {
         private String userAgent = "scripts-proxy";
@@ -88,5 +92,14 @@ public class AppProperties {
 
         public int getMaxLength() { return maxLength; }
         public void setMaxLength(int maxLength) { this.maxLength = maxLength; }
+    }
+
+    public static class Vocab {
+        // 后台词库增删改的访问口令。写接口（POST/PUT/DELETE /api/vocab/admin/**）要求请求头
+        // X-Admin-Token 与此值一致。留空则视为未启用后台（写接口一律 403），避免误开放写权限。
+        private String adminToken = "";
+
+        public String getAdminToken() { return adminToken; }
+        public void setAdminToken(String adminToken) { this.adminToken = adminToken; }
     }
 }
