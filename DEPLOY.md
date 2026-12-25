@@ -223,7 +223,7 @@ python3 tools/sync_mysql.py             # 增量写入（新增/更新）
 python3 tools/sync_mysql.py --prune     # 顺带删掉 data.js 里已不存在的词
 ```
 
-日常增删改词条请直接用写库脚本（`fill_*` / `move_words` / `sync_sentences` / `vocab_merge_apply`），别再碰 data.js，也不用跑上面的 sync。
+日常增删改词条请直接用写库脚本（`fill_*` / `move_words` / `sync_sentences`），别再碰 data.js，也不用跑上面的 sync。
 
 ### 10. 词库改为后端 MySQL 供数（data.js → js/vocab.js）
 
@@ -268,7 +268,6 @@ SELECT code,label,icon,sort_order FROM vocab_category ORDER BY sort_order;  -- i
 - `tools/fill_memo.py` —— DeepSeek 生成记忆技巧 → 写 `vocab_word.memo`。
 - `tools/sync_sentences.py` —— 把 `pre-sentence.txt`/`sentence.txt` 灌进 `vocab_word.sentence`；`tools/hooks/sync_sentences.sh` 是它的部署钩子。
 - `tools/move_words.py` —— 移动词条的一级/二级分类，一级 code/主题色读 `vocab_category`、二级 code 读 `vocab_subcategory`，写回 `vocab_word` 的 `cat/catLabel/c/sub/subLabel`。
-- `tools/vocab_merge_data.js` —— 旧的 bootstrap 抓取器，已不再写 data.js，改为导出 `tools/vocab_merge.VOCAB.json`/`vocab_merge.CATS.json`，再由 `tools/vocab_merge_apply.py` upsert 进三张表（词 upsert 用 `only_present=True`，不会把 scrape 没产出的 `freq/memo` 冲空）。
 
 连接参数统一：`--host/--port/--user/--password/--database`，或环境变量 `MYSQL_HOST/PORT/USER/PASSWORD/DATABASE`；留空则走 `vocabdb` 里的本机默认（库名 `vocabulary`）。
 

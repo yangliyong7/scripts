@@ -162,7 +162,7 @@ def apply_updates(db, updates, dry_run=False):
 
 
 def upsert_words(db, rows, dry_run=False, only_present=False):
-    """整行 upsert（INSERT ... ON DUPLICATE KEY UPDATE），用于 vocab_merge 这类重建。
+    """整行 upsert（INSERT ... ON DUPLICATE KEY UPDATE），用于整表重建/批量回填。
     rows: list[dict]（js 驼峰 key）。
 
     only_present=True 时，每行只写它自身携带的列（word 始终保留），
