@@ -810,7 +810,7 @@ function openWordDetail(title,subtitle,words,notes){
 
 /* ============ Page switcher (nav) ============ */
 function switchPage(page){
-  ['overview','roots','traps','wordweb','soundlab','errorlab','practice','review','freq','admin'].forEach(function(p){
+  ['overview','roots','traps','wordweb','soundlab','errorlab','practice','freq','admin'].forEach(function(p){
     var el=document.getElementById('page-'+p); if(el) el.classList.toggle('active', p===page);
   });
   document.querySelectorAll('.layui-nav-tree .layui-nav-item').forEach(function(li){
@@ -823,7 +823,6 @@ function switchPage(page){
   if(page==='soundlab') renderSoundLab();
   if(page==='errorlab') renderErrorLab();
   if(page==='practice') renderPractice();
-  if(page==='review') renderReview();
   if(page==='freq') renderFreqPage();
   if(page==='admin') renderAdminPage();
   if(page!=='soundlab'){ wcStopFloat(); }
@@ -1384,122 +1383,6 @@ function renderPractice(){
   pzRenderStats(); pzRenderQuestion();
 }
 
-/* ============ Review: Leitner flashcards ============ */
-var FC={ deck:[], queue:[], idx:0, revealed:false, bound:false };
-var FC_KEY='collocAtlasFc';
-var FC_INTERVAL={1:1,2:2,3:4,4:7,5:15};
-function fcPad(n){ return (n<10?'0':'')+n; }
-function fcDate(offset){ var d=new Date(); d.setDate(d.getDate()+(offset||0)); return d.getFullYear()+'-'+fcPad(d.getMonth()+1)+'-'+fcPad(d.getDate()); }
-function fcLoadProg(){ try{ var r=localStorage.getItem(FC_KEY); var o=r?JSON.parse(r):null; return (o&&typeof o==='object')?o:{}; }catch(e){ return {}; } }
-function fcSaveProg(p){ try{ localStorage.setItem(FC_KEY, JSON.stringify(p)); }catch(e){} }
-
-function fcBuildDeck(){
-  if(FC.deck.length) return;
-  var seen={};
-  (window.VOCAB||[]).forEach(function(v){
-    if(!v||!v.word||v.disabled||!v.sentence) return;
-    var w=String(v.word).trim(); if(!w||seen[w.toLowerCase()]) return; seen[w.toLowerCase()]=1;
-    FC.deck.push({ word:w, meaning:v.meaning||'', sentence:String(v.sentence).trim(), phon:v.phonetic||'' });
-  });
-}
-
-function fcBuildQueue(){
-  fcBuildDeck();
-  var prog=fcLoadProg(), today=fcDate(0), due=[], fresh=[];
-  FC.deck.forEach(function(c){
-    var s=prog[c.word.toLowerCase()];
-    if(!s || !s.box) fresh.push(c);
-    else if(s.due && s.due<=today) due.push(c);
-  });
-  var nd=parseInt((document.getElementById('fcNewPerDay')||{}).value||'10',10); if(isNaN(nd)||nd<0)nd=10;
-  for(var fi=fresh.length-1;fi>0;fi--){ var fj=Math.floor(Math.random()*(fi+1)); var ft=fresh[fi]; fresh[fi]=fresh[fj]; fresh[fj]=ft; }
-  FC.queue=due.concat(fresh.slice(0, nd));
-  FC.idx=0; FC.revealed=false;
-}
-
-function fcBoxLabel(word){ var s=fcLoadProg()[word.toLowerCase()]; return (s&&s.box)?('第 '+s.box+' 箱 · 下次 '+s.due):'新词'; }
-
-function fcRenderStats(){
-  var el=document.getElementById('fcStats'); if(!el) return;
-  var prog=fcLoadProg(), today=fcDate(0), learned=0, due=0;
-  for(var k in prog){ if(prog[k]&&prog[k].box){ learned++; if(prog[k].due<=today) due++; } }
-  var cards=[
-    {val:FC.deck.length, lbl:'词库卡片'},
-    {val:learned, lbl:'已学'},
-    {val:due, lbl:'今日待复习'},
-    {val:Math.max(0,FC.queue.length-FC.idx), lbl:'本次剩余'}
-  ];
-  el.innerHTML=cards.map(function(c){ return '<div class="layui-col-md3 layui-col-xs6"><div class="layui-card"><div class="layui-card-body stat-card"><div class="val">'+c.val+'</div><div class="lbl">'+c.lbl+'</div></div></div></div>'; }).join('');
-}
-
-function fcRenderBoxChart(){
-  var el=document.getElementById('fcBoxChart'); if(!el) return;
-  if(!window.echarts){ notReady('fcBoxChart','图表加载失败（请检查网络）。'); return; }
-  var prog=fcLoadProg();
-  var boxes=[0,0,0,0,0], fresh=0;
-  FC.deck.forEach(function(c){
-    var s=prog[c.word.toLowerCase()];
-    if(s && s.box>=1 && s.box<=5) boxes[s.box-1]++; else fresh++;
-  });
-  var labels=['新词','箱1','箱2','箱3','箱4','箱5'];
-  var data=[{value:fresh,itemStyle:{color:'#cbd5e1'}}].concat(boxes.map(function(v,i){ return {value:v,itemStyle:{color:['#c7d2fe','#a5b4fc','#818cf8','#6366f1','#4338ca'][i]}}; }));
-  var c=mkChart('fcBoxChart'); if(!c) return;
-  c.setOption({ tooltip:{trigger:'axis',axisPointer:{type:'shadow'}}, grid:{left:40,right:20,top:20,bottom:30},
-    xAxis:{type:'category',data:labels,axisLabel:{fontSize:12}}, yAxis:{type:'value',minInterval:1},
-    series:[{ type:'bar', data:data, barMaxWidth:56, label:{show:true,position:'top',fontSize:11,color:'#475569'}, itemStyle:{borderRadius:[4,4,0,0]} }] });
-}
-
-function fcBackHtml(c){
-  return '<div class="fc-back"><div class="fc-meaning">'+esc(c.meaning||'（无释义）')+'</div>'+
-    (c.sentence?'<div class="fc-sent">'+highlight(c.sentence, c.word.split(/\s+/)[0])+' <button type="button" class="spk" data-say="'+esc(c.sentence)+'" title="朗读例句">🔊</button></div>':'')+
-    '<div class="fc-actions">'+
-      '<button type="button" class="layui-btn layui-btn-danger" data-rate="0">忘了</button>'+
-      '<button type="button" class="layui-btn" data-rate="1">记得</button>'+
-      '<button type="button" class="layui-btn layui-btn-normal" data-rate="2">很简单</button>'+
-    '</div><div class="fc-box">进度：'+esc(fcBoxLabel(c.word))+'</div></div>';
-}
-
-function fcRender(){
-  var area=document.getElementById('fcArea'); if(!area) return;
-  if(!FC.queue.length){ area.innerHTML='<div class="fc-empty">词库暂无可复习的卡片。</div>'; fcRenderStats(); return; }
-  if(FC.idx>=FC.queue.length){ area.innerHTML='<div class="fc-empty">🎉 今日复习完成！<br><span style="font-size:13px;color:#94a3b8">明天再来，或调高「每日新词」继续。</span></div>'; fcRenderStats(); return; }
-  var c=FC.queue[FC.idx];
-  var html='<div class="fc-card"><div class="fc-inner">'+
-    '<div><span class="fc-word">'+esc(c.word)+'</span>'+(c.phon?'<span class="fc-phon">'+esc(c.phon)+'</span>':'')+
-    ' <button type="button" class="spk spk-lg" data-say="'+esc(c.word)+'" title="朗读">🔊</button></div>'+
-    '<div class="fc-front-sub">第 '+(FC.idx+1)+' / '+FC.queue.length+' 张 · 先回想释义，再翻开对照</div>'+
-    (FC.revealed? fcBackHtml(c) : '<div style="margin-top:26px"><button type="button" class="layui-btn" data-reveal="1">显示答案</button></div>')+
-  '</div></div>';
-  area.innerHTML=html;
-}
-
-function fcRate(level){
-  if(FC.idx>=FC.queue.length) return;
-  var c=FC.queue[FC.idx], prog=fcLoadProg(), key=c.word.toLowerCase();
-  var cur=prog[key]||{box:0};
-  var nb = level===0 ? 1 : Math.min(5,(cur.box||1)+(level===2?2:1));
-  prog[key]={ box:nb, due:fcDate(FC_INTERVAL[nb]||1), last:fcDate(0) };
-  fcSaveProg(prog);
-  FC.idx++; FC.revealed=false;
-  fcRender(); fcRenderStats(); fcRenderBoxChart();
-}
-
-function renderReview(){
-  fcBuildDeck();
-  if(!FC.bound){
-    FC.bound=true;
-    var area=document.getElementById('fcArea');
-    if(area) area.addEventListener('click', function(e){
-      var r=e.target.closest && e.target.closest('[data-rate]');
-      if(r){ fcRate(parseInt(r.dataset.rate,10)); return; }
-      var rv=e.target.closest && e.target.closest('[data-reveal]');
-      if(rv){ FC.revealed=true; fcRender(); }
-    });
-    var nd=document.getElementById('fcNewPerDay'); if(nd) nd.addEventListener('change', function(){ fcBuildQueue(); fcRender(); fcRenderStats(); });
-    var rb=document.getElementById('fcResetBtn'); if(rb) rb.addEventListener('click', function(){ if(confirm('确定清空所有复习进度？此操作不可撤销。')){ try{localStorage.removeItem(FC_KEY);}catch(e){} fcBuildQueue(); fcRender(); fcRenderStats(); fcRenderBoxChart(); toast('复习进度已重置'); } });
-  }
-  fcBuildQueue(); fcRender(); fcRenderStats(); fcRenderBoxChart();
-}
 /* ============ CGTN live radio (HLS) ============ */
 var LIVE={ hls:null, bound:false, asr:{ on:false, ws:null, pipe:null, loading:false, loadingP:null, ctx:null, src:null, proc:null, chunks:[], pending:0, busy:false, taken:0, minBatch:16000*0.2, partialEl:null, WIN:16000*4 } };
 var A=LIVE.asr;
@@ -2641,7 +2524,6 @@ function adminSyncLocal(oldWord, saved){
   else if(saved.id){ V.push(pack()); }
   freqSorted=null; freqPage=1;
   if(typeof PZ!=='undefined'&&PZ&&PZ.pool){ PZ.pool.length=0; }
-  if(typeof FC!=='undefined'&&FC&&FC.deck){ FC.deck.length=0; }
 }
 
 /* ============ Layui init (nav, escape close) ============ */
@@ -2650,7 +2532,7 @@ document.addEventListener('keydown', function(e){ if(e.key==='Escape'){ if(windo
 
 /* ============ Deep-link support ============ */
 var initialHash=location.hash.replace('#','');
-if(['roots','traps','wordweb','soundlab','errorlab','practice','review','freq','admin'].indexOf(initialHash)!==-1){
+if(['roots','traps','wordweb','soundlab','errorlab','practice','freq','admin'].indexOf(initialHash)!==-1){
   switchPage(initialHash);
 }
 })();

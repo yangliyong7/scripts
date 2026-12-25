@@ -69,7 +69,6 @@
         <li class="layui-nav-item" data-page="wordweb"><a href="javascript:;"><i class="layui-icon layui-icon-username"></i> 单词网络</a></li>
         <li class="layui-nav-item" data-page="errorlab"><a href="javascript:;"><i class="layui-icon layui-icon-survey"></i> 易错诊所</a></li>
         <li class="layui-nav-item" data-page="practice"><a href="javascript:;"><i class="layui-icon layui-icon-edit"></i> 填空练习</a></li>
-        <li class="layui-nav-item" data-page="review"><a href="javascript:;"><i class="layui-icon layui-icon-star"></i> 复习卡片</a></li>
         <li class="layui-nav-item" data-page="admin"><a href="javascript:;"><i class="layui-icon layui-icon-set"></i> 词库管理</a></li>
       </ul>
       <div class="side-stats" id="sidebarStats"></div>
@@ -391,35 +390,6 @@
               <button type="button" class="spk spk-lg" id="pzSpeakBtn" title="朗读例句" style="margin-left:8px">🔊</button>
             </div>
             <div id="pzFeedback" class="pz-feedback" style="margin-top:14px"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ========== Review (flashcards / Leitner) ========== -->
-      <div id="page-review" class="dash-page">
-        <div class="page-title">复习 · 间隔重复卡片</div>
-        <div class="page-subtitle">类似 Anki 的 Leitner 五箱复习法。看到一个单词先回忆词义，翻开核对，再给自己的记忆程度打分。进度会自动保存在你的浏览器里。</div>
-        <div class="layui-row layui-col-space12 stat-row" id="fcStats"></div>
-        <div class="layui-card">
-          <div class="layui-card-header">
-            <span>今日复习</span>
-            <span style="float:right">
-              <label style="font-size:12px;color:#7a8699">每日新词
-                <select id="fcNewPerDay" class="layui-input layui-input-sm" style="display:inline-block;width:80px;height:32px">
-                  <option>5</option><option selected>10</option><option>20</option><option>30</option>
-                </select>
-              </label>
-              <button type="button" class="layui-btn layui-btn-sm layui-btn-primary" id="fcResetBtn" style="margin-left:8px">重置进度</button>
-            </span>
-          </div>
-          <div class="layui-card-body">
-            <div id="fcArea"></div>
-          </div>
-        </div>
-        <div class="layui-card">
-          <div class="layui-card-header"><span>记忆分布（Leitner 5 箱）</span></div>
-          <div class="layui-card-body">
-            <div id="fcBoxChart" style="width:100%;height:260px"></div>
           </div>
         </div>
       </div>
