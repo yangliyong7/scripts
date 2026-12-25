@@ -1,18 +1,25 @@
 package com.icn.scripts.web;
 
 import com.icn.scripts.config.AppProperties;
+import com.icn.scripts.vocab.AdminCat;
 import com.icn.scripts.vocab.VocabAdminPage;
 import com.icn.scripts.vocab.VocabAdminRow;
 import com.icn.scripts.vocab.VocabCategory;
 import com.icn.scripts.vocab.VocabService;
 import com.icn.scripts.vocab.VocabWord;
 import com.icn.scripts.vocab.VocabWordForm;
+import com.icn.scripts.vocab.VocabValidationGroups.Create;
+import com.icn.scripts.vocab.VocabValidationGroups.Update;
 import com.icn.scripts.web.response.ErrorResponse;
 import com.icn.scripts.web.response.VocabPageResponse;
 import com.icn.scripts.web.response.VocabSearchResponse;
 import com.icn.scripts.web.response.VocabStatsResponse;
 import java.util.List;
+import java.util.stream.Collectors;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.annotation.Validated;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.*;
 
 /**
@@ -20,7 +27,8 @@ import org.springframework.web.bind.annotation.*;
  *
  * <pre>
  * GET /api/vocab/stats                 总数 + 分类统计
- * GET /api/vocab/all                   全量词表（裸数组，供 dashboard 一次性加载）
+ * GET /api/vocab/all                   全量词表（裸数组，供 dashboard 一次性加载；【含停用行】以保 vectors.js 下标对齐）
+ * GET /api/vocab/all-active            全量词表·仅启用（百科 / 拼写练习等纯展示页用，后端已过滤 disabled=1）
  * GET /api/vocab/cats                  分类元数据（裸数组，code/label/color/icon/order/count，每项含 subs 二级数组）
  * GET /api/vocab?offset=0&limit=50     分页（按 freq 降序）
  * GET /api/vocab/cat/{cat}             按一级分类（code 或中文名）
@@ -58,6 +66,13 @@ public class VocabController {
     @GetMapping("/all")
     public List<VocabWord> all() {
         return service.listAll();
+    }
+
+    /** 显示专用「仅启用词」全量：百科 / 拼写练习页用，后端已过滤 disabled=1。
+     *  dashboard 语义检索必须继续用 /all（全量、含停用行）以保 vectors.js 下标对齐，勿切到此接口。 */
+    @GetMapping("/all-active")
+    public List<VocabWord> allActive() {
+        return service.listActive();
     }
 
     @GetMapping("/cats")
@@ -116,9 +131,17 @@ public class VocabController {
         return ResponseEntity.ok(page);
     }
 
+    @GetMapping("/admin/cats")
+    public ResponseEntity<?> adminCats(@RequestHeader(value = "X-Admin-Token", required = false) String token) {
+        ResponseEntity<?> denied = guard(token);
+        if (denied != null) return denied;
+        List<AdminCat> cats = service.adminCats();
+        return ResponseEntity.ok(cats);
+    }
+
     @PostMapping("/admin")
     public ResponseEntity<?> adminCreate(@RequestHeader(value = "X-Admin-Token", required = false) String token,
-                                         @RequestBody VocabWordForm form) {
+                                         @Validated(Create.class) @RequestBody VocabWordForm form) {
         ResponseEntity<?> denied = guard(token);
         if (denied != null) return denied;
         try {
@@ -131,7 +154,7 @@ public class VocabController {
     @PutMapping("/admin/{id}")
     public ResponseEntity<?> adminUpdate(@RequestHeader(value = "X-Admin-Token", required = false) String token,
                                          @PathVariable long id,
-                                         @RequestBody VocabWordForm form) {
+                                         @Validated(Update.class) @RequestBody VocabWordForm form) {
         ResponseEntity<?> denied = guard(token);
         if (denied != null) return denied;
         try {
@@ -154,6 +177,19 @@ public class VocabController {
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(ErrorResponse.builder().error(e.getMessage()).build());
         }
+    }
+
+    /** 参数校验失败（word/分类 为空等）→ 400，把各字段错误信息聚合成一句返回。 */
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ErrorResponse> onInvalid(MethodArgumentNotValidException ex) {
+        String msg = ex.getBindingResult().getFieldErrors().stream()
+                .map(FieldError::getDefaultMessage)
+                .distinct()
+                .collect(Collectors.joining("；"));
+        if (msg.isBlank()) {
+            msg = "参数校验失败";
+        }
+        return ResponseEntity.badRequest().body(ErrorResponse.builder().error(msg).build());
     }
 
     /** 口令校验：未配置口令 → 403（后台关闭）；口令不符 → 401。通过返回 null。 */

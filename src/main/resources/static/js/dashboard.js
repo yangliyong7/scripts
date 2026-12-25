@@ -2378,7 +2378,7 @@ function freqGoPage(p){
 var _rzT; window.addEventListener('resize', function(){ clearTimeout(_rzT); _rzT=setTimeout(function(){ EC.forEach(function(c){ try{c.resize();}catch(e){} }); },200); });
 
 /* ============ 词库管理 (admin CRUD) ============ */
-var ADMIN={ q:'', state:'all', page:1, per:50, bound:false, token:'', total:0, rows:[] };
+var ADMIN={ q:'', state:'all', page:1, per:50, bound:false, token:'', total:0, rows:[], cats:null };
 function adminTokenGet(){
   if(ADMIN.token) return ADMIN.token;
   try{ ADMIN.token=window.sessionStorage.getItem('vocabAdminToken')||''; }catch(e){ ADMIN.token=''; }
@@ -2468,25 +2468,65 @@ function adminRenderPager(){
   el.innerHTML=h;
   el.querySelectorAll('[data-ago]').forEach(function(b){ b.onclick=function(){ var p=+b.getAttribute('data-ago'); if(p<1)p=1; if(p>pages)p=pages; ADMIN.page=p; adminLoad(); }; });
 }
+function adminEnsureCats(cb){
+  if(ADMIN.cats && ADMIN.cats.length){ cb(ADMIN.cats); return; }
+  adminApi('/api/vocab/admin/cats').then(function(res){
+    if(res.ok && Array.isArray(res.data) && res.data.length){ ADMIN.cats=res.data; cb(res.data); }
+    else { cb(ADMIN.cats||[]); layer.msg('分类数据加载失败，无法编辑分类', {icon:2}); }
+  }).catch(function(){ cb(ADMIN.cats||[]); layer.msg('分类数据加载失败', {icon:2}); });
+}
+function adminCatIdByCode(cats, code){ for(var i=0;i<cats.length;i++){ if(cats[i].code===code) return cats[i].id; } return ''; }
+function adminCatOptions(cats, curCode){
+  var sel=adminCatIdByCode(cats,curCode);
+  return '<option value="">（未分类）</option>'+cats.map(function(c){
+    return '<option value="'+c.id+'"'+(String(c.id)===String(sel)?' selected':'')+'>'+esc(c.label||c.code)+'</option>';
+  }).join('');
+}
+function adminSubsOf(cats, catId){ for(var i=0;i<cats.length;i++){ if(String(cats[i].id)===String(catId)) return cats[i].subs||[]; } return []; }
+function adminSubOptions(cats, catId, curSubCode){
+  var subs=adminSubsOf(cats,catId);
+  return '<option value="">（未选）</option>'+subs.map(function(s){
+    return '<option value="'+s.id+'"'+(curSubCode&&s.code===curSubCode?' selected':'')+'>'+esc(s.label||s.code)+'</option>';
+  }).join('');
+}
 function adminOpenForm(row){
   if(!window.layer){ return; }
-  var isNew=!row;
-  var r=row||{ word:'', phonetic:'', meaning:'', sentence:'' };
-  var html='<div style="padding:18px 22px">'
-    +'<div class="layui-form-item"><label style="display:block;font-size:13px;color:#475569;margin:0 0 4px">单词 *</label><input id="af_word" class="layui-input" value="'+esc(r.word||'')+'" maxlength="21" placeholder="英文单词"></div>'
-    +'<div class="layui-form-item"><label style="display:block;font-size:13px;color:#475569;margin:0 0 4px">音标</label><input id="af_phonetic" class="layui-input" value="'+esc(r.phonetic||'')+'" maxlength="46" placeholder="如 /ˈsentrɪfjuːdʒ/"></div>'
-    +'<div class="layui-form-item"><label style="display:block;font-size:13px;color:#475569;margin:0 0 4px">中文释义</label><textarea id="af_meaning" class="layui-textarea" maxlength="512" placeholder="释义">'+esc(r.meaning||'')+'</textarea></div>'
-    +'<div class="layui-form-item"><label style="display:block;font-size:13px;color:#475569;margin:0 0 4px">例句</label><textarea id="af_sentence" class="layui-textarea" maxlength="512" placeholder="例句">'+esc(r.sentence||'')+'</textarea></div>'
-    +'</div>';
-  layer.open({ type:1, title:(isNew?'新增单词':'编辑：'+(r.word||'')), area:['560px','auto'],'btn':['保存','取消'], shadeClose:false,
-    content:html,
-    success:function(){ var f=document.getElementById('af_word'); if(f) f.focus(); },
-    yes:function(idx){
-      var g=function(id){ var el=document.getElementById(id); return el?el.value:''; };
-      var form={ word:g('af_word').trim(), phonetic:g('af_phonetic').trim(), meaning:g('af_meaning').trim(), sentence:g('af_sentence').trim() };
-      if(!form.word){ layer.msg('单词不能为空',{icon:2}); return; }
-      adminSave(isNew?null:r.id, form, r.word, function(){ layer.close(idx); });
-    }
+  adminEnsureCats(function(cats){
+    var isNew=!row;
+    var r=row||{ word:'', phonetic:'', meaning:'', sentence:'', cat:'', sub:'' };
+    var initCatId=adminCatIdByCode(cats, r.cat);
+    var lbl='display:block;font-size:13px;color:#475569;margin:0 0 4px';
+    var html='<div style="padding:18px 22px">'
+      +'<div class="layui-form-item"><label style="'+lbl+'">单词 <span style="color:#dc2626">*</span></label><input id="af_word" class="layui-input" value="'+esc(r.word||'')+'" maxlength="21" placeholder="英文单词"></div>'
+      +'<div class="layui-form-item"><label style="'+lbl+'">音标</label><input id="af_phonetic" class="layui-input" value="'+esc(r.phonetic||'')+'" maxlength="46" placeholder="如 /ˈsentrɪfjuːdʒ/"></div>'
+      +'<div class="layui-form-item" style="display:flex;gap:14px">'
+        +'<div style="flex:1"><label style="'+lbl+'">一级分类 <span style="color:#dc2626">*</span></label><select id="af_cat" class="layui-input" style="height:38px">'+adminCatOptions(cats, r.cat)+'</select></div>'
+        +'<div style="flex:1"><label style="'+lbl+'">二级分类 <span style="color:#dc2626">*</span></label><select id="af_sub" class="layui-input" style="height:38px">'+adminSubOptions(cats, initCatId, r.sub)+'</select></div>'
+      +'</div>'
+      +'<div class="layui-form-item"><label style="'+lbl+'">中文释义</label><textarea id="af_meaning" class="layui-textarea" maxlength="512" placeholder="释义">'+esc(r.meaning||'')+'</textarea></div>'
+      +'<div class="layui-form-item"><label style="'+lbl+'">例句</label><textarea id="af_sentence" class="layui-textarea" maxlength="512" placeholder="例句">'+esc(r.sentence||'')+'</textarea></div>'
+      +'</div>';
+    layer.open({ type:1, title:(isNew?'新增单词':'编辑：'+(r.word||'')), area:['560px','auto'],'btn':['保存','取消'], shadeClose:false,
+      content:html,
+      success:function(){
+        var f=document.getElementById('af_word'); if(f) f.focus();
+        var cs=document.getElementById('af_cat');
+        if(cs) cs.addEventListener('change', function(){
+          var sub=document.getElementById('af_sub');
+          if(sub) sub.innerHTML=adminSubOptions(cats, cs.value, ''); // 换一级：二级重置
+        });
+      },
+      yes:function(idx){
+        var g=function(id){ var el=document.getElementById(id); return el?el.value:''; };
+        var catVal=g('af_cat'), subVal=g('af_sub');
+        var form={ word:g('af_word').trim(), phonetic:g('af_phonetic').trim(), meaning:g('af_meaning').trim(), sentence:g('af_sentence').trim(),
+                   catId: catVal?parseInt(catVal,10):null, subId: subVal?parseInt(subVal,10):null };
+        if(!form.word){ layer.msg('单词不能为空',{icon:2}); return; }
+        if(!form.catId){ layer.msg('请选择一级分类',{icon:2}); return; }
+        if(!form.subId){ layer.msg('请选择二级分类',{icon:2}); return; }
+        adminSave(isNew?null:r.id, form, r.word, function(){ layer.close(idx); });
+      }
+    });
   });
 }
 function adminSave(id, form, oldWord, done){

@@ -95,6 +95,15 @@ public class VocabService {
         return mapper.selectList(q);
     }
 
+    /** 显示专用「仅启用词」全量列表：百科 / 拼写练习页用，不参与 vectors.js 下标对齐。
+     *  与 listAll 的区别只在 WHERE disabled=0；顺序仍按 id ASC 保持稳定。
+     *  dashboard 的语义检索必须继续用 listAll（全量）以保证向量下标不错位，切勿换用本方法。 */
+    public List<VocabWord> listActive() {
+        LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
+        q.eq(VocabWord::getDisabled, 0).orderByAsc(VocabWord::getId);
+        return mapper.selectList(q);
+    }
+
     /** 分页列表（offset/limit 风格，按 freq 降序 + word 升序保证稳定；仅启用词）。 */
     public List<VocabWord> page(int offset, int limit) {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
@@ -201,7 +210,7 @@ public class VocabService {
         return w == null ? null : VocabAdminRow.of(w);
     }
 
-    /** 新增：仅写核心字段，其余留默认。word 去首尾空格、唯一（对齐 uk_word），重复抛 IllegalArgumentException。 */
+    /** 新增：写核心字段 + 分类（按 id），其余留默认。word 去首尾空格、唯一（对齐 uk_word），重复抛 IllegalArgumentException。 */
     public VocabAdminRow create(VocabWordForm form) {
         String word = form.getWord() == null ? "" : form.getWord().trim();
         if (word.isEmpty()) {
@@ -214,12 +223,9 @@ public class VocabService {
         e.setSentence(trim(form.getSentence()));
         e.setFreq(0);
         e.setMemo("");
-        e.setCat("");
-        e.setCatLabel("");
-        e.setSub("");
-        e.setSubLabel("");
         e.setC("");
         e.setDisabled(0);
+        applyCategory(e, form.getCatId(), form.getSubId());
         try {
             mapper.insert(e);
         } catch (DuplicateKeyException dup) {
@@ -228,7 +234,7 @@ public class VocabService {
         return VocabAdminRow.of(mapper.selectById(e.getId()));
     }
 
-    /** 更新核心字段（word 变更须重新过唯一约束）。id 不存在抛 IllegalArgumentException。 */
+    /** 更新核心字段 + 分类（按 id；分类变了同步刷新一二级名称）。word 变更须重新过唯一约束。id 不存在抛 IllegalArgumentException。 */
     public VocabAdminRow update(long id, VocabWordForm form) {
         VocabWord cur = mapper.selectById(id);
         if (cur == null) {
@@ -242,12 +248,63 @@ public class VocabService {
         cur.setPhonetic(trim(form.getPhonetic()));
         cur.setMeaning(trim(form.getMeaning()));
         cur.setSentence(trim(form.getSentence()));
+        applyCategory(cur, form.getCatId(), form.getSubId());
         try {
             mapper.updateById(cur);
         } catch (DuplicateKeyException dup) {
             throw new IllegalArgumentException("单词已存在：" + word);
         }
         return VocabAdminRow.of(mapper.selectById(id));
+    }
+
+    /**
+     * 用一级/二级分类主键 id 解析并回填 vocab_word 的冗余分类字段。
+     * catId/subId 均为必填（null 或 0 直接拒绝，不再视为“清空该级”）；二级必须属于所选一级。
+     * 分类一旦变化，cat_label/sub_label 随之同步刷新。
+     */
+    private void applyCategory(VocabWord word, Long catId, Long subId) {
+        if (catId == null || catId <= 0) {
+            throw new IllegalArgumentException("一级分类不能为空");
+        }
+        VocabCategory c = categoryMapper.selectById(catId);
+        if (c == null) {
+            throw new IllegalArgumentException("一级分类不存在: " + catId);
+        }
+        word.setCat(c.getCode());
+        word.setCatLabel(c.getLabel());
+        if (subId == null || subId <= 0) {
+            throw new IllegalArgumentException("二级分类不能为空");
+        }
+        VocabSubcategory s = subcategoryMapper.selectById(subId);
+        if (s == null) {
+            throw new IllegalArgumentException("二级分类不存在: " + subId);
+        }
+        if (!c.getCode().equals(s.getCatCode())) {
+            throw new IllegalArgumentException("二级分类不属于所选一级分类");
+        }
+        word.setSub(s.getCode());
+        word.setSubLabel(s.getLabel());
+    }
+
+    /** 后台编辑表单用：一级 + 各自二级的下拉数据（含主键 id，供以 id 交互）。按 sort_order 升序。 */
+    public List<AdminCat> adminCats() {
+        LambdaQueryWrapper<VocabSubcategory> sq = new LambdaQueryWrapper<>();
+        sq.orderByAsc(VocabSubcategory::getCatCode).orderByAsc(VocabSubcategory::getSortOrder);
+        List<VocabSubcategory> allSubs = subcategoryMapper.selectList(sq);
+        Map<String, List<AdminCat.AdminSub>> subsByCat = new LinkedHashMap<>();
+        for (VocabSubcategory s : allSubs) {
+            subsByCat.computeIfAbsent(s.getCatCode(), k -> new ArrayList<>())
+                    .add(new AdminCat.AdminSub(s.getId(), s.getCode(), s.getLabel()));
+        }
+        LambdaQueryWrapper<VocabCategory> cq = new LambdaQueryWrapper<>();
+        cq.orderByAsc(VocabCategory::getSortOrder);
+        List<VocabCategory> cats = categoryMapper.selectList(cq);
+        List<AdminCat> out = new ArrayList<>(cats.size());
+        for (VocabCategory c : cats) {
+            out.add(new AdminCat(c.getId(), c.getCode(), c.getLabel(),
+                    subsByCat.getOrDefault(c.getCode(), new ArrayList<>())));
+        }
+        return out;
     }
 
     /** 软删除/恢复：置 disabled 标记，保留行，vectors.js 下标不受影响。 */

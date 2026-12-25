@@ -6,7 +6,7 @@
   function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
   function att(s){return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;');}
   var byCat = {};
-  for (var i=0;i<V.length;i++){ var v=V[i]; if(!v.catLabel) continue; (byCat[v.catLabel]=byCat[v.catLabel]||[]).push(v); }
+  for (var i=0;i<V.length;i++){ var v=V[i]; if(!v.catLabel) continue; if(v.disabled===1 || v.disabled===true) continue; (byCat[v.catLabel]=byCat[v.catLabel]||[]).push(v); }
   var html = '';
   for (var c=0;c<CATS.length;c++){
     var cat = CATS[c], items = byCat[cat.label] || [];
