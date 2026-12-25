@@ -1,6 +1,7 @@
 package com.icn.scripts.web;
 
 import com.icn.scripts.cache.AudioCached;
+import com.icn.scripts.cache.AudioCached.Eviction;
 import com.icn.scripts.config.AppProperties;
 import java.io.IOException;
 import java.net.URI;
@@ -10,6 +11,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -40,14 +42,16 @@ public class PronounceService {
                 .build();
     }
 
-    /** 单词发音（有道真人词典音）。key 按 type=1 英音 / 其余美音 + 小写词。 */
-    @AudioCached(key = "(#type == 1 ? 'uk:' : 'us:') + #word.toLowerCase()")
+    /** 单词发音（有道真人词典音）。key 按 type=1 英音 / 其余美音 + 小写词。缓存 64MB、30 天未访问过期（对齐浏览器 Cache-Control）。 */
+    @AudioCached(key = "(#type == 1 ? 'uk:' : 'us:') + #word.toLowerCase()",
+                 eviction = Eviction.LRU_EXPIRE, expire = 30, timeUnit = TimeUnit.DAYS)
     public byte[] pronounce(String word, int type) {
         return fetchFromYoudao(word, type);
     }
 
-    /** 整句朗读（本地 Kokoro）。key 按 voice:speed:小写文本，uk 音通过 voice 名区分。 */
-    @AudioCached(key = "'tts:' + #voice + ':' + #speed + ':' + #text.toLowerCase()")
+    /** 整句朗读（本地 Kokoro）。key 按 voice:speed:小写文本，uk 音通过 voice 名区分。缓存 64MB、30 天未访问过期。 */
+    @AudioCached(key = "'tts:' + #voice + ':' + #speed + ':' + #text.toLowerCase()",
+                 eviction = Eviction.LRU_EXPIRE, expire = 30, timeUnit = TimeUnit.DAYS)
     public byte[] tts(String text, String voice, String speed, boolean uk) {
         return synthesizeTts(text, voice, speed, uk);
     }

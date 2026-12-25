@@ -2,13 +2,18 @@ package com.icn.scripts.cache;
 
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
+import com.github.benmanes.caffeine.cache.Weigher;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.stream.Collectors;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.DefaultParameterNameDiscoverer;
 import org.springframework.expression.Expression;
 import org.springframework.expression.spel.standard.SpelExpressionParser;
@@ -16,32 +21,33 @@ import org.springframework.expression.spel.support.StandardEvaluationContext;
 import org.springframework.stereotype.Component;
 
 /**
- * 拦截 {@link AudioCached} 方法：按 SpEL 组 key，用一块共享的、按字节加权(≈64MB)的 Caffeine 缓存做
- * 原子读取——命中直接返回，未命中才执行原方法(回源有道 / 合成 Kokoro)。
+ * 拦截 {@link AudioCached} 方法：按注解上的 淘汰算法/过期时长/时间单位/容量 建对应的 Caffeine 缓存，
+ * 用 SpEL 组 key 做原子读取——命中直接返回，未命中才执行原方法(回源有道 / 合成 Kokoro)。
  *
- * <p>缓存值为 {@code byte[]}。原方法返回 {@code null}(上游失败)时 {@code cache.get(key, loader)}
- * 不会写入，故失败不缓存、下次自动重试；同一 key 并发只放行一次 loader(单飞)。
+ * <p>缓存粒度：默认每个标注方法一份缓存(按方法签名)；显式同名 {@code name} 则多方法共用一份
+ * (以首次注册的配置为准)。缓存值为 {@code byte[]}；原方法返回 {@code null}(上游失败)时
+ * {@code cache.get(key, loader)} 不会写入，故失败不缓存、下次自动重试；同一 key 并发只放行一次 loader。
  */
 @Aspect
 @Component
 public class AudioCacheAspect {
 
-    /** 音频缓存内存上限：约 64 MiB，按每条 mp3 字节数加权，超出走 TinyLFU(近似 LRU)淘汰。 */
-    private static final long CACHE_MAX_BYTES = 64L * 1024 * 1024;
+    private static final Logger log = LoggerFactory.getLogger(AudioCacheAspect.class);
 
-    private final Cache<String, byte[]> cache = Caffeine.newBuilder()
-            .maximumWeight(CACHE_MAX_BYTES)
-            .weigher((String key, byte[] audio) -> audio.length)
-            .build();
+    /** 缓存实例容器：cacheName -> 构建好的 Caffeine。 */
+    private final Map<String, Cache<String, byte[]>> caches = new ConcurrentHashMap<>();
+    /** 记录每个 cacheName 是用哪份配置建的，用于同名不同配置时告警。 */
+    private final Map<String, String> cacheConfigSig = new ConcurrentHashMap<>();
 
     private final SpelExpressionParser spel = new SpelExpressionParser();
     private final DefaultParameterNameDiscoverer paramNames = new DefaultParameterNameDiscoverer();
-    /** 表达式解析有成本，按表达式串缓存已编译的 Expression。 */
     private final Map<String, Expression> exprCache = new ConcurrentHashMap<>();
 
     @Around("@annotation(audioCached)")
     public Object around(ProceedingJoinPoint pjp, AudioCached audioCached) throws Throwable {
         Method method = ((MethodSignature) pjp.getSignature()).getMethod();
+        Cache<String, byte[]> cache = caches.computeIfAbsent(
+                cacheName(method, audioCached), n -> buildCache(n, audioCached));
         String key = buildKey(audioCached.key(), method, pjp.getArgs());
 
         // Caffeine.get(key, loader): 单飞 + null 不缓存。loader 里调用被注解方法本体。
@@ -54,6 +60,56 @@ public class AudioCacheAspect {
                 throw new IllegalStateException("@AudioCached method failed: " + k, t);
             }
         });
+    }
+
+    private String cacheName(Method method, AudioCached ann) {
+        if (!ann.name().isEmpty()) return ann.name();
+        return method.getDeclaringClass().getName() + '#' + method.getName() + '('
+                + Arrays.stream(method.getParameterTypes()).map(Class::getName)
+                        .collect(Collectors.joining(",")) + ')';
+    }
+
+    private Cache<String, byte[]> buildCache(String name, AudioCached ann) {
+        String sig = configSig(ann);
+        String prev = cacheConfigSig.putIfAbsent(name, sig);
+        if (prev != null && !prev.equals(sig)) {
+            log.warn("@AudioCached name '{}' 已被另一种配置创建({})，本次方法配置({})被忽略——同名缓存请用相同配置",
+                    name, prev, sig);
+        }
+
+        Caffeine<String, byte[]> b;
+        if (ann.maxWeight() > 0) {
+            b = Caffeine.newBuilder()
+                    .weigher((Weigher<String, byte[]>) (k, v) -> v.length)
+                    .maximumWeight(ann.maxWeight());
+        } else {
+            @SuppressWarnings("unchecked")
+            Caffeine<String, byte[]> cast = (Caffeine<String, byte[]>) (Caffeine<?, ?>) Caffeine.newBuilder();
+            b = cast;
+            if (ann.maxSize() > 0) {
+                b.maximumSize(ann.maxSize());
+            }
+        }
+
+        if (ann.expire() > 0) {
+            switch (ann.eviction()) {
+                case LRU_EXPIRE -> b.expireAfterAccess(ann.expire(), ann.timeUnit());
+                case TTL_EXPIRE -> b.expireAfterWrite(ann.expire(), ann.timeUnit());
+                case TINY_LFU -> log.debug("@AudioCached '{}' eviction=TINY_LFU，expire={} 被忽略(不按时间过期)",
+                        name, ann.expire());
+            }
+        }
+
+        Cache<String, byte[]> built = b.build();
+        log.debug("@AudioCached 构建缓存 name={} eviction={} expire={}{} maxWeight={} maxSize={}",
+                name, ann.eviction(), ann.expire(),
+                ann.expire() > 0 ? ann.timeUnit() : "", ann.maxWeight(), ann.maxSize());
+        return built;
+    }
+
+    /** 配置的指纹，用于检测"同名不同配置"。 */
+    private String configSig(AudioCached ann) {
+        return ann.eviction() + "|" + ann.expire() + ann.timeUnit() + "|w" + ann.maxWeight() + "|s" + ann.maxSize();
     }
 
     private String buildKey(String expr, Method method, Object[] args) {
