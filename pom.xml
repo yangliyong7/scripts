@@ -35,6 +35,12 @@
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-websocket</artifactId>
     </dependency>
+    <!-- Caffeine: 本地缓存框架（发音/整句音频的内存缓存）。版本由 spring-boot-starter-parent 3.3.5 管理。
+         取代旧的 ConcurrentHashMap + 满了 clear() 的手写缓存：按字节加权 LRU(TinyLFU)、原子加载。 -->
+    <dependency>
+      <groupId>com.github.ben-manes.caffeine</groupId>
+      <artifactId>caffeine</artifactId>
+    </dependency>
     <!-- Lombok: @Data / @Builder for request & response DTOs (version managed by the parent). -->
     <dependency>
       <groupId>org.projectlombok</groupId>

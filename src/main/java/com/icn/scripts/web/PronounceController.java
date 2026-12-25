@@ -1,6 +1,8 @@
 package com.icn.scripts.web;
 
 import com.icn.scripts.config.AppProperties;
+import com.github.benmanes.caffeine.cache.Cache;
+import com.github.benmanes.caffeine.cache.Caffeine;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
@@ -9,8 +11,6 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.CacheControl;
@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.RestController;
  * Kokoro 是本地离线模型，一句一次合成、语感自然；常驻服务见 tools/kokoro_tts_server.py
  * （127.0.0.1:8099），合成结果 mp3 会落到 /var/www/vocab/audio/ 供 nginx 静态直出。
  *
- * 单词发音仍走有道（词典真人发音更标准），保留内存缓存（3000 条）。
+ * 单词发音仍走有道（词典真人发音更标准），命中结果缓存在 Caffeine（按字节加权 LRU，见 CACHE_MAX_BYTES）。
  */
 @RestController
 public class PronounceController {
@@ -48,8 +48,9 @@ public class PronounceController {
     /** 本地 Kokoro TTS 服务（tools/kokoro_tts_server.py）。 */
     private static final String KOKORO_URL = "http://127.0.0.1:8099/tts?text=";
 
-    /** 内存缓存上限：条数（按近似 LRU，到达上限整体清空，简单够用）。 */
-    private static final int CACHE_MAX = 3000;
+    /** 音频缓存内存上限：约 64 MiB，按每条 mp3 的字节数加权，超出走 Caffeine 的 TinyLFU(近似 LRU) 淘汰。
+     *  一条词音约 15~20KB，64MB 可容纳数千词，覆盖 8000 词库的高频子集；不再有"到上限整表 clear()"的问题。 */
+    private static final long CACHE_MAX_BYTES = 64L * 1024 * 1024;
 
     /** 单词请求允许的最大长度（防止把整句当 word 传进来）。 */
     private static final int MAX_LEN = 60;
@@ -58,12 +59,16 @@ public class PronounceController {
     private static final int MAX_TTS_LEN = 400;
 
     private final HttpClient client;
-    private final Map<String, byte[]> cache = new ConcurrentHashMap<>();
+    private final Cache<String, byte[]> cache;
 
     public PronounceController(AppProperties props) {
         this.client = HttpClient.newBuilder()
                 .followRedirects(HttpClient.Redirect.NORMAL)
                 .connectTimeout(Duration.ofMillis(props.getProxy().getConnectTimeoutMs()))
+                .build();
+        this.cache = Caffeine.newBuilder()
+                .maximumWeight(CACHE_MAX_BYTES)
+                .weigher((String key, byte[] audio) -> audio.length)
                 .build();
     }
 
@@ -80,15 +85,12 @@ public class PronounceController {
         int t = (type == 1) ? 1 : 2;
 
         String key = (t == 1 ? "uk:" : "us:") + w.toLowerCase();
-        byte[] audio = cache.get(key);
+        // cache.get(key, loader)：同一 key 并发只回源一次；loader 返回 null 则不缓存（失败的词不会被钉住）。
+        byte[] audio = cache.get(key, k -> fetchFromYoudao(w, t));
         if (audio == null) {
-            audio = fetchFromYoudao(w, t);
-            if (audio == null) {
-                return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body("{\"error\":\"pronounce upstream failed\"}");
-            }
-            putCache(key, audio);
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"error\":\"pronounce upstream failed\"}");
         }
         return audioOk(audio);
     }
@@ -115,11 +117,27 @@ public class PronounceController {
         String sp = speed == null || speed.isBlank() ? "1.0" : speed.replaceAll("[^0-9.]", "");
 
         String key = "tts:" + v + ":" + sp + ":" + t.toLowerCase();
-        byte[] hit = cache.get(key);
-        if (hit != null) {
-            return audioOk(hit);
+        final String spoken = t;
+        // 同一句并发只合成一次；loader 返回 null（上游失败/异常）则不缓存，下次会重试。
+        byte[] hit = cache.get(key, k -> loadTts(spoken, v, sp, uk));
+        if (hit == null) {
+            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"error\":\"tts upstream failed\"}");
         }
+        return audioOk(hit);
+    }
 
+    private ResponseEntity<byte[]> audioOk(byte[] body) {
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.parseMediaType("audio/mpeg"));
+        headers.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
+        headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "*");
+        return new ResponseEntity<>(body, headers, HttpStatus.OK);
+    }
+
+    /** 转发整句到本地 Kokoro TTS，成功返回 mp3 字节，失败/异常返回 null（供 Caffeine loader 使用）。 */
+    private byte[] loadTts(String t, String v, String sp, boolean uk) {
         try {
             String url = KOKORO_URL + URLEncoder.encode(t, StandardCharsets.UTF_8)
                     + "&voice=" + v + (uk ? "&accent=uk" : "&accent=us") + "&speed=" + sp;
@@ -133,32 +151,14 @@ public class PronounceController {
             if (resp.statusCode() != 200 || body == null || body.length < 256) {
                 log.warn("tts upstream {} for '{}'", resp.statusCode(),
                         t.length() > 40 ? t.substring(0, 40) : t);
-                return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .body("{\"error\":\"tts upstream failed\"}");
+                return null;
             }
-            putCache(key, body);
-            return audioOk(body);
+            return body;
         } catch (IOException | InterruptedException e) {
             if (e instanceof InterruptedException) Thread.currentThread().interrupt();
             log.warn("tts fetch failed: {}", e.toString());
-            return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body("{\"error\":\"tts unavailable\"}");
+            return null;
         }
-    }
-
-    private ResponseEntity<byte[]> audioOk(byte[] body) {
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.parseMediaType("audio/mpeg"));
-        headers.setCacheControl(CacheControl.maxAge(Duration.ofDays(30)).cachePublic());
-        headers.set(HttpHeaders.ACCESS_CONTROL_ALLOW_ORIGIN, "*");
-        return new ResponseEntity<>(body, headers, HttpStatus.OK);
-    }
-
-    private void putCache(String key, byte[] audio) {
-        if (cache.size() >= CACHE_MAX) cache.clear();
-        cache.put(key, audio);
     }
 
     private byte[] fetchFromYoudao(String text, int type) {
