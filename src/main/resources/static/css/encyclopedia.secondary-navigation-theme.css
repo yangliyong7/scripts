@@ -1,0 +1,218 @@
+/* Embed after the existing theme. No typography or campaign overrides. */
+[hidden] { display: none !important; }
+
+@media screen {
+  :root {
+    --secondary-header-height: 112px;
+    --secondary-filter-height: 68px;
+    --secondary-line: #e7e7e7;
+    --secondary-warm: #f5f1ea;
+  }
+  html { scroll-padding-top: calc(var(--secondary-header-height) + 12px); }
+  .topbar { position: sticky; top: 0; z-index: 100; overflow: visible; }
+  .quicknav { position: relative; overflow: visible; }
+  .quicknav-inner { overflow-x: auto; overflow-y: hidden; }
+  .quicknav-inner > a { flex: 0 0 auto; white-space: nowrap; }
+  .quicknav-inner > a[aria-expanded="true"],
+  .quicknav-inner > a[aria-current="true"] {
+    color: #dcc4a8;
+    border-bottom-color: #dcc4a8;
+  }
+
+  .quicknav .topic-mega-panel {
+    position: absolute;
+    inset: 100% 48px auto;
+    z-index: 110;
+    box-sizing: border-box;
+    min-width: 0;
+    max-height: min(65vh, 640px);
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #fff;
+    color: #111;
+    border: 1px solid var(--secondary-line);
+    border-top: 2px solid #111;
+    box-shadow: 0 12px 28px #0000001a;
+    text-align: left;
+    scrollbar-width: thin;
+  }
+  .topic-mega-layout {
+    display: grid;
+    grid-template-columns: minmax(170px, 22%) minmax(0, 1fr);
+    min-width: 0;
+  }
+  .topic-mega-sidebar {
+    min-width: 0;
+    padding: 26px 22px;
+    background: var(--secondary-warm);
+    border-right: 1px solid #e6e0d7;
+  }
+  .topic-mega-kicker {
+    margin: 0 0 12px;
+    color: #70665b;
+    font-size: 10px;
+    letter-spacing: 1.5px;
+  }
+  .topic-mega-heading {
+    margin: 0;
+    color: #111;
+    font-size: 22px;
+    line-height: 1.4;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+  .topic-mega-summary {
+    margin: 10px 0 20px;
+    color: #655f57;
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .quicknav .topic-mega-panel .topic-mega-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 10px 0;
+    color: #111;
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid #111;
+    font-size: 12px;
+    line-height: 1.6;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .quicknav .topic-mega-panel .topic-mega-all:hover { color: #665440; }
+  .topic-mega-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-content: start;
+    min-width: 0;
+    gap: 10px;
+    padding: 20px;
+  }
+  /* Explicitly override the existing broad .quicknav a rules. */
+  .quicknav .topic-mega-panel a.topic-card {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 15px 13px;
+    border: 1px solid var(--secondary-line);
+    border-radius: 0;
+    color: #111;
+    background: #fff;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.5;
+    white-space: normal;
+    transition: border-color .15s, background .15s;
+  }
+  .quicknav .topic-mega-panel a.topic-card:hover,
+  .quicknav .topic-mega-panel a.topic-card[aria-current="true"] {
+    color: #111;
+    background: #faf8f5;
+    border-color: #70665b;
+  }
+  .topic-card-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .topic-card-heading strong { font-size: 13px; font-weight: 600; overflow-wrap: anywhere; }
+  .topic-card-count { color: #767676; font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .topic-card-samples { color: #707070; font-size: 11px; line-height: 1.7; overflow-wrap: anywhere; }
+  .topic-mega-panel a:focus-visible { outline: 2px solid #111; outline-offset: -3px; }
+
+  /* The filter chrome is not a separate bar; it is relocated into the active
+     category's header line, so browsing-all shows no extra row at all. */
+  .library-filter {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 10px 18px;
+    color: #111;
+  }
+  #filter-path {
+    margin-right: auto;
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+    color: #111;
+  }
+  #filter-results { color: #767676; font-size: 12px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #filter-reset {
+    flex: 0 0 auto;
+    padding: 8px 14px;
+    border: 1px solid #111;
+    border-radius: 0;
+    color: #fff;
+    background: #111;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  #filter-reset:hover { color: #111; background: #fff; }
+  .category.filtered .category-title,
+  .category.filtered .category-count { display: none; }
+  #library-empty { margin: 28px; padding: 30px 20px; background: #f6f4f0; color: #555; font-size: 13px; line-height: 1.8; }
+  .category { scroll-margin-top: calc(var(--secondary-header-height) + var(--secondary-filter-height) + 16px); }
+  .toc-item[aria-current="true"] { border-color: #a38469; background: #f8e8d5; }
+  #qclear { cursor: pointer; }
+
+  @media (min-width: 1280px) {
+    .topic-mega-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 1000px) {
+    .quicknav .topic-mega-panel { left: 24px; right: 24px; }
+    .topic-mega-layout { grid-template-columns: minmax(150px, 23%) minmax(0, 1fr); }
+    .topic-mega-sidebar { padding: 22px 16px; }
+    .topic-mega-grid { padding: 16px; gap: 8px; }
+  }
+  @media (min-width: 641px) and (max-width: 800px) {
+    .topic-mega-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    :root { --secondary-header-height: 144px; }
+    .quicknav .topic-mega-panel {
+      left: 8px;
+      right: 8px;
+      max-height: 60vh;
+      max-height: 60dvh;
+      width: auto;
+    }
+    .topic-mega-layout { grid-template-columns: minmax(0, 1fr); }
+    .topic-mega-sidebar { padding: 16px; border-right: 0; border-bottom: 1px solid #e6e0d7; }
+    .topic-mega-kicker { margin-bottom: 6px; }
+    .topic-mega-heading { font-size: 18px; }
+    .topic-mega-summary { display: inline-block; margin: 6px 14px 0 0; font-size: 11px; }
+    .quicknav .topic-mega-panel .topic-mega-all { padding: 6px 0; font-size: 11px; }
+    .topic-mega-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px; gap: 8px; }
+    .quicknav .topic-mega-panel a.topic-card { padding: 12px 10px; gap: 6px; }
+    .topic-card-heading strong { font-size: 12px; }
+    .topic-card-samples { font-size: 10px; }
+    .library-filter { gap: 8px 12px; }
+    #filter-path { font-size: 18px; }
+    #filter-results { font-size: 11px; }
+    #filter-reset { padding: 8px 10px; font-size: 11px; }
+    #library-empty { margin: 20px 12px; padding: 24px 14px; }
+  }
+  @media (max-width: 360px) {
+    .topic-mega-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto !important; }
+    .topic-mega-panel *, #filter-reset { transition: none !important; animation: none !important; }
+  }
+}
+@media print {
+  .topic-mega-panel, .library-filter { display: none !important; }
+}
+
