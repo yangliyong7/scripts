@@ -79,6 +79,14 @@ def wrn(m):
 
 sp = os.path.join(root, "src/main/resources/data/sentence.txt")
 dh = os.path.join(root, "src/main/resources/static/dashboard.html")
+# 关键结构（PREPS/CATEGORIES）与 window.VOCAB 使用都在抽取出来的 js 里
+DH_JS = [dh] + [os.path.join(root, "src/main/resources/static/js", n)
+                for n in ("dashboard.js", "dashboard.vocab.js")]
+dhjs = ""
+for _f in DH_JS:
+    if os.path.isfile(_f):
+        with open(_f, encoding="utf-8", errors="ignore") as _h:
+            dhjs += _h.read()
 import urllib.request
 API = os.environ.get("VocabAPI", "http://127.0.0.1:8081/api/vocab/all")
 
@@ -131,8 +139,8 @@ if os.path.isfile(dh):
     with open(dh, encoding="utf-8", errors="ignore") as f:
         html = f.read()
 
-    # 必须从后端 /api/vocab/all 取数据
-    if re.search(r'/api/vocab/all', html):
+    # 必须从后端 /api/vocab/all 取数据（允许抽到 js/dashboard.vocab.js 里）
+    if re.search(r'/api/vocab/all', html) or re.search(r"['\"]/?api/vocab/all", dhjs):
         ok("dashboard.html 调用 /api/vocab/all 取数")
     else:
         bad("dashboard.html 未调用 /api/vocab/all，数据来源有问题")
@@ -144,7 +152,7 @@ if os.path.isfile(dh):
         ok("dashboard.html 不再引用 js/data.js")
 
     # 必须用 window.VOCAB
-    if "window.VOCAB" in html:
+    if "window.VOCAB" in dhjs:
         ok("dashboard.html 从 window.VOCAB 取数")
     else:
         bad("dashboard.html 未使用 window.VOCAB，数据来源有问题")
@@ -172,14 +180,14 @@ if os.path.isfile(dh):
         ("PREPS", "介词集合 PREPS"),
         ("CATEGORIES", "二级分类 CATEGORIES"),
     ]:
-        if kw in html:
+        if kw in dhjs:
             ok(f"dashboard.html 含 {label}")
         else:
             bad(f"dashboard.html 缺少 {label}（'{kw}'）")
 
     # 介词分组: 常见介词是否在 PREPS 集合里
     preps = ["about", "with", "for", "of", "in", "on", "to", "from", "by"]
-    found = [p for p in preps if re.search(r"'" + p + r"'", html)]
+    found = [p for p in preps if re.search(r"'" + p + r"'", dhjs)]
     if len(found) >= 6:
         ok(f"dashboard PREPS 命中介词 {len(found)}/{len(preps)}: {', '.join(found)}")
     else:
