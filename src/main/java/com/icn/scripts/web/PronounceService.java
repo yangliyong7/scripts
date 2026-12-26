@@ -22,11 +22,15 @@ import org.springframework.web.client.RestClientException;
  * 只是把 per-request 的读超时改成按上游各自的 factory 设置（有道 15s、Kokoro 90s）。
  *
  * <p>缓存由方法上的 {@link AudioCached} + {@code AudioCacheAspect} 负责（声明式），本类只写"怎么取音频"。
+ *
+ * @author yangliyong
  */
 @Service
 public class PronounceService {
 
-    private static final Logger log = LoggerFactory.getLogger(PronounceService.class);
+    private static final Logger LOG = LoggerFactory.getLogger(PronounceService.class);
+    /** 小于这个字节数的响应视为"空音频/错误体"（有道/ Kokoro 失败时给的很短）。 */
+    private static final int MIN_AUDIO_BYTES = 256;
 
     /** 有道的固定发音地址（不带签名，实测可用）。{audio}/{type} 由 RestClient 模板展开并自动编码。 */
     private static final String DICT_VOICE = "https://dict.youdao.com/dictvoice?audio={audio}&type={type}";
@@ -79,17 +83,19 @@ public class PronounceService {
 
     private byte[] fetchFromYoudao(String text, int type) {
         try {
+            // 非 2xx 会抛 RestClientResponseException
             byte[] body = youdaoClient.get()
                     .uri(DICT_VOICE, text, type)
-                    .retrieve()                                  // 非 2xx 抛 RestClientResponseException
+                    .retrieve()
                     .body(byte[].class);
-            if (body == null || body.length < 256) {
-                log.debug("pronounce empty/short for '{}' ({} bytes)", text, body == null ? 0 : body.length);
+            if (body == null || body.length < MIN_AUDIO_BYTES) {
+                LOG.debug("pronounce empty/short for '{}' ({} bytes)", text, body == null ? 0 : body.length);
                 return null;
             }
             return body;
-        } catch (RestClientException e) {                        // 含超时/IO/4xx-5xx，均视为失败(不缓存)
-            log.debug("pronounce fetch failed for '{}': {}", text, e.toString());
+        } catch (RestClientException e) {
+            // 含超时/IO/4xx-5xx，均视为失败（不缓存）
+            LOG.debug("pronounce fetch failed for '{}': {}", text, e.toString());
             return null;
         }
     }
@@ -101,13 +107,13 @@ public class PronounceService {
                     .uri(KOKORO, t, v, uk ? "uk" : "us", sp)
                     .retrieve()
                     .body(byte[].class);
-            if (body == null || body.length < 256) {
-                log.warn("tts upstream short/empty for '{}'", t.length() > 40 ? t.substring(0, 40) : t);
+            if (body == null || body.length < MIN_AUDIO_BYTES) {
+                LOG.warn("tts upstream short/empty for '{}'", t.length() > 40 ? t.substring(0, 40) : t);
                 return null;
             }
             return body;
         } catch (RestClientException e) {
-            log.warn("tts fetch failed: {}", e.toString());
+            LOG.warn("tts fetch failed: {}", e.toString());
             return null;
         }
     }

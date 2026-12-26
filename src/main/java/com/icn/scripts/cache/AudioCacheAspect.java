@@ -27,12 +27,14 @@ import org.springframework.stereotype.Component;
  * <p>缓存粒度：默认每个标注方法一份缓存(按方法签名)；显式同名 {@code name} 则多方法共用一份
  * (以首次注册的配置为准)。缓存值为 {@code byte[]}；原方法返回 {@code null}(上游失败)时
  * {@code cache.get(key, loader)} 不会写入，故失败不缓存、下次自动重试；同一 key 并发只放行一次 loader。
+ *
+ * @author yangliyong
  */
 @Aspect
 @Component
 public class AudioCacheAspect {
 
-    private static final Logger log = LoggerFactory.getLogger(AudioCacheAspect.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AudioCacheAspect.class);
 
     /** 缓存实例容器：cacheName -> 构建好的 Caffeine。 */
     private final Map<String, Cache<String, byte[]>> caches = new ConcurrentHashMap<>();
@@ -63,7 +65,9 @@ public class AudioCacheAspect {
     }
 
     private String cacheName(Method method, AudioCached ann) {
-        if (!ann.name().isEmpty()) return ann.name();
+        if (!ann.name().isEmpty()) {
+            return ann.name();
+        }
         return method.getDeclaringClass().getName() + '#' + method.getName() + '('
                 + Arrays.stream(method.getParameterTypes()).map(Class::getName)
                         .collect(Collectors.joining(",")) + ')';
@@ -73,7 +77,7 @@ public class AudioCacheAspect {
         String sig = configSig(ann);
         String prev = cacheConfigSig.putIfAbsent(name, sig);
         if (prev != null && !prev.equals(sig)) {
-            log.warn("@AudioCached name '{}' 已被另一种配置创建({})，本次方法配置({})被忽略——同名缓存请用相同配置",
+            LOG.warn("@AudioCached name '{}' 已被另一种配置创建({})，本次方法配置({})被忽略——同名缓存请用相同配置",
                     name, prev, sig);
         }
 
@@ -93,15 +97,24 @@ public class AudioCacheAspect {
 
         if (ann.expire() > 0) {
             switch (ann.eviction()) {
-                case LRU_EXPIRE -> b.expireAfterAccess(ann.expire(), ann.timeUnit());
-                case TTL_EXPIRE -> b.expireAfterWrite(ann.expire(), ann.timeUnit());
-                case TINY_LFU -> log.debug("@AudioCached '{}' eviction=TINY_LFU，expire={} 被忽略(不按时间过期)",
-                        name, ann.expire());
+                case LRU_EXPIRE:
+                    b.expireAfterAccess(ann.expire(), ann.timeUnit());
+                    break;
+                case TTL_EXPIRE:
+                    b.expireAfterWrite(ann.expire(), ann.timeUnit());
+                    break;
+                case TINY_LFU:
+                    LOG.debug("@AudioCached '{}' eviction=TINY_LFU，expire={} 被忽略(不按时间过期)",
+                            name, ann.expire());
+                    break;
+                default:
+                    LOG.debug("@AudioCached '{}' eviction={} 未知，忽略 expire", name, ann.eviction());
+                    break;
             }
         }
 
         Cache<String, byte[]> built = b.build();
-        log.debug("@AudioCached 构建缓存 name={} eviction={} expire={}{} maxWeight={} maxSize={}",
+        LOG.debug("@AudioCached 构建缓存 name={} eviction={} expire={}{} maxWeight={} maxSize={}",
                 name, ann.eviction(), ann.expire(),
                 ann.expire() > 0 ? ann.timeUnit() : "", ann.maxWeight(), ann.maxSize());
         return built;

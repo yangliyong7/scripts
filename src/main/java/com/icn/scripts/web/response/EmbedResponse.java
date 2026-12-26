@@ -7,6 +7,8 @@ import lombok.NoArgsConstructor;
 
 /**
  * Response body for {@code POST /embed}: the L2-normalized sentence vector and its dimension.
+ *
+ * @author yangliyong
  */
 @Data
 @Builder

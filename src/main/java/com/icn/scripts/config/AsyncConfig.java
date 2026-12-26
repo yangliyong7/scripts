@@ -25,12 +25,14 @@ import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
  *       core 1 / max 2 / 队列 8，拒绝策略走 CallerRuns 会拖住请求线程，所以这里用 AbortPolicy
  *       让 @Async 直接抛出（调用方 catch 后记日志即可），避免把 Tomcat 线程拖死。</li>
  * </ul>
+ *
+ * @author yangliyong
  */
 @Configuration
 @EnableAsync
 public class AsyncConfig implements AsyncConfigurer {
 
-    private static final Logger log = LoggerFactory.getLogger(AsyncConfig.class);
+    private static final Logger LOG = LoggerFactory.getLogger(AsyncConfig.class);
 
     public static final String DEFAULT_EXECUTOR = "applicationTaskExecutor";
     public static final String HEAVY_EXECUTOR = "heavyTaskExecutor";
@@ -80,7 +82,7 @@ public class AsyncConfig implements AsyncConfigurer {
         return new SimpleAsyncUncaughtExceptionHandler() {
             @Override
             public void handleUncaughtException(Throwable ex, java.lang.reflect.Method method, Object... params) {
-                log.error("async task failed: {}#{} - {}", method.getDeclaringClass().getSimpleName(),
+                LOG.error("async task failed: {}#{} - {}", method.getDeclaringClass().getSimpleName(),
                         method.getName(), ex.toString(), ex);
             }
         };

@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 /**
  * Response body for {@code POST /asr/live}: the id of a running backend decode stream.
  * The browser then subscribes to {@code GET /asr/live/{id}} (Server-Sent Events) for subtitles.
+ *
+ * @author yangliyong
  */
 @Data
 @Builder

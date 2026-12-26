@@ -3,6 +3,8 @@ package com.icn.scripts.vocab;
 /**
  * 后台管理列表的返回行。与 {@link VocabWord} 相比额外暴露 {@code id}（前台 /api/vocab/all 出于
  * 兼容不暴露 id，但后台改删必须凭 id 定位行）与 {@code disabled} 停用标记。
+ *
+ * @author yangliyong
  */
 public class VocabAdminRow {
 

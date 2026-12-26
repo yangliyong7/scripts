@@ -22,12 +22,15 @@ import org.springframework.stereotype.Service;
  *
  * <p>线程从 {@link AsyncConfig#HEAVY_EXECUTOR} 重任务池里拿（core 1 / max 2 / 队列 8），
  * 不再自己 {@code new Thread}。
+ *
+ * @author yangliyong
  */
 @Service
 public class VectorRebuildService {
 
-    private static final Logger log = LoggerFactory.getLogger(VectorRebuildService.class);
-    private static final long TIMEOUT_SECONDS = 900;   // gen_vectors 正常 ~190s，给 15 分钟兜底
+    private static final Logger LOG = LoggerFactory.getLogger(VectorRebuildService.class);
+    /** gen_vectors 正常 ~190s，给 15 分钟兜底。 */
+    private static final long TIMEOUT_SECONDS = 900;
 
     /** 同一个时刻只允许一个重算在跑：连点新增不应起两个 node 进程互相覆盖 vectors.js。 */
     private static final AtomicBoolean RUNNING = new AtomicBoolean(false);
@@ -41,7 +44,7 @@ public class VectorRebuildService {
     @Async(AsyncConfig.HEAVY_EXECUTOR)
     public void rebuildAsync() {
         if (!RUNNING.compareAndSet(false, true)) {
-            log.info("vectors rebuild already running; this add-event is coalesced (next add will trigger again)");
+            LOG.info("vectors rebuild already running; this add-event is coalesced (next add will trigger again)");
             return;
         }
         long t0 = System.currentTimeMillis();
@@ -50,7 +53,7 @@ public class VectorRebuildService {
             Path script = root.resolve("tools/vocab/gen_vectors.js");
             Path nodeModules = root.resolve("tools/vocab/node_modules");
             if (!Files.isRegularFile(script) || !Files.isDirectory(nodeModules)) {
-                log.warn("vectors rebuild skipped: {} or node_modules not found", script);
+                LOG.warn("vectors rebuild skipped: {} or node_modules not found", script);
                 return;
             }
             // transformers 会顺带 require sharp，其 libvips 需要显式 LD_LIBRARY_PATH
@@ -72,25 +75,27 @@ public class VectorRebuildService {
             try (BufferedReader r = new BufferedReader(new InputStreamReader(p.getInputStream()))) {
                 String line;
                 while ((line = r.readLine()) != null) {
-                    if (out.length() < 4000) out.append(line).append('\n');
+                    if (out.length() < 4000) {
+                        out.append(line).append('\n');
+                    }
                 }
             }
             boolean finished = p.waitFor(TIMEOUT_SECONDS, java.util.concurrent.TimeUnit.SECONDS);
             if (!finished) {
                 p.destroyForcibly();
-                log.warn("vectors rebuild TIMEOUT after {}s, killed; output so far: {}", TIMEOUT_SECONDS,
+                LOG.warn("vectors rebuild TIMEOUT after {}s, killed; output so far: {}", TIMEOUT_SECONDS,
                         tail(out.toString()));
                 return;
             }
             int code = p.exitValue();
             long ms = System.currentTimeMillis() - t0;
             if (code == 0) {
-                log.info("vectors rebuild OK in {} ms: {}", ms, tail(out.toString()));
+                LOG.info("vectors rebuild OK in {} ms: {}", ms, tail(out.toString()));
             } else {
-                log.warn("vectors rebuild failed (exit {}, {} ms): {}", code, ms, tail(out.toString()));
+                LOG.warn("vectors rebuild failed (exit {}, {} ms): {}", code, ms, tail(out.toString()));
             }
         } catch (Exception ex) {
-            log.warn("vectors rebuild error: {}", ex.toString(), ex);
+            LOG.warn("vectors rebuild error: {}", ex.toString(), ex);
         } finally {
             RUNNING.set(false);
         }

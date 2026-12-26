@@ -6,7 +6,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Response body for {@code GET /api/vocab/stats}. */
+/** Response body for {@code GET /api/vocab/stats}.
+ *
+ * @author yangliyong
+ */
 @Data
 @Builder
 @NoArgsConstructor

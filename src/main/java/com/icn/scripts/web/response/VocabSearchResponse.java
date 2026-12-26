@@ -7,7 +7,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Response body for {@code GET /api/vocab/search?id=}: {@code {count, items}}. */
+/** Response body for {@code GET /api/vocab/search?id=}: {@code {count, items}}.
+ *
+ * @author yangliyong
+ */
 @Data
 @Builder
 @NoArgsConstructor

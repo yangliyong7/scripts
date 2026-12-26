@@ -17,11 +17,13 @@ import org.springframework.web.bind.annotation.RestController;
  * ({"vector":[...384 floats...],"dim":384}). The browser does the cosine ranking itself against
  * its precomputed vectors.js, so only the query needs to be embedded here (one vector per request).
  * Errors return an {@link ErrorResponse} with the appropriate HTTP status.
+ *
+ * @author yangliyong
  */
 @RestController
 public class EmbedController {
 
-    private static final Logger log = LoggerFactory.getLogger(EmbedController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(EmbedController.class);
 
     private final EmbeddingService embedding;
 
@@ -44,7 +46,7 @@ public class EmbedController {
         if (vector == null) {
             return ResponseEntity.status(500).body(ErrorResponse.builder().error("embed failed").build());
         }
-        log.info("embed '{}' -> dim {} ({} ms)",
+        LOG.info("embed '{}' -> dim {} ({} ms)",
                 text.length() > 40 ? text.substring(0, 40) + "…" : text,
                 vector.length, System.currentTimeMillis() - t0);
         return ResponseEntity.ok(EmbedResponse.builder().vector(vector).dim(vector.length).build());

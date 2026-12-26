@@ -11,6 +11,8 @@ import lombok.NoArgsConstructor;
  * Serialized as {@code {"done":[{"startMs":..,"endMs":..,"text":".."}], "partial":".."}}:
  * "done" carries newly-stable segments to commit as final caption lines, "partial" is the
  * still-in-progress tail to render as a tentative line.
+ *
+ * @author yangliyong
  */
 @Data
 @Builder

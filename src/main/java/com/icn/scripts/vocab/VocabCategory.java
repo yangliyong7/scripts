@@ -17,6 +17,8 @@ import java.util.List;
  *
  * <p>注意：{@code count} 不落库（{@code exist=false}），由 {@code /api/vocab/cats}
  * 端点按 vocab_word 实时聚合填充，保证与实际词条数一致。
+ *
+ * @author yangliyong
  */
 @Data
 @TableName("vocab_category")

@@ -25,17 +25,24 @@ import org.springframework.web.client.RestClient;
  * (1) 不自动跟随重定向——底层 JDK client 设 {@code Redirect.NEVER}，把 3xx 交回我们自己数跳数、解析
  * {@code Location}；(2) 原样把上游 4xx/5xx 状态透传给前端；(3) 读上游 {@code Content-Type} 再回写。
  * 传入的是 {@link URI} 对象而非模板串，避免把被代理 URL 当模板二次编码（URL 里可能有 {}、%、已编码字符）。
+ *
+ * @author yangliyong
  */
 @RestController
 public class ProxyController {
+
+    /** 只代理 http(s)，其它 scheme（file:、jar: 等）一律拒绝。 */
+    private static final String SCHEME_HTTP = "http";
+    private static final String SCHEME_HTTPS = "https";
 
     private final AppProperties props;
     private final RestClient restClient;
 
     public ProxyController(AppProperties props) {
         this.props = props;
+        // 自己手动跟随、限跳数（3xx 交回本类按 maxRedirects 计数）
         HttpClient http = HttpClient.newBuilder()
-                .followRedirects(HttpClient.Redirect.NEVER)   // 自己手动跟随、限跳数
+                .followRedirects(HttpClient.Redirect.NEVER)
                 .connectTimeout(Duration.ofMillis(props.getProxy().getConnectTimeoutMs()))
                 .build();
         JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(http);
@@ -48,7 +55,7 @@ public class ProxyController {
     }
 
     /** 单跳上游响应里我们要用到的部分（exchange 回调内读完即关流）。 */
-    private record Upstream(int status, String location, String contentType, byte[] body) {}
+    private record UpstreamResponse(int status, String location, String contentType, byte[] body) {}
 
     @GetMapping("/proxy")
     public ResponseEntity<byte[]> proxy(@RequestParam(value = "url", required = false) String url) {
@@ -71,15 +78,15 @@ public class ProxyController {
                     return new ResponseEntity<>("bad url".getBytes(), cors, HttpStatus.BAD_REQUEST);
                 }
                 String scheme = uri.getScheme();
-                if (scheme == null || !(scheme.equals("http") || scheme.equals("https"))) {
+                if (!SCHEME_HTTP.equals(scheme) && !SCHEME_HTTPS.equals(scheme)) {
                     return new ResponseEntity<>("only http(s) allowed".getBytes(), cors, HttpStatus.BAD_REQUEST);
                 }
 
-                Upstream up = restClient.get()
+                UpstreamResponse up = restClient.get()
                         .uri(uri)
                         .exchange((request, response) -> {
                             HttpHeaders h = response.getHeaders();
-                            return new Upstream(
+                            return new UpstreamResponse(
                                     response.getStatusCode().value(),
                                     h.getFirst(HttpHeaders.LOCATION),
                                     h.getFirst(HttpHeaders.CONTENT_TYPE),

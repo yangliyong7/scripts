@@ -8,6 +8,9 @@ import org.springframework.web.socket.config.annotation.WebSocketConfigurer;
 import org.springframework.web.socket.config.annotation.WebSocketHandlerRegistry;
 import org.springframework.web.socket.server.standard.ServletServerContainerFactoryBean;
 
+/**
+ * @author yangliyong
+ */
 @Configuration
 @EnableWebSocket
 public class WebSocketConfig implements WebSocketConfigurer {
@@ -23,7 +26,11 @@ public class WebSocketConfig implements WebSocketConfigurer {
         registry.addHandler(asrHandler, "/asr").setAllowedOriginPatterns("*");
     }
 
-    // Browser sends ~256KB per 4s chunk; give headroom so each chunk arrives as one message.
+    /**
+     * 浏览器每次约 256KB / 4s 的音块；把缓冲区放大，保证每个音块作为一条消息完整到达。
+     *
+     * @return WebSocket 容器配置
+     */
     @Bean
     public ServletServerContainerFactoryBean createWebSocketContainer() {
         ServletServerContainerFactoryBean container = new ServletServerContainerFactoryBean();

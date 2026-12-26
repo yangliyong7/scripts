@@ -14,6 +14,8 @@ import jakarta.validation.constraints.Positive;
  * <p>校验约束显式挂在 {@link Create} 与 {@link Update} 两个分组上（而非默认分组），
  * 因为 controller 用 {@code @Validated(分组)} 触发校验，默认分组的约束不会被执行。
  * word 非空、catId/subId 必须为正整数（挡 null/0/负数，杜绝用 0 或空串变相清空分类）。
+ *
+ * @author yangliyong
  */
 public class VocabWordForm {
 

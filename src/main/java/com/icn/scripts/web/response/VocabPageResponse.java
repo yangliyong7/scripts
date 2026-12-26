@@ -7,7 +7,10 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-/** Response body for the paged/queries vocab endpoints: {@code {total, offset, limit, items}}. */
+/** Response body for the paged/queries vocab endpoints: {@code {total, offset, limit, items}}.
+ *
+ * @author yangliyong
+ */
 @Data
 @Builder
 @NoArgsConstructor

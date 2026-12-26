@@ -15,11 +15,16 @@ import java.util.Map;
  *
  * <p>替代原先「把 8000 词条打进 data.js 再整包下发」的做法：MySQL 词库为唯一数据源，
  * 现在浏览器按需从这里取数据（分页、按分类、按词查），不再依赖打包的 data.js。
+ *
+ * @author yangliyong
  */
 @Service
 public class VocabService {
 
-    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(VocabService.class);
+    private static final org.slf4j.Logger LOG = org.slf4j.LoggerFactory.getLogger(VocabService.class);
+    /** 后台列表的 state 取值。 */
+    private static final String STATE_ACTIVE = "active";
+    private static final String STATE_DISABLED = "disabled";
 
     private final VocabWordMapper mapper;
     private final VocabCategoryMapper categoryMapper;
@@ -199,9 +204,9 @@ public class VocabService {
 
     private LambdaQueryWrapper<VocabWord> baseAdminQuery(String q, String state) {
         LambdaQueryWrapper<VocabWord> w = new LambdaQueryWrapper<>();
-        if ("active".equals(state)) {
+        if (STATE_ACTIVE.equals(state)) {
             w.eq(VocabWord::getDisabled, 0);
-        } else if ("disabled".equals(state)) {
+        } else if (STATE_DISABLED.equals(state)) {
             w.eq(VocabWord::getDisabled, 1);
         }
         if (q != null && !q.isBlank()) {

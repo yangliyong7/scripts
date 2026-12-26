@@ -10,6 +10,8 @@ import lombok.Data;
 /**
  * 词汇表实体，对应 MySQL {@code vocabulary.vocab_word}。
  * 字段顺序/命名沿用旧 data.js 的 window.VOCAB（Java 驼峰，MySQL 下划线），保持前端兼容。
+ *
+ * @author yangliyong
  */
 @Data
 @TableName("vocab_word")

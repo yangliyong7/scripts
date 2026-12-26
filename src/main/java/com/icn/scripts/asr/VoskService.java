@@ -1,12 +1,15 @@
 package com.icn.scripts.asr;
 
 import com.icn.scripts.config.AppProperties;
+import com.icn.scripts.config.AsyncConfig;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.task.TaskExecutor;
 import org.springframework.stereotype.Service;
 import org.vosk.Model;
 import org.vosk.Recognizer;
@@ -19,19 +22,25 @@ import org.vosk.Recognizer;
  * Vosk is an online/streaming recognizer: you feed PCM continuously and it emits cheap incremental
  * partials plus a final result on detected endpoints. That is exactly what live subtitles need and
  * what whisper's per-window autoregressive decode cannot do fast enough on CPU.
+ *
+ * @author yangliyong
  */
 @Service
 public class VoskService {
 
-    private static final Logger log = LoggerFactory.getLogger(VoskService.class);
+    private static final Logger LOG = LoggerFactory.getLogger(VoskService.class);
 
     private final AppProperties props;
+    /** 预热用默认异步池（AsyncConfig.applicationTaskExecutor），不再裸 new Thread。 */
+    private final TaskExecutor warmExecutor;
     private volatile Model model;
     private volatile boolean ready;
     private volatile String initError;
 
-    public VoskService(AppProperties props) {
+    public VoskService(AppProperties props,
+                       @Qualifier(AsyncConfig.DEFAULT_EXECUTOR) TaskExecutor warmExecutor) {
         this.props = props;
+        this.warmExecutor = warmExecutor;
     }
 
     /**
@@ -43,39 +52,47 @@ public class VoskService {
      */
     @jakarta.annotation.PostConstruct
     public void warm() {
-        if (!props.getAsr().isEnabled()) return;
-        Thread t = new Thread(this::ensureReady, "vosk-warm");
-        t.setDaemon(true);
-        t.start();
-        log.info("vosk warm-up scheduled (model={})", props.getAsr().getVoskModelPath());
+        if (!props.getAsr().isEnabled()) {
+            return;
+        }
+        warmExecutor.execute(this::ensureReady);
+        LOG.info("vosk warm-up scheduled (model={})", props.getAsr().getVoskModelPath());
     }
 
     private Path resolveModel() {
         Path p = Paths.get(props.getAsr().getVoskModelPath());
-        if (p.isAbsolute()) return p;
+        if (p.isAbsolute()) {
+            return p;
+        }
         return Paths.get(props.getContentRoot()).toAbsolutePath().normalize().resolve(p);
     }
 
     /** Lazily load the Vosk model directory. Safe to call repeatedly. */
     public synchronized boolean ensureReady() {
-        if (ready) return true;
-        if (initError != null) return false;
-        if (!props.getAsr().isEnabled()) return false;
+        if (ready) {
+            return true;
+        }
+        if (initError != null) {
+            return false;
+        }
+        if (!props.getAsr().isEnabled()) {
+            return false;
+        }
         try {
             Path dir = resolveModel();
             if (!Files.isDirectory(dir)) {
                 initError = "vosk model not found: " + dir;
-                log.error(initError);
+                LOG.error(initError);
                 return false;
             }
             long t0 = System.currentTimeMillis();
             model = new Model(dir.toString());
             ready = true;
-            log.info("vosk model ready in {} ms ({})", System.currentTimeMillis() - t0, dir);
+            LOG.info("vosk model ready in {} ms ({})", System.currentTimeMillis() - t0, dir);
             return true;
         } catch (Throwable e) {
             initError = "vosk init failed: " + e.getMessage();
-            log.error(initError, e);
+            LOG.error(initError, e);
             return false;
         }
     }

@@ -6,7 +6,10 @@ import com.icn.scripts.web.response.ErrorResponse;
 import com.icn.scripts.web.response.LiveAsrStartResponse;
 import java.io.IOException;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,22 +29,40 @@ import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
  *
  * The browser only sends the stream URL; ffmpeg + Vosk do the work server-side, so this also
  * works on iOS Safari where the in-browser Web Audio capture cannot read an &lt;audio&gt; stream.
+ *
+ * @author yangliyong
  */
 @RestController
 public class AsrLiveController {
 
-    private static final Logger log = LoggerFactory.getLogger(AsrLiveController.class);
-    private static final long SSE_TIMEOUT_MS = 0L;   // no timeout; the client closes the connection
+    private static final Logger LOG = LoggerFactory.getLogger(AsrLiveController.class);
+    /** 不做超时：SSE 由客户端关闭连接结束。 */
+    private static final long SSE_TIMEOUT_MS = 0L;
+    /** SSE 推送线程池参数：每路字幕一个常驻轮询线程，按需伸缩。 */
+    private static final int PUMP_CORE = 2;
+    private static final int PUMP_MAX = 32;
+    private static final long PUMP_KEEP_ALIVE_SECONDS = 60L;
+    /** 轮询等待毫秒数（没有新字幕时阻塞这么久再看一次）。 */
+    private static final long POLL_WAIT_MS = 1000L;
+    /** 只允许 http(s) 的音频流 URL。 */
+    private static final String SCHEME_HTTP = "http://";
+    private static final String SCHEME_HTTPS = "https://";
 
     private final LiveStreamService live;
-    private final ExecutorService pumps = Executors.newCachedThreadPool(r -> {
-        Thread t = new Thread(r, "sse-pump");
-        t.setDaemon(true);
-        return t;
-    });
+    private final ExecutorService pumps;
+
+    private static ThreadFactory daemonFactory(String name) {
+        return r -> {
+            Thread t = new Thread(r, name);
+            t.setDaemon(true);
+            return t;
+        };
+    }
 
     public AsrLiveController(LiveStreamService live) {
         this.live = live;
+        this.pumps = new ThreadPoolExecutor(PUMP_CORE, PUMP_MAX, PUMP_KEEP_ALIVE_SECONDS,
+                TimeUnit.SECONDS, new LinkedBlockingQueue<>(), daemonFactory("sse-pump"));
     }
 
     @PostMapping("/asr/live")
@@ -50,7 +71,7 @@ public class AsrLiveController {
         if (url == null || url.isBlank()) {
             return ResponseEntity.badRequest().body(ErrorResponse.builder().error("missing 'url'").build());
         }
-        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+        if (!url.startsWith(SCHEME_HTTP) && !url.startsWith(SCHEME_HTTPS)) {
             return ResponseEntity.badRequest().body(ErrorResponse.builder().error("only http(s) urls").build());
         }
         try {
@@ -58,7 +79,7 @@ public class AsrLiveController {
             return ResponseEntity.ok(LiveAsrStartResponse.builder()
                     .streamId(st.getId()).url(st.getUrl()).build());
         } catch (Exception e) {
-            log.warn("live start failed: {}", e.getMessage());
+            LOG.warn("live start failed: {}", e.getMessage());
             return ResponseEntity.status(503)
                     .body(ErrorResponse.builder().error("subtitle service unavailable").build());
         }
@@ -85,7 +106,7 @@ public class AsrLiveController {
         pumps.submit(() -> {
             try {
                 while (!stopped.get()) {
-                    LiveStreamService.PollResult r = sub.poll(1000);
+                    LiveStreamService.PollResultDto r = sub.poll(POLL_WAIT_MS);
                     if (r.error() != null) {
                         emitter.send(SseEmitter.event().data(
                                 ErrorResponse.builder().error(r.error().error()).build(),
@@ -101,11 +122,13 @@ public class AsrLiveController {
                         emitter.send(SseEmitter.event().comment("keep-alive"));
                     }
                     LiveStreamService.LiveStream st = live.get(id);
-                    if (st == null || st.isClosed()) break;
+                    if (st == null || st.isClosed()) {
+                        break;
+                    }
                 }
                 emitter.complete();
             } catch (IOException | IllegalStateException e) {
-                log.debug("sse {} closed: {}", id, e.getMessage());
+                LOG.debug("sse {} closed: {}", id, e.getMessage());
                 emitter.complete();
             } finally {
                 cleanup.run();

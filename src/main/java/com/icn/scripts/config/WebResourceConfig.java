@@ -9,9 +9,14 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
  * All web pages and assets live on the classpath under src/main/resources/static,
  * which Spring Boot serves from "/" by default (Spring Boot forwards "/" to
  * static/index.html). Only the /sentence.txt alias remains here.
+ *
+ * @author yangliyong
  */
 @Configuration
 public class WebResourceConfig implements WebMvcConfigurer {
+
+    /** 默认首页（与 AppProperties.indexRedirect 的默认值一致）。 */
+    private static final String DEFAULT_INDEX = "/index.html";
 
     private final AppProperties props;
 
@@ -31,7 +36,7 @@ public class WebResourceConfig implements WebMvcConfigurer {
     public void addViewControllers(ViewControllerRegistry registry) {
         // Root "/" is served by static/index.html (Spring Boot's welcome page).
         String target = props.getIndexRedirect();
-        if (target != null && !target.isBlank() && !"/index.html".equals(target)) {
+        if (target != null && !target.isBlank() && !DEFAULT_INDEX.equals(target)) {
             registry.addRedirectViewController("/", target);
         }
     }

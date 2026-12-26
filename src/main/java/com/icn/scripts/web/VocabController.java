@@ -42,6 +42,8 @@ import org.springframework.web.bind.annotation.*;
  * PUT    /api/vocab/admin/{id}         修改核心字段
  * POST   /api/vocab/admin/{id}/disabled 软删除/恢复（?disabled=true|false），不物理删行以保向量下标对齐
  * </pre>
+ *
+ * @author yangliyong
  */
 @RestController
 @RequestMapping("/api/vocab")
@@ -126,7 +128,9 @@ public class VocabController {
                                        @RequestParam(defaultValue = "0") int offset,
                                        @RequestParam(defaultValue = "50") int limit) {
         ResponseEntity<?> denied = guard(token);
-        if (denied != null) return denied;
+        if (denied != null) {
+            return denied;
+        }
         VocabAdminPage page = service.listAdmin(q, state, offset, limit);
         return ResponseEntity.ok(page);
     }
@@ -134,7 +138,9 @@ public class VocabController {
     @GetMapping("/admin/cats")
     public ResponseEntity<?> adminCats(@RequestHeader(value = "X-Admin-Token", required = false) String token) {
         ResponseEntity<?> denied = guard(token);
-        if (denied != null) return denied;
+        if (denied != null) {
+            return denied;
+        }
         List<AdminCat> cats = service.adminCats();
         return ResponseEntity.ok(cats);
     }
@@ -143,7 +149,9 @@ public class VocabController {
     public ResponseEntity<?> adminCreate(@RequestHeader(value = "X-Admin-Token", required = false) String token,
                                          @Validated(Create.class) @RequestBody VocabWordForm form) {
         ResponseEntity<?> denied = guard(token);
-        if (denied != null) return denied;
+        if (denied != null) {
+            return denied;
+        }
         try {
             return ResponseEntity.ok(service.create(form));
         } catch (IllegalArgumentException e) {
@@ -156,7 +164,9 @@ public class VocabController {
                                          @PathVariable long id,
                                          @Validated(Update.class) @RequestBody VocabWordForm form) {
         ResponseEntity<?> denied = guard(token);
-        if (denied != null) return denied;
+        if (denied != null) {
+            return denied;
+        }
         try {
             return ResponseEntity.ok(service.update(id, form));
         } catch (IllegalArgumentException e) {
@@ -169,7 +179,9 @@ public class VocabController {
                                               @PathVariable long id,
                                               @RequestParam(defaultValue = "true") boolean disabled) {
         ResponseEntity<?> denied = guard(token);
-        if (denied != null) return denied;
+        if (denied != null) {
+            return denied;
+        }
         try {
             service.setDisabled(id, disabled);
             VocabAdminRow row = service.adminGet(id);

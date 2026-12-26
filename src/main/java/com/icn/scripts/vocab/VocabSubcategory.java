@@ -15,6 +15,8 @@ import lombok.Data;
  *
  * <p>{@code count} 不落库（{@code exist=false}），由 {@code /api/vocab/cats} 端点
  * 按 vocab_word（cat+sub）实时聚合填充。
+ *
+ * @author yangliyong
  */
 @Data
 @TableName("vocab_subcategory")

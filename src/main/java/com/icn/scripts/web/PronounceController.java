@@ -25,6 +25,8 @@ import org.springframework.web.bind.annotation.RestController;
  *
  * 取音频与缓存都在 {@link PronounceService}（其方法用 {@code @AudioCached} 声明式套 Caffeine，
  * 见 {@code com.icn.scripts.cache}）；本类只负责校验参数、把 byte[]/null 映射成 HTTP 响应。
+ *
+ * @author yangliyong
  */
 @RestController
 public class PronounceController {
@@ -34,6 +36,15 @@ public class PronounceController {
 
     /** 整句合成允许的最大文本长度。 */
     private static final int MAX_TTS_LEN = 400;
+
+    /** 单词里不允许出现的字符（路径分隔符、换行）。 */
+    private static final String SLASH = "/";
+    private static final char NEWLINE = '\n';
+    /** 英音 accent 的几种写法（前端可能传 uk / en-gb / en_gb / gb）。 */
+    private static final String ACCENT_UK = "uk";
+    private static final String ACCENT_GB = "gb";
+    private static final String ACCENT_EN_GB = "en-gb";
+    private static final String ACCENT_EN_GB_UNDERSCORE = "en_gb";
 
     private final PronounceService pronounceService;
 
@@ -46,7 +57,7 @@ public class PronounceController {
     public ResponseEntity<?> pronounce(@PathVariable String word,
                                        @RequestParam(value = "type", defaultValue = "2") int type) {
         String w = word == null ? "" : word.trim();
-        if (w.isEmpty() || w.length() > MAX_LEN || w.contains("/") || w.indexOf('\n') >= 0) {
+        if (w.isEmpty() || w.length() > MAX_LEN || w.contains(SLASH) || w.indexOf(NEWLINE) >= 0) {
             return ResponseEntity.badRequest()
                     .contentType(MediaType.APPLICATION_JSON)
                     .body("{\"error\":\"bad word\"}");
@@ -69,15 +80,18 @@ public class PronounceController {
                                  @RequestParam(value = "voice", defaultValue = "") String voice,
                                  @RequestParam(value = "speed", defaultValue = "1.0") String speed) {
         String t = text == null ? "" : text.trim();
-        if (t.isEmpty() || t.indexOf('\n') >= 0) {
+        if (t.isEmpty() || t.indexOf(NEWLINE) >= 0) {
             return ResponseEntity.badRequest()
                     .contentType(MediaType.APPLICATION_JSON)
                     .body("{\"error\":\"bad text\"}");
         }
-        if (t.length() > MAX_TTS_LEN) t = t.substring(0, MAX_TTS_LEN);
+        if (t.length() > MAX_TTS_LEN) {
+            t = t.substring(0, MAX_TTS_LEN);
+        }
         // accent=us(默认)/uk；显式 voice 可覆盖（bf_*/bm_* 自动英音音素化）
         String acc = accent == null ? "us" : accent.trim().toLowerCase();
-        boolean uk = acc.equals("uk") || acc.equals("en-gb") || acc.equals("en_gb") || acc.equals("gb");
+        boolean uk = ACCENT_UK.equals(acc) || ACCENT_EN_GB.equals(acc)
+                || ACCENT_EN_GB_UNDERSCORE.equals(acc) || ACCENT_GB.equals(acc);
         String v = voice == null || voice.isBlank()
                 ? (uk ? "bf_emma" : "af_heart")
                 : voice.replaceAll("[^A-Za-z0-9_]", "");

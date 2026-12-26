@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 /**
  * One committed (stable) subtitle segment sent over the live ASR WebSocket.
  * Serialized as {@code {"startMs":..,"endMs":..,"text":".."}}.
+ *
+ * @author yangliyong
  */
 @Data
 @Builder

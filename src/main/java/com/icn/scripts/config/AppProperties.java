@@ -7,6 +7,8 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
  * content-root: filesystem location used for the backend ASR/embedding model files (models/...).
  * All static web pages and assets are served from the classpath (src/main/resources/static).
  * index-redirect: target URL for "/".
+ *
+ * @author yangliyong
  */
 @ConfigurationProperties(prefix = "app")
 public class AppProperties {

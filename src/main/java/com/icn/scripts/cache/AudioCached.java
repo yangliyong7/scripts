@@ -27,6 +27,8 @@ import java.util.concurrent.TimeUnit;
  *              timeUnit = TimeUnit.DAYS, maxWeight = 128 * 1024 * 1024)
  * public byte[] tts(String text, String voice, String speed, boolean uk) { ... }
  * }</pre>
+ *
+ * @author yangliyong
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
@@ -70,7 +72,10 @@ public @interface AudioCached {
      */
     long maxSize() default 0L;
 
-    /** 音频缓存淘汰算法，映射到 Caffeine 的三条正交开关(容量 + 时间)。 */
+    /** 音频缓存淘汰算法，映射到 Caffeine 的三条正交开关(容量 + 时间)。
+ *
+ * @author yangliyong
+ */
     enum Eviction {
         /** Caffeine 原生：纯按容量/权重走 Window-TinyLFU(近似 LFU)，不看时间。适合内容不变的音频。 */
         TINY_LFU,
