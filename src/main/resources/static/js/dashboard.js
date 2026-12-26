@@ -1638,7 +1638,10 @@ function liveDiagShow(info){
       if(host && host.parentNode){ host.parentNode.insertBefore(box, host.nextSibling); } else { document.body.appendChild(box); }
     }
     box.style.display='';
-    box.textContent='诊断：'+info.stage+' 失败 · 耗时 '+(info.ms||0)+'ms · '+(info.err||'')+(info.url?(' · 频道 '+info.url):'');
+    var okStage=/成功/.test(String(info.stage||''));
+    box.textContent=okStage
+      ? ('诊断：'+info.stage+(info.err?(' · '+info.err):'')+(info.url?(' · 频道 '+info.url):''))
+      : ('诊断：'+info.stage+' 失败 · 耗时 '+(info.ms||0)+'ms · '+(info.err||'')+(info.url?(' · 频道 '+info.url):''));
   }catch(e){}
 }
 function liveDiagClear(){ var b=document.getElementById('liveDiag'); if(b){ b.style.display='none'; b.textContent=''; } }
@@ -1655,9 +1658,21 @@ function liveStartBackend(){
   return fetch('/asr/live',{
     method:'POST', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({url:url})
-  }).then(function(r){ return r.json().then(function(j){ if(!r.ok) throw new Error(j&&j.error?j.error:('http '+r.status)); return j; }); })
+  }).then(function(r){
+    // 不用 r.json()：老 Safari/微信内核在响应体为空或非 JSON 时抛
+    // "The string did not match the expected pattern."（我们只需要 streamId）
+    return r.text().then(function(txt){
+      var j=null;
+      try{ j=txt?JSON.parse(txt):null; }catch(e){ j=null; }
+      if(!r.ok || !j || !j.streamId){
+        throw new Error('http '+r.status+(j&&j.error?(' '+j.error):(txt?(' '+String(txt).slice(0,30)):' 空响应')));
+      }
+      return j;
+    });
+  })
   .then(function(j){
     LS.id=j.streamId; LS.url=url;
+    liveDiagShow({stage:'POST /asr/live 成功，正在打开 SSE ('+(Date.now()-t0)+'ms)', err:'', ms:Date.now()-t0, url:url});
     var es=new EventSource('/asr/live/'+encodeURIComponent(j.streamId));
     LS.es=es;
     es.onopen=function(){ liveAsrStatus('字幕已开启 ✓','#16a34a'); liveDiagClear(); };
@@ -1680,7 +1695,7 @@ function liveStartBackend(){
     if(e&&e.message) _why=String(e.message).slice(0,40);
     else if(ms<800) _why='请求被拦 '+ms+'ms';
     liveAsrStatus('字幕服务启动失败'+( _why?'（'+_why+'）':'')+'，请稍后重试或换台','#b91c1c');
-    liveDiagShow({stage:'POST /asr/live', err:(e&&e.message)||'unknown', ms:ms, url:url, ua:(navigator&&navigator.userAgent||'').slice(0,60)});
+    liveDiagShow({stage:'POST /asr/live', err:(e&&e.message)||'unknown', ms:ms, url:url, ua:(navigator&&navigator.userAgent||'').slice(0,80)});
     throw e;
   });
 }
