@@ -767,6 +767,7 @@ concierge: The hotel concierge helped us book a table at a popular restaurant.
 conclude: Researchers concluded that air pollution significantly affects children's health.
 concoct: The chef concocted a new sauce from locally foraged herbs.
 concomitant: Rising temperatures are often concomitant with changes in rainfall patterns.
+concubine: In imperial China, a concubine held a lower legal status than the emperor's principal wife, though her sons could still inherit the throne.
 concur: I concur with the experts that stricter environmental regulations are necessary
 concurrent: The rise in unemployment was concurrent with a sharp decline in economic growth.
 concussion: The football player suffered a concussion after colliding with another player.
