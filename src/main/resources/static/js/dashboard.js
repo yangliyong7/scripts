@@ -782,9 +782,8 @@ function renderSynBlock(word, box){
   var mb=box.querySelector('.syn-more');
   if(mb){ mb.addEventListener('click', function(){ mb.remove(); synSemanticInto(word, box.querySelector('.synSem'), null, Object.keys(curatedWords)); }); }
 }
-function openWordDetail(title,subtitle,words,notes,opts){
+function openWordDetail(title,subtitle,words,notes){
   if(!window.layer){ alert('详情组件加载失败'); return; }
-  opts=opts||{};
   var uniq=[], seen={}; words.forEach(function(w){ var k=String(w).toLowerCase(); if(!seen[k]){seen[k]=1;uniq.push(w);} });
   var primary=uniq.length?uniq[0]:null;
   var _pe=primary?lookupEntry(primary):null;
@@ -793,7 +792,7 @@ function openWordDetail(title,subtitle,words,notes,opts){
     (uniq.length>1?'<div class="layer-stat"><div class="l">单词</div><div class="v">'+uniq.length+'</div></div>':'')+
     (freqV?'<div class="layer-stat"><div class="l">词频</div><div class="v">'+freqV+'</div></div>':'')+
     (subtitle?'<div class="layer-stat"><div class="l">备注</div><div class="v" style="font-size:14px">'+subtitle+'</div></div>':'')+'</div>';
-  var hasRadar=primary && window.echarts && !opts.noRadar;
+  var hasRadar=primary && window.echarts;
   if(hasRadar){ var bgWord=String(primary).replace(/["\\]/g,''); var imgUrl='images/'+bgWord+'.webp'; html+='<div style="position:relative;overflow:hidden;border:1px solid #e8edf5;border-radius:8px;padding:6px 8px 2px;margin-bottom:12px;background:#fff"><div style="position:absolute;top:0;left:0;right:0;bottom:0;background:url(\"'+imgUrl+'\") center/cover no-repeat;opacity:.5"></div><div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:4px 2px 0"><div style="font-size:12px;color:#64748b;font-weight:600">词形画像 · '+esc(primary)+' <button type="button" class="spk spk-lg" data-say="'+esc(primary)+'" title="朗读单词">🔊</button></div><img src="'+imgUrl+'" alt="'+esc(primary)+'" onerror="this.style.display=\'none\'" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:#fff;flex:0 0 auto"></div><div class="wordRadar" style="position:relative;width:100%;height:270px"></div></div>'; }
   uniq.forEach(function(w){
     var e=lookupEntry(w); var note=(notes&&notes[w])?'<span style="font-size:11px;color:#94a3b8;margin-left:8px">'+notes[w]+'</span>':'';
@@ -1701,7 +1700,7 @@ function liveBind(){
   if(sb) sb.addEventListener('click', function(){ liveStop(); a.removeAttribute('src'); try{ a.load(); }catch(e){} liveStatus('已停止'); });
   if(ab) ab.addEventListener('click', function(){ liveToggleASR(); });
   var tr=document.getElementById('liveTranscript');
-  if(tr && !tr._ltBound){ tr._ltBound=true; tr.addEventListener('click', function(ev){ var t=ev.target && ev.target.closest ? ev.target.closest('.lt-word') : null; if(!t) return; var w=t.getAttribute('data-word'); if(!w) return; try{ openWordDetail(w,'实时字幕命中词',[w],null,{noRadar:true}); }catch(e){ console.error(e); } }); }
+  if(tr && !tr._ltBound){ tr._ltBound=true; tr.addEventListener('click', function(ev){ var t=ev.target && ev.target.closest ? ev.target.closest('.lt-word') : null; if(!t) return; var w=t.getAttribute('data-word'); if(!w) return; try{ openWordDetail(w,'实时字幕命中词',[w]); }catch(e){ console.error(e); } }); }
   if(sel) sel.addEventListener('change', function(){ livePlay(); liveStatus('切换频道…'); if(A.on){ liveStartBackend().catch(function(){}); } });
   a.addEventListener('playing', function(){ liveStatus('● 直播中','#16a34a'); try{ renderWordCloud(); }catch(e){} });
   a.addEventListener('waiting', function(){ liveStatus('缓冲中…','#f59e0b'); });
