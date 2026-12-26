@@ -256,6 +256,8 @@ function wcTipShow(sp, d){
   if(e.phonetic) html+='<div class="wt-phon">/'+esc(e.phonetic)+'/</div>';
   if(e.meaning) html+='<div class="wt-row"><span class="wt-k">释义</span>'+esc(e.meaning)+'</div>';
   if(e.memo) html+='<div class="wt-row wt-memo"><span class="wt-k">记忆</span>'+esc(e.memo)+'</div>';
+  var ctx=String(d.ctx||'').trim();
+  if(ctx){ if(ctx.length>200) ctx=ctx.slice(0,199).replace(/\s+\S*$/,'')+'…'; html+='<div class="wt-ctx"><span class="wt-k">原句</span>'+esc(ctx)+'</div>'; }
   t.innerHTML=html; t.classList.add('show');
   var r=sp.getBoundingClientRect();
   var tw=t.offsetWidth, th=t.offsetHeight;
