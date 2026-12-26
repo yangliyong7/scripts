@@ -92,10 +92,14 @@ public class LookupController {
                     meaning = joinMeaning(ecWord.path("trs"));
                 }
                 if (meaning.isEmpty()) {
+                    // 没有词典释义时退：simple.explain（带词性）→ 网络释义 → 双语例句里的中文
                     meaning = root.path("simple").path("word").path(0).path("explain").asText("").trim();
                 }
                 if (meaning.isEmpty()) {
                     meaning = joinMeaning(root.path("web_trans").path("web-translation").path(0).path("trans"));
+                }
+                if (meaning.isEmpty()) {
+                    meaning = firstChinese(root.path("blng_sents_part").path("sentence-pair"));
                 }
             }
         } catch (Exception e) {
@@ -153,9 +157,20 @@ public class LookupController {
             JsonNode trArr = t.path("tr");
             if (trArr.isArray() && trArr.size() > 0) {
                 for (JsonNode one : trArr) {
-                    String s = one.path("l").path("i").asText("").trim();
-                    if (!s.isEmpty()) {
-                        append(sb, s);
+                    // 有道的 l.i 可能是字符串，也可能是字符串数组（如 ["n. 妾；情妇"]）
+                    JsonNode iNode = one.path("l").path("i");
+                    if (iNode.isArray()) {
+                        for (JsonNode part : iNode) {
+                            String s = part.asText("").trim();
+                            if (!s.isEmpty()) {
+                                append(sb, s);
+                            }
+                        }
+                    } else {
+                        String s = iNode.asText("").trim();
+                        if (!s.isEmpty()) {
+                            append(sb, s);
+                        }
                     }
                 }
             } else {
@@ -169,10 +184,25 @@ public class LookupController {
     }
 
     private void append(StringBuilder sb, String s) {
+        // 库里既有风格：多条释义（不同词性）用空格分隔，如 "adj. … n. …"
         if (sb.length() > 0) {
-            sb.append("；");
+            sb.append(' ');
         }
         sb.append(s);
+    }
+
+    /** 兜底：从双语例句对里取第一个中文译文（都没有就空串）。 */
+    private String firstChinese(JsonNode pairs) {
+        if (!pairs.isArray()) {
+            return "";
+        }
+        for (JsonNode p : pairs) {
+            String s = p.path("sentence-translation").asText("").trim();
+            if (!s.isEmpty()) {
+                return s;
+            }
+        }
+        return "";
     }
 
     /**
