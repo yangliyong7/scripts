@@ -4,7 +4,10 @@ const fs = require('fs');
 const path = require('path');
 const { pipeline, env } = require('@xenova/transformers');
 
-env.allowLocalModels = false;
+// 默认本地优先：离线机器（无外网）也能跑。设 HFLOCAL=1 时优先用本地目录里的模型。
+// localModelPath 指向放 Xenova/<model> 的目录（默认 /var/www/vocab/model）。
+env.allowLocalModels = process.env.HFLOCAL !== '0';
+env.localModelPath = process.env.LOCAL_MODEL_PATH || '/var/www/vocab/model/';
 env.useBrowserCache = false;
 env.cacheDir = path.join(__dirname, 'hf-cache');
 
