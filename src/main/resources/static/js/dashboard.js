@@ -2511,11 +2511,15 @@ function authLookupBind(wordEl){
           var el=document.getElementById(id);
           if(el && val && !String(el.value||'').trim()){ el.value=val; }
         };
+        // 音标/中文释义 ← 有道；例句/memo ← 模型生成
         fill('af_phonetic', d.phonetic);
         fill('af_meaning', d.meaning);
         fill('af_sentence', d.sentence);
-        fill('af_memo', d.meaningEn);
-        if(tipEl){ tipEl.textContent = (d.meaning||d.sentence) ? '已自动填充（可修改）' : '未查到：' + w; }
+        fill('af_memo', d.memo);
+        if(tipEl){
+          var got=[d.phonetic?'音标':'', d.meaning?'释义':'', d.sentence?'例句':'', d.memo?'memo':''].filter(Boolean);
+          tipEl.textContent = got.length ? ('已自动填充：'+got.join(' / ')+'（可修改）') : ('未查到：'+w);
+        }
       })
       .catch(function(){ if(tipEl) tipEl.textContent=''; });
   }

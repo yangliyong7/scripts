@@ -2,6 +2,8 @@ package com.icn.scripts.web;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import java.time.Duration;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -11,14 +13,17 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.RestClient;
 
 /**
- * 单词联想查询：后台新增单词时，输入单词自动补齐 音标 / 中文释义 / 例句 / 英文释义。
+ * 单词联想查询：后台新增单词时自动补齐四个字段。
  *
- * <p>数据源是有道公开词典 JSON 接口（无需 key）：{@code https://dict.youdao.com/jsonapi?q=WORD}。
- * 只读、可缓存，不写任何数据。返回结构：
- * <pre>
- * { word, phonetic, meaning, meaningEn, sentence }
- * </pre>
- * 查不到时返回 200 + 空字段（不报错）。
+ * <ul>
+ *   <li>{@code phonetic} + {@code meaning}：查有道词典 JSON 接口（{@code dict.youdao.com/jsonapi}），
+ *       这是中文释义/音标的权威来源。</li>
+ *   <li>{@code sentence} + {@code memo}：由大模型生成（DeepSeek），因为词典里的例句往往很长、
+ *       带中文翻译或不适合当词条例句，memo 也需要"用简单英文解释"的风格。</li>
+ * </ul>
+ *
+ * 返回结构：{@code { word, phonetic, meaning, sentence, memo, source }}。
+ * 查不到/生成失败时相应字段为空串（HTTP 仍是 200），前端只填空框、不覆盖已填内容。
  *
  * @author yangliyong
  */
@@ -29,105 +34,116 @@ public class LookupController {
 
     /** 有道词典 JSON 接口（q=查询词）。 */
     private static final String YOUDAO_JSONAPI = "https://dict.youdao.com/jsonapi?q={q}";
+    /** DeepSeek chat completions（memo/例句用）。 */
+    private static final String LLM_URL = "https://api.deepseek.com/v1/chat/completions";
+    /** 大模型 apiKey（环境变量 DEEPSEEK_API_KEY 优先，缺省用项目里 fill_memo.py 同一个 key）。 */
+    private static final String LLM_KEY_ENV = "DEEPSEEK_API_KEY";
+    private static final String LLM_KEY_DEFAULT = "sk-171695e4bf254a6493cebf6c583cb175";
+    private static final String LLM_MODEL = "deepseek-chat";
     /** 查询词长度上限（防止把整句当单词查）。 */
     private static final int MAX_WORD_LEN = 40;
-    /** 例句优先取"英英/双语句库"里的句子，最多取这句长度。 */
-    private static final int MAX_SENTENCE_LEN = 500;
     /** 释义长度上限（和 vocab_word.meaning 的 512 对齐）。 */
     private static final int MAX_MEANING_LEN = 512;
-
-    /** 从有道响应里挑最早出现的几个句子字段（双语句库优先）。 */
-    private static final String[] SENTENCE_FIELDS = {"sentence", "sentence-eng"};
+    /** 例句长度上限（和 vocab_word.sentence 的 512 对齐）。 */
+    private static final int MAX_SENTENCE_LEN = 512;
+    /** memo 长度上限（和 vocab_word.memo 的 256 对齐）。 */
+    private static final int MAX_MEMO_LEN = 256;
 
     private final ObjectMapper mapper = new ObjectMapper();
     private final RestClient youdao;
+    private final RestClient llm;
 
     public LookupController() {
+        Duration connect = Duration.ofSeconds(5);
+        Duration read = Duration.ofSeconds(15);
         this.youdao = RestClient.builder()
                 .requestFactory(new org.springframework.http.client.JdkClientHttpRequestFactory(
-                        java.net.http.HttpClient.newBuilder()
-                                .connectTimeout(Duration.ofSeconds(5))
-                                .build()))
+                        java.net.http.HttpClient.newBuilder().connectTimeout(connect).build()))
                 .defaultHeader("User-Agent", "Mozilla/5.0 (compatible; vocab-lookup/1.0)")
                 .build();
+        this.llm = RestClient.builder()
+                .requestFactory(new org.springframework.http.client.JdkClientHttpRequestFactory(
+                        java.net.http.HttpClient.newBuilder().connectTimeout(connect).build()))
+                .build();
+        LOG.info("lookup controller ready (youdao + deepseek {}, key env {})",
+                LLM_MODEL, System.getenv(LLM_KEY_ENV) != null ? "set" : "default");
     }
 
     /**
-     * 查单词信息（音标 / 中文释义 / 英文释义 / 例句）。
+     * 查单词信息：有道给音标/中文释义，模型给例句/memo。
      *
      * @param word 英文单词
-     * @return 查询结果（查不到时各字段为空串）
+     * @return 查询结果（失败的字段为空串）
      */
     @GetMapping("/api/lookup")
     public LookupResult lookup(@RequestParam(value = "word", required = false) String word) {
         String w = word == null ? "" : word.trim();
         if (w.isEmpty() || w.length() > MAX_WORD_LEN) {
-            return new LookupResult(w, "", "", "", "");
+            return new LookupResult(w, "", "", "", "", "none");
         }
-        try {
-            byte[] body = youdao.get()
-                    .uri(YOUDAO_JSONAPI, w)
-                    .retrieve()
-                    .body(byte[].class);
-            if (body == null || body.length == 0) {
-                return new LookupResult(w, "", "", "", "");
-            }
-            JsonNode root = mapper.readTree(body);
-            return parse(w, root);
-        } catch (Exception e) {
-            LOG.debug("lookup failed for '{}': {}", w, e.toString());
-            return new LookupResult(w, "", "", "", "");
-        }
-    }
-
-    /** 把有道 JSON 拆成我们要的四个字段（缺的给空串）。 */
-    private LookupResult parse(String word, JsonNode root) {
         String phonetic = "";
         String meaning = "";
-        String meaningEn = "";
-        String sentence = "";
-
-        JsonNode ecWord = root.path("ec").path("word").path(0);
-        if (!ecWord.isMissingNode()) {
-            phonetic = firstText(ecWord, "usphone", "ukphone");
-            // 有道会返回「ˈkɒŋkjubaɪn; ˈkɒŋkjʊbaɪn; …」——只留第一个
-            int semi = phonetic.indexOf(';');
-            if (semi > 0) {
-                phonetic = phonetic.substring(0, semi).trim();
+        try {
+            JsonNode root = fetchYoudao(w);
+            if (root != null) {
+                JsonNode ecWord = root.path("ec").path("word").path(0);
+                if (!ecWord.isMissingNode()) {
+                    phonetic = firstPhonetic(ecWord.path("usphone").asText(""), ecWord.path("ukphone").asText(""));
+                    meaning = joinMeaning(ecWord.path("trs"));
+                }
+                if (meaning.isEmpty()) {
+                    meaning = root.path("simple").path("word").path(0).path("explain").asText("").trim();
+                }
+                if (meaning.isEmpty()) {
+                    meaning = joinMeaning(root.path("web_trans").path("web-translation").path(0).path("trans"));
+                }
             }
-            meaning = joinMeaning(ecWord.path("trs"));
+        } catch (Exception e) {
+            LOG.debug("youdao lookup failed for '{}': {}", w, e.toString());
         }
-        if (meaning.isEmpty()) {
-            // 中文释义依次退：simple.explain → web_trans（网络释义）
-            meaning = root.path("simple").path("word").path(0).path("explain").asText("").trim();
+
+        String sentence = "";
+        String memo = "";
+        try {
+            String[] gen = generate(w, meaning);
+            sentence = gen[0];
+            memo = gen[1];
+        } catch (Exception e) {
+            LOG.warn("llm generate failed for '{}': {}", w, e.toString());
         }
-        if (meaning.isEmpty()) {
-            meaning = joinMeaning(root.path("web_trans").path("web-translation").path(0).path("trans"));
-        }
-        JsonNode ee = root.path("ee").path("word");
-        if (!ee.isMissingNode()) {
-            meaningEn = joinMeaning(ee.path("trs"));
-        }
-        sentence = pickSentence(root);
-        return new LookupResult(word,
+
+        String source = (meaning.isEmpty() ? "" : "youdao") + (sentence.isEmpty() && memo.isEmpty() ? "" : "+llm");
+        return new LookupResult(w,
                 clip(phonetic, MAX_WORD_LEN),
                 clip(meaning, MAX_MEANING_LEN),
-                clip(meaningEn, MAX_MEANING_LEN),
-                clip(sentence, MAX_SENTENCE_LEN));
+                clip(sentence, MAX_SENTENCE_LEN),
+                clip(memo, MAX_MEMO_LEN),
+                source.isEmpty() ? "none" : source);
     }
 
-    /** 依次取第一个非空字段（有道的音标字段名在不同词条里会缺一个）。 */
-    private String firstText(JsonNode node, String... fields) {
-        for (String f : fields) {
-            String v = node.path(f).asText("").trim();
-            if (!v.isEmpty()) {
-                return v;
-            }
+    /** GET 有道 jsonapi；返回 null 表示没拿到有效内容。 */
+    private JsonNode fetchYoudao(String word) throws Exception {
+        byte[] body = youdao.get().uri(YOUDAO_JSONAPI, word).retrieve().body(byte[].class);
+        if (body == null || body.length == 0) {
+            return null;
         }
-        return "";
+        return mapper.readTree(body);
     }
 
-    /** 把 ec.trs[].tr[].l.i（或 web-translation.trans[].value）拼成「n. xxx；v. yyy」形式。 */
+    /** 音标：有道会返回「A; B; C」多个候选，只留第一个（美音优先）。 */
+    private String firstPhonetic(String us, String uk) {
+        String v = us == null ? "" : us.trim();
+        if (v.isEmpty()) {
+            v = uk == null ? "" : uk.trim();
+        }
+        int semi = v.indexOf(';');
+        if (semi > 0) {
+            v = v.substring(0, semi).trim();
+        }
+        return v;
+    }
+
+    /** 把 ec.trs[].tr[].l.i（或 web-translation.trans[].value）拼成「n. xxx；v. yyy」。 */
     private String joinMeaning(JsonNode trs) {
         if (!trs.isArray()) {
             return "";
@@ -159,23 +175,63 @@ public class LookupController {
         sb.append(s);
     }
 
-    /** 从双语例句库里挑一句（优先 sentence，其次 sentence-eng），再退到权威例句。 */
-    private String pickSentence(JsonNode root) {
-        for (JsonNode pair : root.path("blng_sents_part").path("sentence-pair")) {
-            for (String f : SENTENCE_FIELDS) {
-                String s = pair.path(f).asText("").trim();
-                if (!s.isEmpty()) {
-                    return s;
-                }
-            }
+    /**
+     * 让 DeepSeek 生成「例句 + memo」。
+     *
+     * @param word    单词
+     * @param meaning 有道的中文释义（给模型当语境，避免例句跑偏）
+     * @return {@code [sentence, memo]}（失败时各有可能是空串）
+     */
+    private String[] generate(String word, String meaning) throws Exception {
+        String key = System.getenv(LLM_KEY_ENV);
+        if (key == null || key.isBlank()) {
+            key = LLM_KEY_DEFAULT;
         }
-        for (JsonNode pair : root.path("auth_sents_part").path("sent")) {
-            String s = pair.path("s").asText("").trim();
-            if (!s.isEmpty()) {
-                return s;
-            }
+        ObjectNode body = mapper.createObjectNode();
+        body.put("model", LLM_MODEL);
+        body.put("temperature", 0.7);
+        body.put("max_tokens", 400);
+        ArrayNode msgs = body.putArray("messages");
+        msgs.addObject().put("role", "system")
+                .put("content", "You are a concise English lexicographer for a vocabulary study site. "
+                        + "Reply with ONLY a JSON object, no markdown, no commentary.");
+        msgs.addObject().put("role", "user").put("content",
+                "Word: " + word + (meaning.isEmpty() ? "" : "\nChinese meaning: " + meaning) + "\n\n"
+                        + "Return exactly this JSON shape:\n"
+                        + "{\"sentence\": \"<one natural English example sentence, 8-20 words, "
+                        + "the word must appear in it, no Chinese>\", "
+                        + "\"memo\": \"<a 5-15 word plain-English definition / memory hook, "
+                        + "same style as: 'the act of taking a child into your family'>\"}");
+
+        String auth = "Bearer " + key;
+        String resp = llm.post().uri(LLM_URL)
+                .header("Authorization", auth)
+                .header("Content-Type", "application/json")
+                .body(mapper.writeValueAsString(body))
+                .retrieve()
+                .body(String.class);
+        if (resp == null || resp.isBlank()) {
+            return new String[]{"", ""};
         }
-        return "";
+        JsonNode root = mapper.readTree(resp);
+        String content = root.path("choices").path(0).path("message").path("content").asText("");
+        // 模型有时会把 JSON 包在 ```json ... ``` 里
+        content = content.trim();
+        int open = content.indexOf('{');
+        int close = content.lastIndexOf('}');
+        if (open >= 0 && close > open) {
+            content = content.substring(open, close + 1);
+        }
+        try {
+            JsonNode out = mapper.readTree(content);
+            return new String[]{
+                    out.path("sentence").asText("").trim(),
+                    out.path("memo").asText("").trim()};
+        } catch (Exception e) {
+            LOG.warn("llm json parse failed for '{}': {} / raw={}", word, e.toString(),
+                    content.length() > 200 ? content.substring(0, 200) : content);
+            return new String[]{"", ""};
+        }
     }
 
     private String clip(String s, int max) {
@@ -183,7 +239,8 @@ public class LookupController {
         return v.length() <= max ? v : v.substring(0, max);
     }
 
-    /** 查询结果：音标 / 中文释义 / 英文释义 / 例句（查不到就是空串）。 */
-    public record LookupResult(String word, String phonetic, String meaning, String meaningEn, String sentence) {
+    /** 查询结果：音标/中文释义（有道）＋ 例句/memo（模型）。 */
+    public record LookupResult(String word, String phonetic, String meaning,
+                               String sentence, String memo, String source) {
     }
 }
