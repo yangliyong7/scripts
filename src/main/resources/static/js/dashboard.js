@@ -1630,6 +1630,9 @@ function liveStartBackend(){
   if(!url){ liveAsrStatus('请选择电台频道','#f59e0b'); return Promise.reject(new Error('no channel')); }
   liveStopBackend();
   liveAsrStatus('正在启动实时字幕…','#f59e0b');
+  var t0=Date.now();
+  // 手机端没法 F12：把这次 POST 的结果记在最近一次诊断里，失败时带上耗时/状态码
+  // 并在控制台留一行；手机可长按/截图状态栏文案告诉我
   return fetch('/asr/live',{
     method:'POST', headers:{'Content-Type':'application/json'},
     body:JSON.stringify({url:url})
@@ -1649,7 +1652,16 @@ function liveStartBackend(){
     };
     es.onerror=function(){ liveAsrStatus('字幕连接断开','#b91c1c'); liveStopBackend(); A.on=false; liveAsrBtn(); };
     return j;
-  }).catch(function(e){ if(e&&e.message==='no channel') throw e; console.warn('[live-asr] start failed',e); var _why=(e&&e.message)?('（'+String(e.message).slice(0,60)+'）'):''; liveAsrStatus('字幕服务启动失败'+_why+'，请稍后重试或换台','#b91c1c'); throw e; });
+  }).catch(function(e){
+    if(e&&e.message==='no channel') throw e;
+    var ms=Date.now()-t0;
+    console.warn('[live-asr] start failed', e && e.message, ms+'ms');
+    var _why='';
+    if(e&&e.message) _why=String(e.message).slice(0,40);
+    else if(ms<800) _why='请求被拦 '+ms+'ms';
+    liveAsrStatus('字幕服务启动失败'+( _why?'（'+_why+'）':'')+'，请稍后重试或换台','#b91c1c');
+    throw e;
+  });
 }
 function liveToggleASR(){
   if(!A.on){
