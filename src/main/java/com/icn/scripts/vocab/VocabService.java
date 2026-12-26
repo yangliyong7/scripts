@@ -19,6 +19,11 @@ import java.util.Map;
 @Service
 public class VocabService {
 
+    private static final org.slf4j.Logger log = org.slf4j.LoggerFactory.getLogger(VocabService.class);
+    /** 向量重算进行中：同一时刻只允许一个（避免连续新增把机器打满/互相覆盖 vectors.js）。 */
+    private static final java.util.concurrent.atomic.AtomicBoolean VEC_REBUILDING =
+            new java.util.concurrent.atomic.AtomicBoolean(false);
+
     private final VocabWordMapper mapper;
     private final VocabCategoryMapper categoryMapper;
     private final VocabSubcategoryMapper subcategoryMapper;
@@ -211,6 +216,66 @@ public class VocabService {
         return w == null ? null : VocabAdminRow.of(w);
     }
 
+    /**
+     * 新增单词后重算 js/vectors.js（后台异步，不阻塞请求）。
+     *
+     * 为什么必须：vectors.js 的下标与 GET /api/vocab/all（ORDER BY id）一一对应。
+     * 库里多一行而不重算 → 新增词之后的每个词向量都错位，语义搜索整片跑偏。
+     *
+     * 实现：起一个 detached 线程跑 tools/vocab/gen_vectors.js（读 localhost:8081 的 /all），
+     * 用 VEC_REBUILDING 去重；失败只写日志（/tmp/scripts-app.log），不影响新增成功返回。
+     * 需要本机有 node + tools/vocab/node_modules + 本地模型（/var/www/vocab/model）；缺了就跳过并警告。
+     */
+    private void scheduleVectorRebuild() {
+        if (!VEC_REBUILDING.compareAndSet(false, true)) {
+            log.warn("vectors rebuild already running; skip (a later add will rebuild again)");
+            return;
+        }
+        Thread t = new Thread(() -> {
+            try {
+                java.nio.file.Path root = java.nio.file.Paths.get("").toAbsolutePath();
+                java.nio.file.Path script = root.resolve("tools/vocab/gen_vectors.js");
+                java.nio.file.Path nm = root.resolve("tools/vocab/node_modules");
+                if (!java.nio.file.Files.isRegularFile(script) || !java.nio.file.Files.isDirectory(nm)) {
+                    log.warn("vectors rebuild skipped: {} / node_modules not found", script);
+                    return;
+                }
+                // sharp 的 libvips 需要显式 LD_LIBRARY_PATH（transformers 会顺带 require sharp）
+                String lib = root.resolve("tools/vocab/node_modules/@img/sharp-libvips-linux-x64/lib").toString();
+                // systemd 服务没有 nvm 的 PATH，node 必须用绝对路径（找不到就退回 "node"）
+                String nodeBin = "node";
+                for (String c : new String[]{"/root/.nvm/versions/node/v22.22.3/bin/node", "/usr/bin/node", "/usr/local/bin/node"}) {
+                    if (java.nio.file.Files.isExecutable(java.nio.file.Paths.get(c))) { nodeBin = c; break; }
+                }
+                ProcessBuilder pb = new ProcessBuilder(nodeBin, "gen_vectors.js");
+                pb.directory(root.resolve("tools/vocab").toFile());
+                pb.environment().put("LD_LIBRARY_PATH", lib + (System.getenv("LD_LIBRARY_PATH") == null ? "" : ":" + System.getenv("LD_LIBRARY_PATH")));
+                pb.environment().put("LOCAL_MODEL_PATH", "/var/www/vocab/model/");
+                pb.redirectErrorStream(true);
+                Process p = pb.start();
+                StringBuilder out = new StringBuilder();
+                try (java.io.BufferedReader r = new java.io.BufferedReader(new java.io.InputStreamReader(p.getInputStream()))) {
+                    String line;
+                    while ((line = r.readLine()) != null) {
+                        if (out.length() < 4000) out.append(line).append('\n');
+                    }
+                }
+                int code = p.waitFor();
+                if (code == 0) {
+                    log.info("vectors rebuild OK: {}", out.toString().trim().replace('\n', ' '));
+                } else {
+                    log.warn("vectors rebuild failed (exit {}): {}", code, out.toString().trim().replace('\n', ' '));
+                }
+            } catch (Exception ex) {
+                log.warn("vectors rebuild error: {}", ex.toString());
+            } finally {
+                VEC_REBUILDING.set(false);
+            }
+        }, "vec-rebuild");
+        t.setDaemon(true);
+        t.start();
+    }
+
     /** 新增：写核心字段 + 分类（按 id），其余留默认。word 去首尾空格、唯一（对齐 uk_word），重复抛 IllegalArgumentException。 */
     public VocabAdminRow create(VocabWordForm form) {
         String word = form.getWord() == null ? "" : form.getWord().trim();
@@ -232,6 +297,9 @@ public class VocabService {
         } catch (DuplicateKeyException dup) {
             throw new IllegalArgumentException("单词已存在：" + word);
         }
+        // 新增行会让 /api/vocab/all 从 N 变 N+1，而 vectors.js 条数固定 —— 不重算就整体错位。
+        // 这里异步触发一次向量重算（后台线程 + 文件锁，失败只记日志，不影响新增结果）。
+        scheduleVectorRebuild();
         return VocabAdminRow.of(mapper.selectById(e.getId()));
     }
 
