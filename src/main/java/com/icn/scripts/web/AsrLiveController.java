@@ -10,11 +10,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
 /**
@@ -71,11 +69,7 @@ public class AsrLiveController {
         SseEmitter emitter = new SseEmitter(SSE_TIMEOUT_MS);
         LiveStreamService.Subscriber sub = live.subscribe(id);
         if (sub == null) {
-            // Unknown / already-closed stream id: answer 404 quietly. Completing with an error
-            // used to bubble up as an IllegalArgumentException → HTTP 500 + a full stack trace
-            // per stale EventSource reconnect.
-            emitter.completeWithError(new ResponseStatusException(
-                    HttpStatus.NOT_FOUND, "unknown stream: " + id));
+            emitter.completeWithError(new IllegalArgumentException("unknown stream: " + id));
             return emitter;
         }
         AtomicBoolean stopped = new AtomicBoolean(false);
