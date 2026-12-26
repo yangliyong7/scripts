@@ -2546,7 +2546,9 @@ function adminOpenForm(row){
       +'<div class="layui-form-item"><label style="'+lbl+'">例句</label><textarea id="af_sentence" class="layui-textarea" maxlength="512" placeholder="例句">'+esc(r.sentence||'')+'</textarea></div>'
       +'<div class="layui-form-item"><label style="'+lbl+'">英文记忆（memo）</label><textarea id="af_memo" class="layui-textarea" maxlength="512" placeholder="英文释义 / 记忆技巧">'+esc(r.memo||'')+'</textarea></div>'
       +'</div>';
-    layer.open({ type:1, title:(isNew?'新增单词':'编辑：'+(r.word||'')), area:['560px','auto'],'btn':['保存','取消'], shadeClose:false,
+    // 手机屏宽 < 560 时不能写死 560px（会超出屏幕、输入框跑到视口外点不到）→ 用 96% 自适应
+    var fw = (window.innerWidth && window.innerWidth < 600) ? '96%' : '560px';
+    layer.open({ type:1, title:(isNew?'新增单词':'编辑：'+(r.word||'')), area:[fw,'auto'],'btn':['保存','取消'], shadeClose:false,
       content:html,
       success:function(){
         var f=document.getElementById('af_word'); if(f) f.focus();
