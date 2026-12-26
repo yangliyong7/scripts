@@ -2535,7 +2535,7 @@ function adminOpenForm(row){
     var initCatId=adminCatIdByCode(cats, r.cat);
     var lbl='display:block;font-size:13px;color:#475569;margin:0 0 4px';
     var html='<div style="padding:18px 22px">'
-      +'<div class="layui-form-item"><label style="'+lbl+'">单词 <span style="color:#dc2626">*</span></label><input id="af_word" class="layui-input" value="'+esc(r.word||'')+'" maxlength="21" placeholder="英文单词"></div>'
+      +'<div class="layui-form-item"><label style="'+lbl+'">单词 <span style="color:#dc2626">*</span></label><input id="af_word" class="layui-input" value="'+esc(r.word||'')+'" maxlength="21" placeholder="英文单词"'+(isNew?'':' readonly style="background:#f1f5f9;color:#64748b;cursor:not-allowed" title="单词创建后不可修改"')+'></div>'
       +'<div id="af_lookupTip" style="margin:-8px 0 10px;font-size:12px;color:#94a3b8"></div>'
       +'<div class="layui-form-item"><label style="'+lbl+'">音标</label><input id="af_phonetic" class="layui-input" value="'+esc(r.phonetic||'')+'" maxlength="46" placeholder="如 /ˈsentrɪfjuːdʒ/"></div>'
       +'<div class="layui-form-item" style="display:flex;gap:14px">'
@@ -2551,7 +2551,9 @@ function adminOpenForm(row){
     layer.open({ type:1, title:(isNew?'新增单词':'编辑：'+(r.word||'')), area:[fw,'auto'],'btn':['保存','取消'], shadeClose:false,
       content:html,
       success:function(){
-        var f=document.getElementById('af_word'); if(f) f.focus();
+        var f=document.getElementById('af_word');
+        var f2=document.getElementById('af_phonetic');
+        if(isNew && f){ f.focus(); } else if(f2){ f2.focus(); }
         var cs=document.getElementById('af_cat');
         if(cs) cs.addEventListener('change', function(){
           var sub=document.getElementById('af_sub');
@@ -2563,7 +2565,9 @@ function adminOpenForm(row){
       yes:function(idx){
         var g=function(id){ var el=document.getElementById(id); return el?el.value:''; };
         var catVal=g('af_cat'), subVal=g('af_sub');
-        var form={ word:g('af_word').trim(), phonetic:g('af_phonetic').trim(), meaning:g('af_meaning').trim(), sentence:g('af_sentence').trim(),
+        // 单词创建后不可改：编辑时强制回填原词（即使有人绕过 readonly 改了 DOM）
+        var wordVal = isNew ? g('af_word').trim() : String(r.word||'');
+        var form={ word:wordVal, phonetic:g('af_phonetic').trim(), meaning:g('af_meaning').trim(), sentence:g('af_sentence').trim(),
                    memo:g('af_memo').trim(), catId: catVal?parseInt(catVal,10):null, subId: subVal?parseInt(subVal,10):null };
         if(!form.word){ layer.msg('单词不能为空',{icon:2}); return; }
         if(!form.catId){ layer.msg('请选择一级分类',{icon:2}); return; }
