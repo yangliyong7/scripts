@@ -492,6 +492,7 @@ bud: The school decided to nip the bullying problem in the bud by introducing a 
 budge: The union refused to budge on its demand for higher pay, forcing the talks into a deadlock.
 budgetary: Due to budgetary constraints, the local council has postponed repairs to several rural roads.
 buffalo: In many parts of Asia, water buffalo are still used to plough rice fields.
+bullish: Investors remain bullish on technology stocks despite the recent market volatility.
 bum: I was really bummed out that there were no tickets left.
 bumblebee: Many bumblebee species are in decline, mainly because of habitat loss.
 bumpy: The road was rough so we had a bumpy ride. / It is going to be a bumpy ride.
