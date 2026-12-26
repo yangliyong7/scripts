@@ -609,7 +609,7 @@ _on('barSort','click', function(e){
 
 /* ============ Entry lookup + word detail (used by roots/traps/extras) ============ */
 var ENTRY_FULL={};
-(window.VOCAB||[]).forEach(function(v){ if(v&&v.word&&!v.disabled) ENTRY_FULL[String(v.word).toLowerCase()]={ word:v.word, sentence:v.sentence, meaning:v.meaning||'', memo:v.memo||'', phonetic:v.phonetic||'' }; });
+(window.VOCAB||[]).forEach(function(v){ if(v&&v.word&&!v.disabled) ENTRY_FULL[String(v.word).toLowerCase()]={ word:v.word, sentence:v.sentence, meaning:v.meaning||'', memo:v.memo||'', phonetic:v.phonetic||'', freq:v.freq||0 }; });
 function lookupEntry(w){ var k=String(w).toLowerCase(); if(ENTRY_FULL[k])return ENTRY_FULL[k]; var cands=[k.replace(/ies$/,'y'),k.replace(/es$/,''),k.replace(/s$/,''),k.replace(/ed$/,''),k.replace(/d$/,'')]; for(var i=0;i<cands.length;i++){ if(cands[i]&&ENTRY_FULL[cands[i]])return ENTRY_FULL[cands[i]]; } return null; }
 /* ---- per-word profile + radar (for word detail modal) ---- */
 function syllEst(v){
@@ -785,11 +785,13 @@ function renderSynBlock(word, box){
 function openWordDetail(title,subtitle,words,notes){
   if(!window.layer){ alert('详情组件加载失败'); return; }
   var uniq=[], seen={}; words.forEach(function(w){ var k=String(w).toLowerCase(); if(!seen[k]){seen[k]=1;uniq.push(w);} });
-  var html='<div class="layer-body"><div class="layer-stats">'+
-    // 单词数 >1 才有意义；单个词时这栏永远是 1，白占位置
-    (uniq.length>1?'<div class="layer-stat"><div class="l">单词</div><div class="v">'+uniq.length+'</div></div>':'')+
-    (subtitle?'<div class="layer-stat"><div class="l">备注</div><div class="v" style="font-size:14px">'+subtitle+'</div></div>':'')+'</div>';
   var primary=uniq.length?uniq[0]:null;
+  var _pe=primary?lookupEntry(primary):null;
+  var freqV=(_pe&&_pe.freq)?Number(_pe.freq).toLocaleString():null;
+  var html='<div class="layer-body"><div class="layer-stats">'+
+    (uniq.length>1?'<div class="layer-stat"><div class="l">单词</div><div class="v">'+uniq.length+'</div></div>':'')+
+    (freqV?'<div class="layer-stat"><div class="l">词频</div><div class="v">'+freqV+'</div></div>':'')+
+    (subtitle?'<div class="layer-stat"><div class="l">备注</div><div class="v" style="font-size:14px">'+subtitle+'</div></div>':'')+'</div>';
   var hasRadar=primary && window.echarts;
   if(hasRadar){ var bgWord=String(primary).replace(/["\\]/g,''); var imgUrl='images/'+bgWord+'.webp'; html+='<div style="position:relative;overflow:hidden;border:1px solid #e8edf5;border-radius:8px;padding:6px 8px 2px;margin-bottom:12px;background:#fff"><div style="position:absolute;top:0;left:0;right:0;bottom:0;background:url(\"'+imgUrl+'\") center/cover no-repeat;opacity:.5"></div><div style="position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:4px 2px 0"><div style="font-size:12px;color:#64748b;font-weight:600">词形画像 · '+esc(primary)+' <button type="button" class="spk spk-lg" data-say="'+esc(primary)+'" title="朗读单词">🔊</button></div><img src="'+imgUrl+'" alt="'+esc(primary)+'" onerror="this.style.display=\'none\'" style="width:96px;height:96px;object-fit:cover;border-radius:10px;border:1px solid rgba(0,0,0,.08);background:#fff;flex:0 0 auto"></div><div class="wordRadar" style="position:relative;width:100%;height:270px"></div></div>'; }
   uniq.forEach(function(w){
