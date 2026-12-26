@@ -2489,6 +2489,40 @@ function adminSubOptions(cats, catId, curSubCode){
     return '<option value="'+s.id+'"'+(curSubCode&&s.code===curSubCode?' selected':'')+'>'+esc(s.label||s.code)+'</option>';
   }).join('');
 }
+/**
+ * 新增单词时：单词框失焦/停顿后自动请求 /api/lookup 回填音标、中文释义、例句、英文 memo。
+ * 只填空框（用户已填的内容不覆盖）；查不到时静默。
+ */
+function authLookupBind(wordEl){
+  if(!wordEl || wordEl._lkBound){ return; }
+  wordEl._lkBound=true;
+  var timer=0, lastQ='';
+  function run(){
+    var w=(wordEl.value||'').trim();
+    if(!w || w===lastQ){ return; }
+    lastQ=w;
+    var tipEl=document.getElementById('af_lookupTip');
+    if(tipEl){ tipEl.textContent='查询中…'; }
+    fetch('/api/lookup?word='+encodeURIComponent(w))
+      .then(function(r){ return r.ok? r.json(): null; })
+      .then(function(d){
+        if(!d){ lastQ=''; if(tipEl) tipEl.textContent=''; return; }
+        var fill=function(id, val){
+          var el=document.getElementById(id);
+          if(el && val && !String(el.value||'').trim()){ el.value=val; }
+        };
+        fill('af_phonetic', d.phonetic);
+        fill('af_meaning', d.meaning);
+        fill('af_sentence', d.sentence);
+        fill('af_memo', d.meaningEn);
+        if(tipEl){ tipEl.textContent = (d.meaning||d.sentence) ? '已自动填充（可修改）' : '未查到：' + w; }
+      })
+      .catch(function(){ if(tipEl) tipEl.textContent=''; });
+  }
+  wordEl.addEventListener('blur', run);
+  wordEl.addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(run, 600); });
+}
+
 function adminOpenForm(row){
   if(!window.layer){ return; }
   adminEnsureCats(function(cats){
@@ -2498,6 +2532,7 @@ function adminOpenForm(row){
     var lbl='display:block;font-size:13px;color:#475569;margin:0 0 4px';
     var html='<div style="padding:18px 22px">'
       +'<div class="layui-form-item"><label style="'+lbl+'">单词 <span style="color:#dc2626">*</span></label><input id="af_word" class="layui-input" value="'+esc(r.word||'')+'" maxlength="21" placeholder="英文单词"></div>'
+      +'<div id="af_lookupTip" style="margin:-8px 0 10px;font-size:12px;color:#94a3b8"></div>'
       +'<div class="layui-form-item"><label style="'+lbl+'">音标</label><input id="af_phonetic" class="layui-input" value="'+esc(r.phonetic||'')+'" maxlength="46" placeholder="如 /ˈsentrɪfjuːdʒ/"></div>'
       +'<div class="layui-form-item" style="display:flex;gap:14px">'
         +'<div style="flex:1"><label style="'+lbl+'">一级分类 <span style="color:#dc2626">*</span></label><select id="af_cat" class="layui-input" style="height:38px">'+adminCatOptions(cats, r.cat)+'</select></div>'
@@ -2505,6 +2540,7 @@ function adminOpenForm(row){
       +'</div>'
       +'<div class="layui-form-item"><label style="'+lbl+'">中文释义</label><textarea id="af_meaning" class="layui-textarea" maxlength="512" placeholder="释义">'+esc(r.meaning||'')+'</textarea></div>'
       +'<div class="layui-form-item"><label style="'+lbl+'">例句</label><textarea id="af_sentence" class="layui-textarea" maxlength="512" placeholder="例句">'+esc(r.sentence||'')+'</textarea></div>'
+      +'<div class="layui-form-item"><label style="'+lbl+'">英文记忆（memo）</label><textarea id="af_memo" class="layui-textarea" maxlength="512" placeholder="英文释义 / 记忆技巧">'+esc(r.memo||'')+'</textarea></div>'
       +'</div>';
     layer.open({ type:1, title:(isNew?'新增单词':'编辑：'+(r.word||'')), area:['560px','auto'],'btn':['保存','取消'], shadeClose:false,
       content:html,
@@ -2515,12 +2551,14 @@ function adminOpenForm(row){
           var sub=document.getElementById('af_sub');
           if(sub) sub.innerHTML=adminSubOptions(cats, cs.value, ''); // 换一级：二级重置
         });
+        // 新增时：输入单词后自动查有道，回填 音标 / 中文释义 / 例句 / 英文 memo（只填空框，不覆盖已填内容）
+        if(isNew && f){ authLookupBind(f); }
       },
       yes:function(idx){
         var g=function(id){ var el=document.getElementById(id); return el?el.value:''; };
         var catVal=g('af_cat'), subVal=g('af_sub');
         var form={ word:g('af_word').trim(), phonetic:g('af_phonetic').trim(), meaning:g('af_meaning').trim(), sentence:g('af_sentence').trim(),
-                   catId: catVal?parseInt(catVal,10):null, subId: subVal?parseInt(subVal,10):null };
+                   memo:g('af_memo').trim(), catId: catVal?parseInt(catVal,10):null, subId: subVal?parseInt(subVal,10):null };
         if(!form.word){ layer.msg('单词不能为空',{icon:2}); return; }
         if(!form.catId){ layer.msg('请选择一级分类',{icon:2}); return; }
         if(!form.subId){ layer.msg('请选择二级分类',{icon:2}); return; }
