@@ -96,11 +96,12 @@ public class VocabService {
     }
 
     /** 显示专用「仅启用词」全量列表：百科 / 拼写练习页用，不参与 vectors.js 下标对齐。
-     *  与 listAll 的区别只在 WHERE disabled=0；顺序仍按 id ASC 保持稳定。
-     *  dashboard 的语义检索必须继续用 listAll（全量）以保证向量下标不错位，切勿换用本方法。 */
+     *  与 listAll 的区别是 WHERE disabled=0 且按 word 字母序（不区分大小写）排序——
+     *  展示页本来就是按字母浏览的，这里排序不影响任何向量下标（向量只认 listAll 的 id 序）。
+     *  dashboard 的语义检索必须继续用 listAll（全量、id 序）以保证向量下标不错位。 */
     public List<VocabWord> listActive() {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
-        q.eq(VocabWord::getDisabled, 0).orderByAsc(VocabWord::getId);
+        q.eq(VocabWord::getDisabled, 0).orderByAsc(VocabWord::getWord);
         return mapper.selectList(q);
     }
 
