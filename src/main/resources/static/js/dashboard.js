@@ -1649,7 +1649,7 @@ function liveStartBackend(){
     };
     es.onerror=function(){ liveAsrStatus('字幕连接断开','#b91c1c'); liveStopBackend(); A.on=false; liveAsrBtn(); };
     return j;
-  }).catch(function(e){ if(e&&e.message==='no channel') throw e; console.warn('[live-asr] start failed',e); liveAsrStatus('字幕服务启动失败，请稍后重试或换台','#b91c1c'); throw e; });
+  }).catch(function(e){ if(e&&e.message==='no channel') throw e; console.warn('[live-asr] start failed',e); var _why=(e&&e.message)?('（'+String(e.message).slice(0,60)+'）'):''; liveAsrStatus('字幕服务启动失败'+_why+'，请稍后重试或换台','#b91c1c'); throw e; });
 }
 function liveToggleASR(){
   if(!A.on){
