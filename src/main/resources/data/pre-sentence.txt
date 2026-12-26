@@ -437,6 +437,7 @@ bliss: Lying in a hammock by the sea is pure bliss after a stressful month.
 blister: I got a blister after walking in new shoes all day.
 blockade: The country decided to impose a blockade on its neighbour.
 blondie: Everyone remembered the blondie from the advertising campaign.
+blot: He pressed a piece of paper against the spill to blot the ink before it spread.
 blotch: The allergy left red blotches on his arms.
 blowout: A tire blowout forced the driver to stop immediately.
 bludgeon: The manager tried to bludgeon the team into working overtime.
@@ -1778,6 +1779,7 @@ hasten: Improved communication technology helped hasten the process of global in
 hasty: Without full evidence, policymakers should avoid making a hasty decision.
 hatchet: After years of tension, the two communities finally agreed to bury the hatchet.
 hatred: Many local residents expressed a deep hatred for the constant noise from the mine.
+haunt: The memories of that summer still haunt him whenever he walks past the old school.
 haven: The protected wetland acts as a haven for migratory birds and rare amphibians.
 havoc: Invasive insect species can wreak havoc on native plant ecosystems.
 hawthorn: Farmers planted a dense hawthorn hedge to mark the boundary of the pasture.
@@ -3682,6 +3684,7 @@ suspend: The airline suspended the route for the winter.
 suspense: The thriller sustains suspense to the final page.
 suspension: The bridge's suspension cables gleamed in the sun.
 sustainable: Sustainable fishing lets stocks recover between seasons.
+swan: A pair of swans glided across the still surface of the lake.
 swap: Swap the afternoon meeting for a shared document.
 swat: She swatted the fly with a rolled newspaper.
 swathe: A swathe of forest burned along the ridge.
@@ -3876,6 +3879,7 @@ tuition: University tuition triples living-cost anxiety.
 tulip: Tulip fields stripe the Dutch polders each April.
 turbid: The turbid river hides its depth after storms.
 turmoil: Markets fell into turmoil when the merger leaked.
+turnip: She roasted the turnips with garlic and olive oil until the edges caramelized.
 turnover: Staff turnover doubles retraining costs.
 turquoise: The bay glows turquoise over white sand.
 turret: The castle turret gives a view of both harbours.
@@ -3954,6 +3958,7 @@ valuate: The bank sent experts to valuate the property.
 vampire: The vampire film revival suits every autumn.
 vandalism: CCTV cut vandalism in the underpass by half.
 vanguard: The laboratory sits in the vanguard of battery research.
+vanilla: We ordered vanilla ice cream for the kids and dark chocolate for ourselves.
 variable: Rain is the one variable no scheduler controls.
 variance: The audit flagged a variance in the fuel accounts.
 variant: The new variant spread faster but proved milder.
