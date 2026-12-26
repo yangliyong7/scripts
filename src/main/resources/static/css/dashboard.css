@@ -286,3 +286,7 @@ body.dash-collapsed .side-expand-tab { display:flex; }
 .syn-more:hover { border-color:#6366f1; background:#eef2ff; }
 .syn-chip.syn-form { cursor:default; background:#f8fafc; border-style:dashed; }
 .syn-chip.syn-form:hover { transform:none; border-color:#e2e8f0; background:#f8fafc; }
+/* 实时字幕里的命中词：可点击查看图片/释义/memo */
+.live-transcript .lt-word { color:#4338ca; font-weight:600; cursor:pointer; border-bottom:1px dashed #a5b4fc; border-radius:2px; }
+.live-transcript .lt-word:hover { background:#eef2ff; }
+.live-transcript .lt-partial .lt-word { font-weight:600; }

@@ -1548,11 +1548,34 @@ function livePartialEl(box){
   var el=document.createElement('div'); el.className='lt-line lt-partial'; box.appendChild(el); A.partialEl=el; return el;
 }
 function liveClearPartial(){ if(A.partialEl && A.partialEl.parentNode){ A.partialEl.parentNode.removeChild(A.partialEl); } A.partialEl=null; A.partialSeen=''; }
+/* ===== 实时字幕正文：命中的词库词（启用）高亮，点击看图片/释义/memo ===== */
+function liveLinkWords(text){
+  var raw=String(text||'');
+  var toks=raw.match(/[A-Za-z][A-Za-z']*/g);
+  if(!toks) return esc(raw);
+  var out='', last=0, m;
+  var re=/[A-Za-z][A-Za-z']*/g;
+  while((m=re.exec(raw))){
+    out+=esc(raw.slice(last,m.index));
+    var tok0=m[0], core=tok0.replace(/^'+|'+$/g,'');
+    var lw=core.toLowerCase(), hit=(lw.length>=2)?radioLemma(lw):null;
+    if(hit){
+      var e=ENTRY_FULL[hit]||null;
+      var wname=(e&&e.word)?e.word:hit;
+      out+='<span class="lt-word" data-word="'+esc(wname)+'">'+esc(tok0)+'</span>';
+    } else {
+      out+=esc(tok0);
+    }
+    last=m.index+tok0.length;
+  }
+  out+=esc(raw.slice(last));
+  return out;
+}
 function liveCommitLine(seg){
   var t=((seg&&seg.text)||'').trim(); if(!t || liveIsNoise(t)) return;      // 静音幻觉过滤
   var box=liveBox(); if(!box) return;
   var line=document.createElement('div'); line.className='lt-line';
-  line.innerHTML='<span class="lt-ts">'+liveFmtTs(seg.startMs)+'</span>'+esc(t);
+  line.innerHTML='<span class="lt-ts">'+liveFmtTs(seg.startMs)+'</span>'+liveLinkWords(t);
   if(A.partialEl && A.partialEl.parentNode===box) box.insertBefore(line, A.partialEl); else box.appendChild(line);
   var committed=box.querySelectorAll('.lt-line:not(.lt-partial)');
   while(committed.length>120){ box.removeChild(committed[0]); committed=box.querySelectorAll('.lt-line:not(.lt-partial)'); }
@@ -1589,7 +1612,7 @@ function liveSetPartial(text){
   var box=document.getElementById('liveTranscript'); if(!box) return;
   var t=(text||'').trim();
   if(!t || liveIsNoise(t)){ liveClearPartial(); return; }
-  var el=livePartialEl(box); el.textContent=t; box.scrollTop=box.scrollHeight;
+  var el=livePartialEl(box); el.innerHTML=liveLinkWords(t); box.scrollTop=box.scrollHeight;
   // Count the *new* words in this partial tail: the recognizer only emits a final "done" at a pause, so on
   // uninterrupted speech the word cloud would stay empty for minutes. The partial grows word
   // by word ("the" → "the law" → "the law where…"), so ingest just the delta.
@@ -1673,6 +1696,8 @@ function liveBind(){
   if(pb) pb.addEventListener('click', function(){ livePlay(); liveStatus('连接中…'); });
   if(sb) sb.addEventListener('click', function(){ liveStop(); a.removeAttribute('src'); try{ a.load(); }catch(e){} liveStatus('已停止'); });
   if(ab) ab.addEventListener('click', function(){ liveToggleASR(); });
+  var tr=document.getElementById('liveTranscript');
+  if(tr && !tr._ltBound){ tr._ltBound=true; tr.addEventListener('click', function(ev){ var t=ev.target && ev.target.closest ? ev.target.closest('.lt-word') : null; if(!t) return; var w=t.getAttribute('data-word'); if(!w) return; try{ openWordDetail(w,'实时字幕命中词',[w]); }catch(e){ console.error(e); } }); }
   if(sel) sel.addEventListener('change', function(){ livePlay(); liveStatus('切换频道…'); if(A.on){ liveStartBackend().catch(function(){}); } });
   a.addEventListener('playing', function(){ liveStatus('● 直播中','#16a34a'); try{ renderWordCloud(); }catch(e){} });
   a.addEventListener('waiting', function(){ liveStatus('缓冲中…','#f59e0b'); });
