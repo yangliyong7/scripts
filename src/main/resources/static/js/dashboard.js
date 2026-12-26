@@ -786,8 +786,7 @@ function openWordDetail(title,subtitle,words,notes){
   if(!window.layer){ alert('详情组件加载失败'); return; }
   var uniq=[], seen={}; words.forEach(function(w){ var k=String(w).toLowerCase(); if(!seen[k]){seen[k]=1;uniq.push(w);} });
   var html='<div class="layer-body"><div class="layer-stats">'+
-    // 单词数 >1 才有意义；单个词时这栏永远是 1，白占位置
-    (uniq.length>1?'<div class="layer-stat"><div class="l">单词</div><div class="v">'+uniq.length+'</div></div>':'')+
+    '<div class="layer-stat"><div class="l">单词</div><div class="v">'+uniq.length+'</div></div>'+
     (subtitle?'<div class="layer-stat"><div class="l">备注</div><div class="v" style="font-size:14px">'+subtitle+'</div></div>':'')+'</div>';
   var primary=uniq.length?uniq[0]:null;
   var hasRadar=primary && window.echarts;
