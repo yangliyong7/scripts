@@ -222,33 +222,6 @@ public class VocabService {
         return w == null ? null : VocabAdminRow.of(w);
     }
 
-    /** 新增：写核心字段 + 分类（按 id），其余留默认。word 去首尾空格、唯一（对齐 uk_word），重复抛 IllegalArgumentException。 */
-    public VocabAdminRow create(VocabWordForm form) {
-        String word = form.getWord() == null ? "" : form.getWord().trim();
-        if (word.isEmpty()) {
-            throw new IllegalArgumentException("单词不能为空");
-        }
-        VocabWord e = new VocabWord();
-        e.setWord(word);
-        e.setPhonetic(trim(form.getPhonetic()));
-        e.setMeaning(trim(form.getMeaning()));
-        e.setSentence(trim(form.getSentence()));
-        e.setFreq(0);
-        e.setMemo("");
-        e.setC("");
-        e.setDisabled(0);
-        applyCategory(e, form.getCatId(), form.getSubId());
-        try {
-            mapper.insert(e);
-        } catch (DuplicateKeyException dup) {
-            throw new IllegalArgumentException("单词已存在：" + word);
-        }
-        // 新增行会让 /api/vocab/all 从 N 变 N+1，而 vectors.js 条数固定 —— 不重算就整体错位。
-        // 异步触发一次向量重算（@Async 重任务池；独立 Bean，自调用才不会失效；失败只记日志）。
-        vectorRebuild.rebuildAsync();
-        return VocabAdminRow.of(mapper.selectById(e.getId()));
-    }
-
     /** 更新核心字段 + 分类（按 id；分类变了同步刷新一二级名称）。word 变更须重新过唯一约束。id 不存在抛 IllegalArgumentException。 */
     public VocabAdminRow update(long id, VocabWordForm form) {
         VocabWord cur = mapper.selectById(id);

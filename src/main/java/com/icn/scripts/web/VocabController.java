@@ -8,7 +8,6 @@ import com.icn.scripts.vocab.VocabCategory;
 import com.icn.scripts.vocab.VocabService;
 import com.icn.scripts.vocab.VocabWord;
 import com.icn.scripts.vocab.VocabWordForm;
-import com.icn.scripts.vocab.VocabValidationGroups.Create;
 import com.icn.scripts.vocab.VocabValidationGroups.Update;
 import com.icn.scripts.web.response.ErrorResponse;
 import com.icn.scripts.web.response.VocabPageResponse;
@@ -143,20 +142,6 @@ public class VocabController {
         }
         List<AdminCat> cats = service.adminCats();
         return ResponseEntity.ok(cats);
-    }
-
-    @PostMapping("/admin")
-    public ResponseEntity<?> adminCreate(@RequestHeader(value = "X-Admin-Token", required = false) String token,
-                                         @Validated(Create.class) @RequestBody VocabWordForm form) {
-        ResponseEntity<?> denied = guard(token);
-        if (denied != null) {
-            return denied;
-        }
-        try {
-            return ResponseEntity.ok(service.create(form));
-        } catch (IllegalArgumentException e) {
-            return ResponseEntity.badRequest().body(ErrorResponse.builder().error(e.getMessage()).build());
-        }
     }
 
     @PutMapping("/admin/{id}")

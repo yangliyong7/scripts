@@ -2413,7 +2413,6 @@ function adminBind(){
   if(sb) sb.addEventListener('click', doSearch);
   if(si) si.addEventListener('keydown', function(e){ if(e.key==='Enter') doSearch(); });
   if(st) st.addEventListener('change', doSearch);
-  var ab=document.getElementById('adminAddBtn'); if(ab) ab.addEventListener('click', function(){ adminOpenForm(null); });
 }
 function adminLoad(){
   var body=document.getElementById('adminTableBody');
@@ -2489,55 +2488,14 @@ function adminSubOptions(cats, catId, curSubCode){
     return '<option value="'+s.id+'"'+(curSubCode&&s.code===curSubCode?' selected':'')+'>'+esc(s.label||s.code)+'</option>';
   }).join('');
 }
-/**
- * 新增单词时：单词框失焦/停顿后自动请求 /api/lookup 回填音标、中文释义、例句、英文 memo。
- * 只填空框（用户已填的内容不覆盖）；查不到时静默。
- */
-function authLookupBind(wordEl){
-  if(!wordEl || wordEl._lkBound){ return; }
-  wordEl._lkBound=true;
-  var timer=0, lastQ='';
-  function run(){
-    var w=(wordEl.value||'').trim();
-    if(!w || w===lastQ){ return; }
-    lastQ=w;
-    var tipEl=document.getElementById('af_lookupTip');
-    if(tipEl){ tipEl.textContent='查询中…'; }
-    fetch('/api/lookup?word='+encodeURIComponent(w))
-      .then(function(r){ return r.ok? r.json(): null; })
-      .then(function(d){
-        if(!d){ lastQ=''; if(tipEl) tipEl.textContent=''; return; }
-        var fill=function(id, val){
-          var el=document.getElementById(id);
-          if(el && val && !String(el.value||'').trim()){ el.value=val; }
-        };
-        // 音标/中文释义 ← 有道；例句/memo ← 模型生成
-        fill('af_phonetic', d.phonetic);
-        fill('af_meaning', d.meaning);
-        fill('af_sentence', d.sentence);
-        fill('af_memo', d.memo);
-        if(tipEl){
-          var got=[d.phonetic?'音标':'', d.meaning?'释义':'', d.sentence?'例句':'', d.memo?'memo':''].filter(Boolean);
-          tipEl.textContent = got.length ? ('已自动填充：'+got.join(' / ')+'（可修改）') : ('未查到：'+w);
-        }
-      })
-      .catch(function(){ if(tipEl) tipEl.textContent=''; });
-  }
-  wordEl.addEventListener('blur', run);
-  wordEl.addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(run, 600); });
-}
-
 function adminOpenForm(row){
-  if(!window.layer){ return; }
+  if(!window.layer || !row){ return; }
   adminEnsureCats(function(cats){
-    var isNew=!row;
-    var r=row||{ word:'', phonetic:'', meaning:'', sentence:'', cat:'', sub:'' };
+    var r=row;
     var initCatId=adminCatIdByCode(cats, r.cat);
     var lbl='display:block;font-size:13px;color:#475569;margin:0 0 4px';
     var html='<div style="padding:18px 22px">'
-      +'<div class="layui-form-item"><label style="'+lbl+'">单词 <span style="color:#dc2626">*</span></label><input id="af_word" class="layui-input" value="'+esc(r.word||'')+'" maxlength="21" placeholder="英文单词"'+(isNew?'':' readonly style="background:#f1f5f9;color:#64748b;cursor:not-allowed" title="单词创建后不可修改"')+'></div>'
-      +'<div id="af_lookupTip" style="margin:-8px 0 10px;font-size:12px;color:#94a3b8"></div>'
-      +(isNew?'<div class="layui-form-item"><label style="'+lbl+'">音标</label><input id="af_phonetic" class="layui-input" value="'+esc(r.phonetic||'')+'" maxlength="46" placeholder="如 /ˈsentrɪfjuːdʒ/"></div>':'')
+      +'<div class="layui-form-item"><label style="'+lbl+'">单词 <span style="color:#dc2626">*</span></label><input id="af_word" class="layui-input" value="'+esc(r.word||'')+'" maxlength="21" placeholder="英文单词" readonly style="background:#f1f5f9;color:#64748b;cursor:not-allowed" title="单词创建后不可修改"></div>'
       +'<div class="layui-form-item" style="display:flex;gap:14px">'
         +'<div style="flex:1"><label style="'+lbl+'">一级分类 <span style="color:#dc2626">*</span></label><select id="af_cat" class="layui-input" style="height:38px">'+adminCatOptions(cats, r.cat)+'</select></div>'
         +'<div style="flex:1"><label style="'+lbl+'">二级分类 <span style="color:#dc2626">*</span></label><select id="af_sub" class="layui-input" style="height:38px">'+adminSubOptions(cats, initCatId, r.sub)+'</select></div>'
@@ -2548,34 +2506,30 @@ function adminOpenForm(row){
       +'</div>';
     // 手机屏宽 < 560 时不能写死 560px（会超出屏幕、输入框跑到视口外点不到）→ 用 96% 自适应
     var fw = (window.innerWidth && window.innerWidth < 600) ? '96%' : '560px';
-    layer.open({ type:1, title:(isNew?'新增单词':'编辑：'+(r.word||'')), area:[fw,'auto'],'btn':['保存','取消'], shadeClose:false,
+    layer.open({ type:1, title:'编辑：'+(r.word||''), area:[fw,'auto'],'btn':['保存','取消'], shadeClose:false,
       content:html,
       success:function(){
-        var f=document.getElementById('af_word');
-        var f2=document.getElementById('af_phonetic');
         var f3=document.getElementById('af_meaning');
-        if(isNew && f){ f.focus(); } else if(f2){ f2.focus(); } else if(f3){ f3.focus(); }
+        if(f3){ f3.focus(); }
         var cs=document.getElementById('af_cat');
         if(cs) cs.addEventListener('change', function(){
           var sub=document.getElementById('af_sub');
           if(sub) sub.innerHTML=adminSubOptions(cats, cs.value, ''); // 换一级：二级重置
         });
-        // 新增时：输入单词后自动查有道，回填 音标 / 中文释义 / 例句 / 英文 memo（只填空框，不覆盖已填内容）
-        if(isNew && f){ authLookupBind(f); }
       },
       yes:function(idx){
         var g=function(id){ var el=document.getElementById(id); return el?el.value:''; };
         var catVal=g('af_cat'), subVal=g('af_sub');
-        // 单词创建后不可改：编辑时强制回填原词（即使有人绕过 readonly 改了 DOM）
-        var wordVal = isNew ? g('af_word').trim() : String(r.word||'');
+        // 单词创建后不可改：强制回填原词（即使有人绕过 readonly 改了 DOM）
+        var wordVal = String(r.word||'');
         // 编辑时不展示音标输入框：保留库里原值，避免被清空
-        var phonVal = isNew ? g('af_phonetic').trim() : String(r.phonetic||'');
+        var phonVal = String(r.phonetic||'');
         var form={ word:wordVal, phonetic:phonVal, meaning:g('af_meaning').trim(), sentence:g('af_sentence').trim(),
                    memo:g('af_memo').trim(), catId: catVal?parseInt(catVal,10):null, subId: subVal?parseInt(subVal,10):null };
         if(!form.word){ layer.msg('单词不能为空',{icon:2}); return; }
         if(!form.catId){ layer.msg('请选择一级分类',{icon:2}); return; }
         if(!form.subId){ layer.msg('请选择二级分类',{icon:2}); return; }
-        adminSave(isNew?null:r.id, form, r.word, function(){ layer.close(idx); });
+        adminSave(r.id, form, r.word, function(){ layer.close(idx); });
       }
     });
   });
