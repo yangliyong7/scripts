@@ -1620,29 +1620,10 @@ function liveMaybe(){
    pipe an <audio> element into Web Audio (createMediaElementSource yields silence), so this is
    the only path that produces captions on iPad. */
 var LS={ es:null, id:null, url:null };
-var LIVE_ASR_JS_VER='20261226b';
 function liveStopBackend(){
   if(LS.es){ try{ LS.es.close(); }catch(e){} LS.es=null; }
   LS.id=null; LS.url=null;
 }
-
-/* ===== 手机端诊断面板：没有 F12 时把失败现场显示在页面上，截图即可 ===== */
-function liveDiagShow(info){
-  try{
-    var box=document.getElementById('liveDiag');
-    if(!box){
-      box=document.createElement('div');
-      box.id='liveDiag';
-      box.style.cssText='margin-top:8px;padding:8px 10px;border-radius:8px;background:#fff1f2;border:1px solid #fecdd3;color:#9f1239;font-size:12px;line-height:1.6;word-break:break-all';
-      var host=document.getElementById('liveAsrStatus');
-      if(host && host.parentNode){ host.parentNode.insertBefore(box, host.nextSibling); } else { document.body.appendChild(box); }
-    }
-    box.style.display='';
-    box.textContent='诊断：'+info.stage+' 失败 · 耗时 '+(info.ms||0)+'ms · '+(info.err||'')+(info.url?(' · 频道 '+info.url):'');
-  }catch(e){}
-}
-function liveDiagClear(){ var b=document.getElementById('liveDiag'); if(b){ b.style.display='none'; b.textContent=''; } }
-
 function liveStartBackend(){
   var sel=document.getElementById('liveChannel');
   var url=sel?sel.value:'';
@@ -1660,27 +1641,25 @@ function liveStartBackend(){
     LS.id=j.streamId; LS.url=url;
     var es=new EventSource('/asr/live/'+encodeURIComponent(j.streamId));
     LS.es=es;
-    es.onopen=function(){ liveAsrStatus('字幕已开启 ✓','#16a34a'); liveDiagClear(); };
+    es.onopen=function(){ liveAsrStatus('字幕已开启 ✓','#16a34a'); };
     es.onmessage=function(ev){
       try{
         var d=JSON.parse(ev.data);
-        if(d.error){ console.warn('[asr]',d.error); liveAsrStatus('字幕服务异常，请重试','#b91c1c'); liveDiagShow({stage:'SSE 错误事件', err:String(d.error).slice(0,80), ms:0, url:LS.url||''}); liveStopBackend(); return; }
+        if(d.error){ console.warn('[asr]',d.error); liveAsrStatus('字幕服务异常，请重试','#b91c1c'); liveStopBackend(); return; }
         if(d.done && d.done.length){ for(var i=0;i<d.done.length;i++){ liveCommitLine(d.done[i]); } }
         liveSetPartial(d.partial||'');
       }catch(e){ console.error('[live-asr] bad message', e); }
     };
-    es.onerror=function(){ liveAsrStatus('字幕连接断开','#b91c1c'); liveDiagShow({stage:'SSE /asr/live/'+(LS.id||'?'), err:'EventSource onerror', ms:0, url:LS.url||''}); liveStopBackend(); A.on=false; liveAsrBtn(); };
+    es.onerror=function(){ liveAsrStatus('字幕连接断开','#b91c1c'); liveStopBackend(); A.on=false; liveAsrBtn(); };
     return j;
   }).catch(function(e){
     if(e&&e.message==='no channel') throw e;
     var ms=Date.now()-t0;
     console.warn('[live-asr] start failed', e && e.message, ms+'ms');
-    // 手机端没有 F12：把失败现场写到页面上，方便截图（不要只留 console）
     var _why='';
     if(e&&e.message) _why=String(e.message).slice(0,40);
     else if(ms<800) _why='请求被拦 '+ms+'ms';
     liveAsrStatus('字幕服务启动失败'+( _why?'（'+_why+'）':'')+'，请稍后重试或换台','#b91c1c');
-    liveDiagShow({stage:'POST /asr/live', err:(e&&e.message)||'unknown', ms:ms, url:url, ua:(navigator&&navigator.userAgent||'').slice(0,60)});
     throw e;
   });
 }
