@@ -19,4 +19,32 @@
     html += '</div></section>';
   }
   lib.insertAdjacentHTML('beforeend', html);
+
+  /* 顶部统计与文案改为运行时按「启用词」计算（停用/删除后不会再显示死数） */
+  try{
+    var on = V.filter(function(v){ return v && v.word && v.disabled!==1 && v.disabled!==true; });
+    var n = on.length, withImg = 0, withSent = 0, catSet = {};
+    for (var k=0;k<n;k++){ var e2=on[k]; if (e2.sentence && String(e2.sentence).trim()) withSent++; if (e2.catLabel) catSet[e2.catLabel]=1; }
+    var nCat = Object.keys(catSet).length || CATS.length;
+    var fmt = function(x){ return String(x).replace(/\B(?=(\d{3})+(?!\d))/g, ','); };
+    var setText = function(id, txt){ var el=document.getElementById(id); if(el) el.textContent=txt; };
+    var stats = document.querySelectorAll('.hero-stats .stat');
+    if (stats.length >= 4){
+      stats[0].querySelector('b').textContent = fmt(n);
+      stats[1].querySelector('b').textContent = String(nCat);
+      stats[2].querySelector('b').textContent = fmt(n);   /* 配图：每词一张 */
+      stats[3].querySelector('b').textContent = fmt(withSent);
+    }
+    var heroP = document.querySelector('.campaign-copy p');
+    if (heroP) heroP.textContent = '收录 ' + fmt(n) + ' 个词汇，每个都配有插画和实用例句，按 ' + nCat + ' 个主题分类整理。';
+    var hintEl = document.getElementById('pronHint');
+    if (hintEl) hintEl.textContent = fmt(n) + ' 个词汇，点击卡片听美式发音';
+    var fr = document.getElementById('filter-results'); if (fr) fr.textContent = fmt(n) + ' 个词条';
+    var hdr = document.querySelector('.header-tool span'); if (hdr) hdr.textContent = fmt(n) + ' 词';
+    var foot = document.querySelector('.footer p');
+    if (foot) foot.textContent = '趣味英语词汇百科全书 · 共 ' + fmt(n) + ' 词 · 例句均为自编例句';
+    var meta = document.querySelector('meta[name="description"]');
+    if (meta) meta.setAttribute('content', '趣味英语词汇百科全书 — ' + fmt(n) + ' 个词汇，配插画与自编例句，按 ' + nCat + ' 个主题分类。');
+    window.__ENC_STATS = { words:n, cats:nCat, sentences:withSent };
+  }catch(err){ try{ console.error('encyclopedia stats failed', err); }catch(e){} }
 })();
