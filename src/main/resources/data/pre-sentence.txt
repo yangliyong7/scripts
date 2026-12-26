@@ -329,6 +329,7 @@ attest: Customer reviews attest to the quality and durability of these hand‑ma
 attorney: The defence attorney questioned witnesses to protect the defendant’s legal rights.
 attribute: Researchers attribute the population rise to improved medical care and food supply.
 attrition: Poor working conditions can raise staff attrition and disrupt team stability.
+atypical: It is atypical for such a young researcher to lead an international fieldwork team, yet her published work was praised by peers.
 audacious: The audacious plan to build a floating city attracted global attention.
 audible: Human ears can pick up audible sound within a certain frequency range.
 auditor: An external auditor checks accounts independently to spot financial errors.
