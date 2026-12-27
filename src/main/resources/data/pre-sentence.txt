@@ -1772,6 +1772,7 @@ handout: The tutor distributed a concise course handout summarising the core the
 hanukkah: Jewish families gather to celebrate Hanukkah with special food and prayers.
 harbor: The cove forms a safe harbor for small fishing boats during stormy weather.
 hare: The wild hare relies on sharp hearing and rapid speed to evade predators.
+harmonica: He played a tune on his harmonica.
 harp: Some critics harp about minor flaws while ignoring the overall progress.
 harpoon: The ancient whaler stood at the bow, ready to throw a heavy iron harpoon.
 hassle: Renewing the permit turned out to be a real hassle with many forms to fill in.
@@ -2345,6 +2346,7 @@ maturity: Experts believe emotional maturity matters more than academic grades w
 mausoleum: Beneath the hill lies an ancient stone mausoleum built to house the remains of a powerful ruler.
 maven: She is widely known as a maven of sustainable fashion and often shares practical advice online.
 maverick: As a political maverick, he often votes against his own party and supports unpopular but progressive reforms.
+maxim: One important maxim is simply: be relevant.
 mayhem: A sudden power outage created mayhem in the busy shopping centre as shoppers struggled to find exits.
 meagre: Many migrant workers struggle to cover basic living costs on their meagre income.
 meander: A narrow stream meanders through the quiet valley, passing farmland and ancient woodland.
@@ -2791,6 +2793,7 @@ physic: The old garden physic of honey and lemon still soothes coughs.
 physical: Regular physical activity reduces the risk of depression.
 physiologic: Doctors distinguish pathologic changes from normal physiologic variation.
 pickpocket: Tourist crowds attract every pickpocket in the city.
+pictorial: The booklet also contains pictorial guides for the novice bicycle rider.
 picturesque: The picturesque village draws painters every autumn.
 pierce: The needle pierces the foil seal cleanly.
 piety: Her quiet piety showed in daily visits to the elderly.
