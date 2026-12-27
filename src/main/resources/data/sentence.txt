@@ -317,7 +317,7 @@ blacksmith: The village blacksmith made horseshoes and simple farming tools.
 bladder: The urinary bladder stores urine before it leaves the body.
 blade: Be careful with the sharp razor blade, or you may cut your finger.
 blame: Many people blame poor planning for the failure of the project.
-bland: He listened to the bad news with a bland expression.
+bland: He gave a bland reply.
 blanket: The government imposed a blanket ban on smoking in public places.
 blast: The minister was widely blasted for making insensitive comments during a national crisis.
 blaster: The company hired experienced blasters to remove large sections of rock.
@@ -3560,7 +3560,7 @@ toss: Many people toss and turn at night when they feel anxious, making it hard 
 tot: The a tiny tot waved happily at the camera.
 tote: I’m looking for a canvas tote bag to carry groceries.
 toucher: As a natural toucher, she tends to make gentle physical contact when communicating with others.
-tough: Climate change is a tough problem that requires cooperation between governments, businesses and ordinary citizens worldwide.
+tough: It’s a tough decision between staying here and moving abroad for a better job.
 toughie: That final maths question was a real toughie, and only a handful of students managed to work out the correct answer.
 tour: The next tour of the wine cellar will plan in two in-in minutes… Joey, what are you doing?
 tournament: The regional sports tournament attracts amateur athletes from dozens of towns, who compete in running, ball games and swimming events.

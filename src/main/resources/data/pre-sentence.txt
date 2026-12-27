@@ -1395,7 +1395,7 @@ estuary: A river estuary forms where freshwater flowing downstream mixes with sa
 ethanol: Many nations blend ethanol fuel with petrol to cut fossil fuel reliance and lower greenhouse gas emissions from road transport.
 ethereal: Soft morning mist wrapped around the mountain peaks, lending the whole landscape an ethereal beauty that captivated visitors.
 ethnic: Policies should respect the traditions and needs of every ethnic minority and ensure they enjoy equal opportunities.
-ethos: They all seem to stick to the ethos of regional, seasonal produce.
+ethos: The company ethos is to move fast.
 etiquette: Every social setting has its own unwritten rules of etiquette that help people interact politely and avoid offence.
 etymology: Dictionaries often trace the etymology of a word to show how its spelling and meaning have shifted over centuries.
 eulogy: A close family friend was chosen to deliver a warm eulogy that recalled the deceased’s kindness and lifelong devotion to community service.
@@ -1703,6 +1703,7 @@ gossamer: The dragonfly's gossamer wings shimmered in the sunlight as it hovered
 gossip: Some employees spread gossip about their colleagues, which can damage trust and create unnecessary tension in the workplace.
 gothic: Gothic architecture is famous for its pointed arches, stained-glass windows and towering structures, which can be seen in many medieval European cathedrals.
 gouge: During the natural disaster, some retailers were accused of price gouging after dramatically increasing the prices of bottled water and essential supplies.
+gourd: A large bowl of white gourd soup also costs five Fen.
 gourmet: Many tourists visit the city to enjoy gourmet food prepared by experienced chefs using fresh local ingredients.
 gout: Rich foods and alcohol can trigger gout attacks.
 gown: She wore an elegant evening gown to the company's annual awards ceremony, where hundreds of employees gathered to celebrate their achievements.
@@ -1774,7 +1775,7 @@ hare: The wild hare relies on sharp hearing and rapid speed to evade predators.
 harp: Some critics harp about minor flaws while ignoring the overall progress.
 harpoon: The ancient whaler stood at the bow, ready to throw a heavy iron harpoon.
 hassle: Renewing the permit turned out to be a real hassle with many forms to fill in.
-haste: The report was written in haste and contained several factual inaccuracies.
+haste: We skipped some tests to save time, but we had to fix it later. Haste makes waste.
 hasten: Improved communication technology helped hasten the process of global information exchange.
 hasty: Without full evidence, policymakers should avoid making a hasty decision.
 hatchet: After years of tension, the two communities finally agreed to bury the hatchet.
@@ -1864,6 +1865,7 @@ humorous: During the dinner party, my friend told a humorous story about his fir
 hunch: I have a hunch that I performed well in the interview because the manager seemed particularly interested in my previous work experience.
 hunker: During the economic downturn, many families decided to hunker down and reduce unnecessary spending until their financial situation improved.
 hurdle: Students from disadvantaged backgrounds often need to overcome financial hurdles to gain access to higher education.
+hyacinth: Today the flower is called the hyacinth.
 hybridization: Scientists use genetic hybridization to develop crop varieties that combine high yields with greater resistance to diseases.
 hydrant: Firefighters quickly located a nearby fire hydrant to obtain enough water to control the fire in the residential building.
 hydrate: People who exercise outdoors in hot weather should stay hydrated by drinking water regularly to avoid dehydration.
@@ -2082,6 +2084,7 @@ intersection: A new traffic light was installed at the busy intersection where c
 interval: The sensors take readings at regular intervals to track changes in water temperature.
 intervene: The UN was asked to intervene in the border conflict to prevent further bloodshed.
 intimation: The sudden silence among the forest birds was an intimation of a nearby predator.
+intonation: We worked on pronunciation, stress and intonation.
 intoxicate: The driver was found heavily intoxicated with alcohol and faced severe legal penalties.
 intra: Intra-office messaging replaced most internal email.
 intranet: Staff can check payslips and submit leave requests on the company intranet.
@@ -2326,6 +2329,7 @@ marshal: Countries use them to marshal resources and waive rules in order to eas
 marsupial: The koala is a marsupial animal that spends most of its life in eucalyptus trees.
 martyrdom: The early Christians who suffered martyrdom under Roman rule were later venerated as saints.
 mascot: The official mascot of the 2024 Paris Olympics is the Phryge, a red cap symbolizing freedom.
+mason: He carved marble faster than any mason.
 masses: The bright new world would be available not just to the wealthy, but to the masses.
 massif: 50 people are spending the night stranded inside cable cars at an altitude of more than 3,000 meters over the Mont Blanc massif in the Alps.
 masterpiece: The Great Wall is widely regarded as a masterpiece of ancient engineering.
@@ -4099,6 +4103,7 @@ wrinkle: Iron out the wrinkle before the interview.
 writ: The court issued a writ freezing the assets.
 xenophobia: Travel journalism softens xenophobia better than lectures.
 yacht: The yacht charter includes a skipper and two kayaks.
+yak: As I learned working among the Tuvans, nomadic yak herders of South Siberia, words can also be anchored to a specific place.
 yeast: Yeast converts sugar into the beer's alcohol and fizz.
 yen: A yen for the sea brought her back to the harbour town.
 yield: The orchard's yield doubled after better pruning.
