@@ -31,14 +31,18 @@ public class VocabService {
     private final VocabSubcategoryMapper subcategoryMapper;
     /** 向量重算（独立 Bean，@Async 才生效；详见 VectorRebuildService 的说明）。 */
     private final VectorRebuildService vectorRebuild;
+    /** 例句源文件回写（admin 改例句后同步 pre-sentence/sentence.txt，防 deploy 被旧 txt 覆盖）。 */
+    private final SentenceSourceStore sentenceSourceStore;
 
     public VocabService(VocabWordMapper mapper, VocabCategoryMapper categoryMapper,
                         VocabSubcategoryMapper subcategoryMapper,
-                        VectorRebuildService vectorRebuild) {
+                        VectorRebuildService vectorRebuild,
+                        SentenceSourceStore sentenceSourceStore) {
         this.mapper = mapper;
         this.categoryMapper = categoryMapper;
         this.subcategoryMapper = subcategoryMapper;
         this.vectorRebuild = vectorRebuild;
+        this.sentenceSourceStore = sentenceSourceStore;
     }
 
     /**
@@ -235,12 +239,22 @@ public class VocabService {
         cur.setWord(word);
         cur.setPhonetic(trim(form.getPhonetic()));
         cur.setMeaning(trim(form.getMeaning()));
-        cur.setSentence(trim(form.getSentence()));
+        String oldSentence = cur.getSentence() == null ? "" : cur.getSentence();
+        String newSentence = trim(form.getSentence());
+        cur.setSentence(newSentence);
         applyCategory(cur, form.getCatId(), form.getSubId());
         try {
             mapper.updateById(cur);
         } catch (DuplicateKeyException dup) {
             throw new IllegalArgumentException("单词已存在：" + word);
+        }
+        // 例句变了 -> 回写例句源 txt（sync_sentences.py 以 txt 为准，不回写的话下次 deploy 会把库里的新句盖回旧句）。
+        // 回写失败只记日志，不影响已保存的库内结果。
+        if (!newSentence.equals(oldSentence.trim())) {
+            String err = sentenceSourceStore.writeBack(word, newSentence);
+            if (err != null) {
+                LOG.warn("sentence write-back failed for {}: {}", word, err);
+            }
         }
         return VocabAdminRow.of(mapper.selectById(id));
     }
