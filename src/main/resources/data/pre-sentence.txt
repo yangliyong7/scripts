@@ -3991,7 +3991,7 @@ verve: The orchestra played the finale with fresh verve.
 vestige: No vestige of the original city wall survives above ground.
 veto: The president vetoed the spending bill.
 vex: Mixed signals vex even loyal customers.
-viable: Carpooling is viable only where schedules align.
+viable: The approach is technically possible, but it is not commercially viable.
 vibrant: The vibrant night market runs till midnight.
 vicar: The vicar runs the food bank from the parish hall.
 vice-versa: Staff follow customers online, and vice versa.
