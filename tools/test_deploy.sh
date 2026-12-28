@@ -227,9 +227,11 @@ if command -v curl >/dev/null 2>&1; then
   else
     bad "本机 8081 /dashboard.html -> HTTP $code（Spring Boot 没起来？跑 sh tools/restart_scripts.sh）"
   fi
-  code=$(curl -s -o /dev/null -m 15 -w '%{http_code}' https://admin.easybuyvip.com/dashboard.html 2>/dev/null || echo 000)
+  # admin.easybuyvip.com 自 2026-12-26 起整体 301 到 www，所以这里跟 -L 看最终码，
+  # 301 本身是预期行为，不算失败。
+  code=$(curl -s -L -o /dev/null -m 15 -w '%{http_code}' https://admin.easybuyvip.com/dashboard.html 2>/dev/null || echo 000)
   if [ "$code" = "200" ]; then
-    ok "线上 admin.easybuyvip.com/dashboard.html -> HTTP 200"
+    ok "线上 admin.easybuyvip.com/dashboard.html -> HTTP 200（301 到 www 后）"
   elif [ "$code" = "000" ]; then
     warn "线上 admin 不可达（网络/GFW？）"
   else
