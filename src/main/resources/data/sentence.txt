@@ -930,7 +930,7 @@ deprecate: Doctors deprecate the use of this drug for patients with dementia.
 deprivation: Chronic sleep deprivation has been linked to weakened immune function and impaired cognitive performance.
 deprive: Children who are deprived of play opportunities may struggle to develop social skills and emotional resilience.
 deputy: When the manager is away on business, the deputy manager is responsible for daily operations.
-derail: The train derailed shortly after leaving the station, injuring several passengers.
+derail: The rain derailed our plan to play football
 deranged: The report described the offender as a mentally deranged young man.
 derive: Many modern scientific terms are derived from ancient Greek and Latin.
 deserve: Students who work hard deserve to be rewarded, regardless of their starting point.
