@@ -70,6 +70,20 @@ public class VocabController {
         return vectorService.payload();
     }
 
+    /**
+     * 后台：全量补齐/重算向量（异步，立即返回）。日常不需要 —— admin 改释义时已按词增量重算；
+     * 用于灾备恢复（vocab_vector 表被清空/换模型后重新灌一遍）。
+     */
+    @PostMapping("/admin/vectors/rebuild")
+    public ResponseEntity<?> rebuildVectors(@RequestHeader(value = "X-Admin-Token", required = false) String token) {
+        ResponseEntity<?> denied = guard(token);
+        if (denied != null) {
+            return denied;
+        }
+        vectorService.rebuildAsync();
+        return ResponseEntity.accepted().body(java.util.Map.of("status", "rebuild started"));
+    }
+
     @GetMapping("/stats")
     public VocabStatsResponse stats() {
         return VocabStatsResponse.builder()
