@@ -2256,7 +2256,7 @@ livid: The idea that you can't be pretty and have a brain makes me absolutely li
 loathe: Nicole loathes public speaking, but must do it for her job.
 lobe: Doctors told him the frontal lobe of his brain that controls emotions was hit.
 locality: This is the biggest hospital in the locality. It has 700 beds.
-locomotion: Flight is the primary means of locomotion for most bird species and is used for breeding, feeding, and predator avoidance and escape.
+locomotion: Walking, running and jumping are all forms of human locomotion.
 locomotive: The world’s largest operating steam locomotive will chug through Northern California next month.
 locus: The concept of locus of control refers to whether people believe outcomes depend on their own actions or external forces.
 lofty: Not all of these lofty ambitions were realized, but the attempt itself was worthwhile.

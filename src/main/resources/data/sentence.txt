@@ -1322,7 +1322,7 @@ flip: We decided to flip a coin to choose who would give the first presentation.
 flipper: The seal uses its strong flippers to swim fast in cold oceans.
 flirt: Hikers who ignore weather warnings are flirting with danger in the mountains.
 flirtatious: He regretted making that flirtatious remark after seeing her unhappy reaction.
-float: Light leaves float on the water and move slowly with the gentle stream.
+float: I floated an idea about building a small garden in our community.
 flock: A flock of migratory birds passes over the plateau every spring.
 floe: As global warming worsens, large ice floes break apart and melt quickly.
 flooding: Trees and wetlands can reduce the risk of flooding along the river.
@@ -1625,7 +1625,7 @@ hip: Frequent carrying of young children can put persistent strain on the hip jo
 hippie: The hippie movement emerged in the 1960s and challenged traditional social values of that era.
 hippo: Hippos are often seen heaving themselves out of the water to graze at dusk.
 hiss: The snake hissed loudly when the naughty child came close to its hideaway.
-hitchhike: Hitchhiking can be a hazard for lone travellers in the heathland.
+hitchhike: I tried to hitchhike to the football game, but it took me ages to find a ride.
 hobby: Many people take up a new hobby after retirement to enrich their spare time and reduce stress.
 hockey: Field hockey is a popular team sport for girls in many British secondary schools.
 hoedown: The hoedown was a local tradition, a legacy handed down from early settlers.
@@ -1648,7 +1648,7 @@ hoof: Farriers trim and care for a horse’s hoof regularly to prevent injury.
 hook: The angler carefully fixed the worm onto the fish hook before casting the line.
 hooker: Oh come on we went, we went to Time Square, we found ninja stars, I almost got arm broken by a hooker...
 hoop: The hemp bucket was held tight by strong wooden hoops.
-hop: The little boy hurt his ankle and had to hop on one foot to reach the bench.
+hop: I hopped on the bus just before it left.
 horizon: A faint line of mountains appeared on the horizon as the sun rose slowly.
 horn: The top honcho kept a horn of a bull as an heirloom in his secret hideaway.
 horny: Birds have horny beaks instead of teeth for pecking and feeding.
@@ -1754,7 +1754,6 @@ infect: Viruses can infect people with weak immune systems easily through airbor
 infection: Regular hand‑washing and good ventilation are simple yet effective ways to prevent infection in crowded public spaces.
 infer: Researchers infer ancient climate conditions from the chemical composition of ice cores drilled deep inside glaciers.
 infested: If abandoned farmland is left unmanaged for years, it will soon become infested with invasive weeds and harmful insects.
-infiltrating: Radical ideas gradually infiltrate into vulnerable communities.
 inflate: Cyclists need to inflate their tyres to an appropriate pressure before long trips to avoid punctures on rough roads.
 inflict: The chemical spill inflicted lasting harm on marine ecosystems.
 infomercial: Many cable channels air infomercials late at night to fill empty airtime.
@@ -1763,7 +1762,7 @@ infuriate: Many consumers were infuriated by the company’s dishonesty.
 infuse: Further statistics are provided vide infra.
 ingest: Some pets accidentally ingest plastic fragments while foraging.
 ingredient: Chefs carefully select fresh raw ingredients every morning.
-inhabit: The island is inhabited by a small native community.
+inhabit: Small animals and birds inhabit this quiet forest all year round.
 inhospitable: Some microbes can survive in otherwise inhospitable conditions.
 initiate: The government initiated a campaign to reduce food waste.
 initiative: The city launched an initiative to cut single‑use plastic.
