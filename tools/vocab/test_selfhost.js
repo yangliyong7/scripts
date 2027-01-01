@@ -7,7 +7,7 @@ const { pipeline, env } = require('@xenova/transformers');
 env.allowRemoteModels = false;
 env.allowLocalModels = true;
 env.useBrowserCache = false;
-env.localModelPath = path.join(process.cwd(), 'model') + '/';
+env.localModelPath = process.env.LOCAL_MODEL_PATH || '/var/www/vocab/model/';
 env.cacheDir = path.join(__dirname, 'hf-cache');
 
 const MODEL = 'Xenova/paraphrase-multilingual-MiniLM-L12-v2';
