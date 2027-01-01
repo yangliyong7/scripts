@@ -282,7 +282,9 @@ PYTHONUTF8=1 PYTHONIOENCODING=utf-8 python tools/sync_sentences.py \
 
 另外，**读取**词表来生成派生文件 / 自测的工具也已全部改从 DB 取数，不再依赖磁盘上那份冻结的 `data.js`，取词口径与后端 `listAll`（`vocab_word` id 升序）一致：
 
-- `tools/vocab/gen_vectors.js`（已退役，仅留作离线备用；向量现在由后端 `vocab_vector` 表维护）、`tools/vocab/test_zh_search.js`、`tools/vocab/test_selfhost.js`、`tools/vocab/gen_extras.js` → 用 Node `fetch` 调 `GET /api/vocab/all`（可用 `--api=` 参数或 `VOCAB_API` 环境变量覆盖，默认 `http://localhost:8081/api/vocab/all`，需 Spring Boot 在 8081 运行）。
+- `tools/vocab/test_zh_search.js`、`tools/vocab/test_selfhost.js`、`tools/vocab/gen_extras.js` → 用 Node `fetch` 调 `GET /api/vocab/all`（可用 `--api=` 参数或 `VOCAB_API` 环境变量覆盖，默认 `http://localhost:8081/api/vocab/all`，需 Spring Boot 在 8081 运行）。
 - `tools/gen_roots.py` → 经 `tools/vocabdb.py` 的 `load_words` 直接读库（同样的 id 升序）。
 
 这些工具跑之前必须先起后端（`sh tools/restart_scripts.sh`），否则取不到词表。
+
+# 旧静态导数产物与离线重算脚本已退役（向量改由后端 vocab_vector 表维护）

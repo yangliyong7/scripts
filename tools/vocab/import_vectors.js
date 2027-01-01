@@ -2,7 +2,7 @@
 /**
  * 一次性 bootstrap：把旧 static/js/vectors.js（base64 int8 + index）灌进 MySQL vocab_vector。
  *
- * 之后向量由后端维护（admin 改释义 → VocabVectorService 单条重算），不需要再跑 gen_vectors.js。
+ * 之后向量由后端维护（admin 改释义 → VocabVectorService 单条重算）。
  *
  * 用法（在 scripts/ 下）：
  *   node tools/vocab/import_vectors.js            # 写库（已存在的 word 跳过）
