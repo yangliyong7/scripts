@@ -27,7 +27,7 @@ import org.springframework.web.bind.annotation.*;
  *
  * <pre>
  * GET /api/vocab/stats                 总数 + 分类统计
- * GET /api/vocab/all                   全量词表（裸数组，供 dashboard 一次性加载；【含停用行】以保 vectors.js 下标对齐）
+ * GET /api/vocab/all                   全量词表（裸数组，供 dashboard 一次性加载；【含停用行】）
  * GET /api/vocab/all-active            全量词表·仅启用（百科 / 拼写练习等纯展示页用，后端已过滤 disabled=1）
  * GET /api/vocab/cats                  分类元数据（裸数组，code/label/color/icon/order/count，每项含 subs 二级数组）
  * GET /api/vocab?offset=0&limit=50     分页（按 freq 降序）
@@ -35,7 +35,7 @@ import org.springframework.web.bind.annotation.*;
  * GET /api/vocab/sub/{sub}             按二级分类
  * GET /api/vocab/{word}                单词精确查询
  * GET /api/vocab/search?prefix=ab&limit=20  前缀搜索
- * GET /api/vocab/vectors              词义向量（替代 js/vectors.js；{model,dim,n,scale,data,index}）
+ * GET /api/vocab/vectors              词义向量（vocab_vector 表；{model,dim,n,scale,data,index}）
  *
  * 词库后台（dashboard「词库管理」，增删改查）——需请求头 X-Admin-Token，见 app.vocab.admin-token：
  * GET    /api/vocab/admin/list         分页 + 搜索（含停用词）  ?q=&state=all|active|disabled&offset=&limit=
@@ -61,9 +61,8 @@ public class VocabController {
     }
 
     /**
-     * 词义向量（word -> int8 向量）。替代静态 js/vectors.js：
-     * 结构与原 VOCAB_VEC 同构（{model,dim,n,scale,data(base64 int8),index(word->slot)}），
-     * dashboard 的语义检索只是把数据来源从 <script src=vectors.js> 换成这个接口。
+     * 词义向量（word -> int8 向量，来自 vocab_vector 表）。
+     * 结构：{model,dim,n,scale,data(base64 int8 拼接),index(word->slot)}，与旧 VOCAB_VEC 同构。
      */
     @GetMapping("/vectors")
     public VocabVectorService.VectorPayload vectors() {
@@ -98,7 +97,7 @@ public class VocabController {
     }
 
     /** 显示专用「仅启用词」全量：百科 / 拼写练习页用，后端已过滤 disabled=1。
-     *  dashboard 语义检索必须继续用 /all（全量、含停用行）以保 vectors.js 下标对齐，勿切到此接口。 */
+     *  dashboard 仍需 /all（含停用行），以便按 word 对齐到 vocab_vector 的全部向量。 */
     @GetMapping("/all-active")
     public List<VocabWord> allActive() {
         return service.listActive();

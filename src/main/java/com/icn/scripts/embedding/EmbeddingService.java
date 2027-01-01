@@ -20,7 +20,7 @@ import org.springframework.stereotype.Service;
  * Server-side sentence embeddings using the MiniLM ONNX model (Xenova/paraphrase-multilingual-
  * MiniLM-L12-v2, quantized) + the HuggingFace WordPiece tokenizer. This replaces the in-browser
  * transformers.js + 118MB model: the browser now asks POST /embed for a query vector and does the
- * cosine ranking itself against its precomputed vectors.js.
+ * cosine ranking itself against the precomputed vectors served by /api/vocab/vectors.
  *
  * Output matches transformers.js feature-extraction({pooling:'mean', normalize:true}):
  * mean-pool last_hidden_state over the attention mask, then L2-normalize to 384 dims.

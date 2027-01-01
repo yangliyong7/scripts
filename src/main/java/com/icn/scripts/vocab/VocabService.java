@@ -100,20 +100,16 @@ public class VocabService {
     }
 
     /** 全量词表（供 dashboard / 各页面一次性加载，替代旧的 data.js 整包）。
-     *  必须按 id 升序：id 即首次入库时按词表顺序落下的行序，与 vectors.js 的下标对齐一致，
-     *  换成按词/word 排序会导致语义向量错位。
-     *  注意：这里【包含】停用词（disabled=1）——向量下标对齐依赖完整行序，前端各展示页自行按
-     *  disabled 过滤，绝不能在此处 WHERE disabled=0，否则停用一行、其后所有词向量集体错位。 */
+     *  按 id 升序（首次入库的行序）。语义向量已改为按 word 存 vocab_vector 表，行序不再影响
+     *  语义检索。这里【包含】停用词（disabled=1），由前端各展示页自行按 disabled 过滤。 */
     public List<VocabWord> listAll() {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
         q.orderByAsc(VocabWord::getId);
         return mapper.selectList(q);
     }
 
-    /** 显示专用「仅启用词」全量列表：百科 / 拼写练习页用，不参与 vectors.js 下标对齐。
-     *  与 listAll 的区别是 WHERE disabled=0 且按 word 字母序（不区分大小写）排序——
-     *  展示页本来就是按字母浏览的，这里排序不影响任何向量下标（向量只认 listAll 的 id 序）。
-     *  dashboard 的语义检索必须继续用 listAll（全量、id 序）以保证向量下标不错位。 */
+    /** 显示专用「仅启用词」全量列表：百科 / 拼写练习页用。
+     *  与 listAll 的区别是 WHERE disabled=0 且按 word 字母序（不区分大小写）排序。 */
     public List<VocabWord> listActive() {
         LambdaQueryWrapper<VocabWord> q = new LambdaQueryWrapper<>();
         q.eq(VocabWord::getDisabled, 0).orderByAsc(VocabWord::getWord);
@@ -188,8 +184,8 @@ public class VocabService {
     }
 
     // ================= 后台管理 CRUD（写库） =================
-    // 删除 = 软删除（置 disabled），绝不物理删行：vocab_word 的 id 升序行序是 vectors.js
-    // 语义向量下标对齐的依据，删一行会让其后所有词的向量整体错位，且无法靠「恢复」还原。
+    // 删除 = 软删除（置 disabled），不物理删行：id 保持稳定，便于回滚与审计（向量表按 word 存，
+    // 不依赖行序；物理删除会让 id 复用/空缺，历史引用难追）。
 
     /** 后台分页列表：可按词/释义模糊搜索；state=all|active|disabled；按 id 升序（含停用词）。 */
     public VocabAdminPage listAdmin(String q, String state, int offset, int limit) {
@@ -314,7 +310,7 @@ public class VocabService {
         return out;
     }
 
-    /** 软删除/恢复：置 disabled 标记，保留行，vectors.js 下标不受影响。 */
+    /** 软删除/恢复：置 disabled 标记，保留行（向量按 word 存，不受影响）。 */
     public void setDisabled(long id, boolean disabled) {
         if (mapper.selectById(id) == null) {
             throw new IllegalArgumentException("记录不存在: " + id);

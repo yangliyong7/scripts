@@ -43,7 +43,7 @@ public class VocabWord {
     private String c;
 
     /** 软删除/停用标记：0=启用，1=停用。行始终保留在 vocab_word 中，
-     *  以维持 id 升序行序与 vectors.js 向量下标对齐；停用词在各展示页过滤掉，
-     *  但 /api/vocab/all 仍原样返回，物理删除才会破坏对齐。 */
+     *  停用词在各展示页过滤掉，但 /api/vocab/all 仍原样返回（dashboard 的语义检索按 word
+     *  查向量表，行序无关；保留行只是让 id 稳定、便于回滚）。 */
     private Integer disabled;
 }

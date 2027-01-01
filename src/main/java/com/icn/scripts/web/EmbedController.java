@@ -15,7 +15,8 @@ import org.springframework.web.bind.annotation.RestController;
  * Sentence-embedding endpoint that replaces the in-browser MiniLM model.
  * Accepts an {@link EmbedRequest} ({"text":"..."}) and returns an {@link EmbedResponse}
  * ({"vector":[...384 floats...],"dim":384}). The browser does the cosine ranking itself against
- * its precomputed vectors.js, so only the query needs to be embedded here (one vector per request).
+ * its precomputed word vectors (GET /api/vocab/vectors), so only the query needs to be embedded here
+ * (one vector per request).
  * Errors return an {@link ErrorResponse} with the appropriate HTTP status.
  *
  * @author yangliyong

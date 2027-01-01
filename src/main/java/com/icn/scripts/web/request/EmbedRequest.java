@@ -5,7 +5,7 @@ import lombok.Data;
 /**
  * Request body for {@code POST /embed}. The browser sends a free-text query and the backend
  * returns its MiniLM sentence embedding; only the query needs embedding (word vectors live in
- * the frontend's precomputed vectors.js).
+ * the frontend's precomputed word vectors from /api/vocab/vectors).
  *
  * @author yangliyong
  */

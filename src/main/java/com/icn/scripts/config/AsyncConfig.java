@@ -62,7 +62,7 @@ public class AsyncConfig implements AsyncConfigurer {
         ex.setQueueCapacity(8);
         ex.setKeepAliveSeconds(120);
         ex.setThreadNamePrefix("heavy-");
-        // 关机不强杀正在跑的任务（向量重算写文件写到一半被砍会留半截 vectors.js）
+        // 关机不强杀正在跑的任务（向量重算写到一半被砍会留半截 vocab_vector 行）
         ex.setWaitForTasksToCompleteOnShutdown(true);
         ex.setAwaitTerminationSeconds(300);
         ex.setRejectedExecutionHandler(new ThreadPoolExecutor.AbortPolicy());
