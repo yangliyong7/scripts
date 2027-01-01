@@ -2442,7 +2442,7 @@ peg: In the past, the value of gold was pegged to the currency.
 pelican: The pelican has a huge stretchable throat pouch, which it uses to scoop up fish from shallow coastal waters.
 pelt: Hailstones pelted the greenhouse roof, damaging several panels of thin glass within minutes.
 penalty: The striker scored from a penalty in the final minutes of the match.
-penetrate: Fine plant roots penetrate deep into the soil to absorb water and essential minerals.
+penetrate: Our product slowly penetrated into the local market last year.
 penicillin: Penicillin, discovered by Alexander Fleming, was the first widely used antibiotic to fight bacterial infections.
 peninsula: A peninsula is a landform surrounded by water on three sides while still connected to the mainland by a narrow strip of land.
 penny: You have been staring out of the window quietly for ages — a penny for your thoughts.

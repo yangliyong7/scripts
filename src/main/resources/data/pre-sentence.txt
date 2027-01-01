@@ -2015,7 +2015,7 @@ inferential: IELTS Reading questions at higher band levels test inferential reas
 inferior: Modern music is often considered inferior to that of the past.
 infernal: Stop making that infernal racket—I’m trying to sleep!
 inferno: Within minutes, the house had become a raging inferno.
-infiltrate: Undercover agents had infiltrated the gang, gathering evidence for months before the arrests.
+infiltrate: A reporter managed to infiltrate into the company to investigate its fake reviews.
 infirmary: One of the students became ill and was sent to the infirmary.
 inflammation: Chronic inflammation lasting for a long time can potentially lead to various health issues if not properly managed.
 inflammatory: Crohn’s disease is an inflammatory bowel condition that attacks the digestive tract.
@@ -2323,7 +2323,7 @@ mania: I think the mania for buying the latest phone every year is largely drive
 manicure: I’m planning on getting a manicure and a pedicure later.
 manifest: Stress can manifest itself in physical symptoms such as headaches and insomnia.
 manifold: The consequences of rapid urbanisation are manifold and not always easy to predict.
-manoeuvre: The government has very little room for manoeuvre on this issue.
+manoeuvre: I manoeuvred my car into the tiny parking space.
 manor: The manor house was built in the 17th century and is surrounded by formal gardens.
 mantle: Below the crust is the mantle, a dense, hot layer of semi-solid rock approximately 2,900 km thick.
 manufacturer: The car manufacturer announced it would recall 50,000 vehicles due to a faulty brake system.
@@ -2429,7 +2429,7 @@ mite: Dust mites thrive in warm, moist environments and are a major source of al
 mitigation: The team developed a detailed risk mitigation plan to address potential supply chain disruptions before they could affect production.
 mitochondrial: Mitochondrial DNA is passed down only from the mother, making it a powerful tool for tracing maternal lineage.
 moan: Students always moan about the amount of homework they get, but most of them still complete it on time.
-mobility: Education has long been regarded as the primary route to social mobility, yet recent data suggest that family background still exerts a powerful influence on life outcomes.
+mobility: Education has long been regarded as the primary route to social mobility.
 mobilization: Effective resource mobilization is essential for sustaining education programmes in low-income regions.
 mobilize: If you could mobilize the resources, you could get it done.
 moderation: Sweet food is eaten only in moderation; the key is balance rather than complete avoidance.
@@ -2656,7 +2656,7 @@ outlawed: The use of this pesticide has been outlawed across the European Union.
 outline: The proposal was explained in outline, without going into specific costs.
 outlive: She outlived her only child by more than a decade.
 outpatient: The outpatient department deals with patients who do not need to stay overnight.
-outrun: The deer outran its pursuers and vanished into the woods.
+outrun: The thief ran into a side street, but the police outran him and caught him.
 outsource: Many companies outsource customer service to overseas firms.
 outspoken: As an outspoken critic, she often points out flaws in the education system.
 ovary: Each ovary releases one egg per cycle on average.
