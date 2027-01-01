@@ -669,11 +669,14 @@ function synNeighbors(word, limit){
     var qpos=synPosNorm(synPos(V[qi].meaning));
     var qsub=V[qi].subLabel||'';
     var qw=String(V[qi].word||'').toLowerCase();
-    var qb=qi*dim, scored=[];
+    var qslot=semSlotOf(qw);
+    if(qslot<0) return {found:false};
+    var qb=qslot*dim, scored=[];
     for(var k=0;k<n;k++){
-      if(k===qi) continue;
+      var kslot=semSlotOf(V[k] && V[k].word);
+      if(kslot<0 || kslot===qslot) continue;
       if(qpos && synPosNorm(synPos(V[k].meaning))!==qpos) continue;
-      var kb=k*dim, dot=0;
+      var kb=kslot*dim, dot=0;
       for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[kb+d]; }
       var sim=dot/127/127;
       if(sim<0.55) continue;
@@ -2231,7 +2234,7 @@ function renderFreqTable(arr){
   renderFreqSlice();
 }
 /* ============ Semantic search (browser embeddings over meanings) ============ */
-var SEM={ on:false, vecReady:false, modelReady:false, extractor:null, vecs:null, dim:384, n:0, busy:false, deb:null };
+var SEM={ on:false, vecReady:false, modelReady:false, extractor:null, vecs:null, dim:384, n:0, busy:false, deb:null, idx:null, legacy:false };
 function semStatus(msg,color){ var el=document.getElementById('freqSemanticStatus'); if(el){ el.textContent=msg||''; el.style.color=color||'#7a8699'; } }
 function freqToggleSemantic(){
   SEM.on=!SEM.on;
@@ -2264,10 +2267,25 @@ function semDecodeVecs(){
       var bin=atob(meta.data); var i8=new Int8Array(bin.length);
       for(var i=0;i<bin.length;i++) i8[i]=bin.charCodeAt(i);
       SEM.vecs=i8; SEM.dim=meta.dim||384; SEM.n=meta.n||0; SEM.vecReady=true;
+      // vectors.js carries an explicit word -> slot map (VOCAB_VEC.index). It is authoritative:
+      // look vectors up by word so reordering / re-ids / disabled rows never shift semantics.
+      SEM.idx = (meta.index && typeof meta.index==='object') ? meta.index : null;
+      if(!SEM.idx){
+        // legacy vectors.js without index: fall back to array order (same as before)
+        SEM.idx=null; SEM.legacy=true;
+      }
       res();
     }catch(e){ rej(e); }
   });
 }
+/* Slot (index into SEM.vecs) for a word. Uses the word->slot map from vectors.js;
+   falls back to array position only for legacy vectors.js files without an index. */
+function semSlotOf(word){
+  var w=String(word||'').toLowerCase();
+  if(SEM.idx) return (Object.prototype.hasOwnProperty.call(SEM.idx,w) ? SEM.idx[w] : -1);
+  return synIndexOf(word);   // legacy: slot === VOCAB position
+}
+/* Semantic neighbours of a word, computed against the word-keyed vectors. */
 function embedServer(text){
   // Request a normalized query vector from the embedding service, then rank locally.
   // The browser does not download any model; only the cosine ranking against the
@@ -2288,22 +2306,27 @@ function freqSemanticSearch(q){
   if(qi>=0){
     SEM.busy=true;
     freqEnsureVecs().then(function(){
-      var dim=SEM.dim, i8=SEM.vecs, n=SEM.n||V.length, qb=qi*dim, scores=new Array(n);
+      var dim=SEM.dim, i8=SEM.vecs, n=SEM.n||V.length, scores=new Array(V.length);
+      var qslot=semSlotOf(V[qi].word);
+      if(qslot<0){ semStatus('该词暂无向量，请重试','#b91c1c'); SEM.busy=false; return; }
+      var qb=qslot*dim;
       // 同义词优先：把人工同义簇(paraphrase.js)里的词往前推，避免 centrifuge/relapse 这种纯向量噪声排在前面
       var synSet={}, qc=paraClusters(V[qi].word);
       (function(){ for(var ci=0;ci<qc.length;ci++){ qc[ci].en.forEach(function(x){ String(x).split('↔').forEach(function(s){ var k=s.trim().toLowerCase(); if(k && k!==String(V[qi].word).toLowerCase()) synSet[k]=1; }); }); } })();
       var sameSub=(V[qi].subLabel||'');
-      for(var i=0;i<n;i++){
+      for(var i=0;i<V.length;i++){
+        var slot=semSlotOf(V[i] && V[i].word);
         // 本单词永远置顶：给一个远高于任何加成（同时簇词最多 4000）的分数
-        if(i===qi){ scores[i]=127*127 + 100000; continue; }
-        var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[base+d]; }
+        if(slot===qslot){ scores[i]=127*127 + 100000; continue; }
+        if(slot<0){ scores[i]=-1e9; continue; }   // 没有向量的词（极少见）沉底
+        var base=slot*dim, dot=0; for(var d=0;d<dim;d++){ dot+=i8[qb+d]*i8[base+d]; }
         var bonus=0;
         // dot 量级是 127*127*sim（~16000 满值），12 分太不够 → 同义簇 +4000（≈0.25 sim）才推得动
         if(synSet[String(V[i].word||'').toLowerCase()]) bonus=4000;
         else if(sameSub && V[i].subLabel===sameSub) bonus=900;
         scores[i]=dot + bonus;
       }
-      var idx=[]; for(var i=0;i<n;i++) idx.push(i);
+      var idx=[]; for(var i=0;i<V.length;i++) idx.push(i);
       idx.sort(function(a,b){ return scores[b]-scores[a]; });
       var top=idx.filter(function(i){ return V[i] && !V[i].disabled; }).slice(0,600).map(function(i,rank){ var s=scores[i]/127/127; if(s>1) s=1; return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:s }; });
       semStatus('智能搜索已就绪 ✓','#16a34a');
@@ -2317,9 +2340,14 @@ function freqSemanticSearch(q){
   semStatus('智能搜索准备中…');
   freqEnsureVecs().then(function(){ return embedServer(String(q).trim()); }).then(function(qv){
     var dim=SEM.dim, i8=SEM.vecs, n=SEM.n||V.length;
-    var scores=new Array(n);
-    for(var i=0;i<n;i++){ var base=i*dim, dot=0; for(var d=0;d<dim;d++){ dot+=qv[d]*i8[base+d]; } scores[i]=dot; }
-    var idx=[]; for(var i=0;i<n;i++) idx.push(i);
+    var scores=new Array(V.length);
+    for(var i=0;i<V.length;i++){
+      var slot=semSlotOf(V[i] && V[i].word);
+      if(slot<0){ scores[i]=-1e9; continue; }
+      var base=slot*dim, dot=0; for(var d=0;d<dim;d++){ dot+=qv[d]*i8[base+d]; }
+      scores[i]=dot;
+    }
+    var idx=[]; for(var i=0;i<V.length;i++) idx.push(i);
     idx.sort(function(a,b){ return scores[b]-scores[a]; });
     var top=idx.filter(function(i){ return V[i] && !V[i].disabled; }).slice(0,600).map(function(i,rank){ return { rank:rank+1, w:V[i].word, f:V[i].freq||0, m:V[i].meaning||'', sim:(scores[i]/127) }; });
     renderFreqSemantic(q,top); semStatus('智能搜索已就绪 ✓','#16a34a'); SEM.busy=false;
@@ -2556,8 +2584,9 @@ function adminSetDisabled(id, dis){
   }).catch(function(e){ layer.msg('网络错误：'+(e&&e.message||e), {icon:2}); });
 }
 // 把一次写操作反映到内存里的 window.VOCAB，并失效依赖它的派生缓存，使各学习页无需整页刷新即可体现增/改/停用。
-// vectors.js 的下标对齐依赖 /all 全量按 id 升序返回；停用只改 disabled 标记（不删行），新增追加到数组末尾，
-// 因此既有词的下标不变，仅新词暂时不参与向量检索（重跑 gen_vectors.js 后补齐）。
+// 向量按【单词】对齐：vectors.js 带 word->slot 映射（VOCAB_VEC.index），语义检索一律按
+// semSlotOf(word) 取槽位，因此行序/id 变化不会错位；新增词在重跑 gen_vectors.js 之前
+// 只是没有槽位（被沉底跳过），不影响其它词。
 function adminSyncLocal(oldWord, saved){
   var V=window.VOCAB; if(!Array.isArray(V)) return;
   var lw=String((oldWord||saved.word||'')).toLowerCase();

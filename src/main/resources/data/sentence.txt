@@ -2547,7 +2547,7 @@ plumage: Male birds often have bright plumage to attract females.
 plumbing: The old plumbing system needs regular checks to prevent leaks.
 plummet: Oil prices plummet sharply after the new supply policy was announced.
 plumpy: We spotted a plumpy little rabbit hiding behind the bush.
-plunge: The brave lifeguard plunged into the rough sea to rescue the swimmer.
+plunge: Our service suddenly went down, and the whole office plunged into chaos.
 plural: Some nouns have the same singular and plural form.
 plus: Students learn to recognize the plus sign in early maths classes.
 plushy: The little girl hugged her favourite plushy toy tightly.
@@ -2925,7 +2925,7 @@ sacrifice: Many conservationists make personal sacrifices to protect endangered 
 saddle: The leather saddle was designed to distribute the rider’s weight comfortably.
 safari: Many tourists go on a safari in East Africa to see lions, elephants and giraffes in the wild.
 sage: Ancient philosophers and sages explored questions about human society and morality.
-sail: The sailors raised the sail and caught the steady offshore wind.
+sail: The ship sailed to a small island to pick up some fresh food.
 sailboat: The small sailboat relies on wind power and does not have an engine.
 sailor: The experienced sailor could read the wind and predict sudden changes in weather.
 saint: She has the patience of a saint when dealing with difficult customers.
@@ -3885,11 +3885,11 @@ yell: Someone yelled out a warning before the wall collapsed.
 yelling: It is inappropriate to solve conflicts by yelling at others.
 yelp: The cat yelped in pain after touching the hot surface.
 yeti: Many local stories describe the yeti as a large hairy creature living high in the Himalayas.
-zag: We zigged and zag through the busy market to find the exit.
+zag: We zigged and zagged through the busy market to find the exit.
 zap: Do not zap the sample with electricity for too long, or it will be damaged.
 zebra: Please slow down when you approach a zebra crossing.
 zestiness: The zestiness of citrus fruit helps balance the richness of creamy desserts.
 zipper: I could not zip up my suitcase because it was too full.
 zombie: After staying up for three nights, I felt like a zombie in class.
-zoom: Several cyclists zoomed past us on the country road.
+zoom: I zoomed in on the map and finally found that little noodle shop near my office.
 zorilla: The zorilla, or striped polecat, releases a foul-smelling spray when threatened.

@@ -2973,7 +2973,7 @@ prone: Children with weak immune systems are prone to seasonal infections during
 proofread: Before submitting the assignment, students should carefully proofread their essay for grammatical errors and awkward phrasing.
 propaganda: Critics argue that some short online videos function as political propaganda rather than objective news.
 propagate: Writers and speakers helped propagate progressive ideas across a large region in the 19th century.
-propel: Jet engines burn fuel to generate powerful thrust that can propel large aircraft through the air.
+propel: The long line of barges is propelled by a single pusher boat on the river.
 propellant: Liquid hydrogen and oxygen are widely used as rocket propellant to launch spacecraft into orbit.
 propeller: The large ship propeller rotates at a controlled speed to move the vessel efficiently through seawater.
 propensity: Some individuals have a natural propensity to take risks when facing unfamiliar challenges in their work.
@@ -3001,7 +3001,7 @@ prostitute: The report discusses the risks faced by both female and male prostit
 protagonist: The protagonist of the novel faces a series of moral choices that shape his final destiny.
 protocol: Diplomatic protocol determines the order of greetings, seating and speeches at state ceremonies.
 prototype: Engineers built a working prototype of the new robot to test its movement and sensors.
-protrude: Sharp rocks protrude from the surface and can damage the hull of small boats.
+protrude: The camera protrudes slightly from the back of the phone.
 provenance: Art historians are trying to confirm the provenance of the painting before it goes to auction
 provident: A provident father plans for his children's education.
 provincial: The provincial government introduced new rules to protect local wetlands.
@@ -3179,7 +3179,7 @@ relieve: Paracetamol relieves headache within half an hour.
 religion: Religion shapes calendars, diets and architecture alike.
 relinquish: The founder relinquished control only when new financing demanded it.
 relish: She relishes the chance to present to the board.
-relocate: The firm will relocate its headquarters to Rotterdam.
+relocate: I would consider relocating to another country if I could find a good software job there.
 remedial: Remedial classes lifted the weakest readers a full grade.
 remediation: Soil remediation preceded construction on the old gasworks.
 remind: The app reminds patients when pills are due.
@@ -3621,7 +3621,7 @@ stork: A stork nests on the village chimney each spring.
 stout: A stout umbrella survived the gale.
 straddle: The cottage straddles the border, door in one country, garden in another.
 straightforward: The instructions are straightforward: mix, rest, bake.
-strand: Storms strand fishing boats on the mud each winter.
+strand: The barge was stranded near the bank after the water level dropped.
 strata: The cliff face exposes strata spanning a million years.
 stratify: Soils stratify over centuries, preserving a record of each flood.
 stratum: Each social stratum experiences the crisis differently.
@@ -3848,7 +3848,7 @@ tranquil: The canal was tranquil at sunrise, its surface barely touched by a her
 tranquility: The lake offers tranquility far from the city's noise.
 transgress: Drivers who transgress the new zone rules face fines.
 transient: Transient workers follow the harvest south each autumn.
-transit: Goods sit in transit for eleven days on average.
+transit: My package is still in transit, so I haven’t received it yet.
 transition: The transition to remote work took three months.
 transitive: In "she reads books", reads is transitive.
 translucent: Translucent curtains soften the harsh morning light.
@@ -3856,7 +3856,7 @@ transmute: Alchemists promised to transmute lead into gold.
 transplant: The heart transplant took nine hours.
 transportation: Public transportation cuts household costs sharply.
 travelator: The travelator carries you from arrivals to the train hall.
-traverse: They traversed the glacier before noon.
+traverse: We had enough water because we wanted to traverse the desert safely.
 treacherous: The mountain pass is treacherous in October, when ice coats the switchbacks.
 treadmill: The gym treadmill logs every virtual hill.
 treason: Spying for a foreign power is treason under the old code.
