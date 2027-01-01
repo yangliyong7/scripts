@@ -658,7 +658,7 @@ function synPos(m){ m=String(m||''); var h=m.match(/^\s*(n|v|vt|vi|a|adj|adv|pre
 function synPosNorm(p){ return ({vt:'v',vi:'v',adj:'a'})[p]||p; }
 function synIndexOf(word){ var V=window.VOCAB||[], wl=String(word).toLowerCase(); for(var i=0;i<V.length;i++){ if(String(V[i].word).toLowerCase()===wl) return i; } return -1; }
 function ensureVectors(){ return freqEnsureVecs(); }
-/* Get same-POS semantic neighbours for a word that already exists in VOCAB (fully offline via vectors.js).
+/* Get same-POS semantic neighbours for a word that already exists in VOCAB (vectors from /api/vocab/vectors, word-keyed).
    排序加权：同分类(subLabel) 的强烈优先，其次同词根/词干，避免 centrifuge/relapse 这种纯向量噪声。 */
 function synNeighbors(word, limit){
   limit = limit || 8;
@@ -2253,12 +2253,13 @@ function freqOnInput(val){
 function freqEnsureVecs(){
   if(SEM.vecReady) return Promise.resolve();
   if(window.VOCAB_VEC && window.VOCAB_VEC.data){ return semDecodeVecs(); }
-  return new Promise(function(res,rej){
-    var s=document.createElement('script'); s.src='js/vectors.js';
-    s.onload=function(){ semDecodeVecs().then(res,rej); };
-    s.onerror=function(){ rej(new Error('js/vectors.js 无法加载')); };
-    document.head.appendChild(s);
+  // 向量源：GET /api/vocab/vectors（后端 vocab_vector 表，按 word 存）。payload 与旧 vectors.js 同构。
+  var p = fetch('/api/vocab/vectors').then(function(r){ if(!r.ok) throw new Error('vectors '+r.status); return r.json(); });
+  SEM.vecLoading = SEM.vecLoading || p.then(function(data){
+    window.VOCAB_VEC = data;
+    return semDecodeVecs();
   });
+  return SEM.vecLoading.catch(function(e){ SEM.vecLoading=null; throw e; });
 }
 function semDecodeVecs(){
   return new Promise(function(res,rej){
@@ -2267,19 +2268,19 @@ function semDecodeVecs(){
       var bin=atob(meta.data); var i8=new Int8Array(bin.length);
       for(var i=0;i<bin.length;i++) i8[i]=bin.charCodeAt(i);
       SEM.vecs=i8; SEM.dim=meta.dim||384; SEM.n=meta.n||0; SEM.vecReady=true;
-      // vectors.js carries an explicit word -> slot map (VOCAB_VEC.index). It is authoritative:
+      // payload carries an explicit word -> slot map (VOCAB_VEC.index). It is authoritative:
       // look vectors up by word so reordering / re-ids / disabled rows never shift semantics.
       SEM.idx = (meta.index && typeof meta.index==='object') ? meta.index : null;
       if(!SEM.idx){
-        // legacy vectors.js without index: fall back to array order (same as before)
+        // no index (legacy payload): fall back to array order
         SEM.idx=null; SEM.legacy=true;
       }
       res();
     }catch(e){ rej(e); }
   });
 }
-/* Slot (index into SEM.vecs) for a word. Uses the word->slot map from vectors.js;
-   falls back to array position only for legacy vectors.js files without an index. */
+/* Slot (index into SEM.vecs) for a word. Uses the word->slot map from /api/vocab/vectors;
+   falls back to array position only for legacy payloads without an index. */
 function semSlotOf(word){
   var w=String(word||'').toLowerCase();
   if(SEM.idx) return (Object.prototype.hasOwnProperty.call(SEM.idx,w) ? SEM.idx[w] : -1);
@@ -2289,7 +2290,7 @@ function semSlotOf(word){
 function embedServer(text){
   // Request a normalized query vector from the embedding service, then rank locally.
   // The browser does not download any model; only the cosine ranking against the
-  // precomputed word vectors stays here in js/vectors.js.
+  // precomputed word vectors come from GET /api/vocab/vectors (vocab_vector table).
   var url=(location.protocol==='file:'? 'http://127.0.0.1:8081' : '')+'/embed';
   return fetch(url,{ method:'POST', headers:{'Content-Type':'application/json'},
                      body:JSON.stringify({ text:text }) })
@@ -2584,9 +2585,9 @@ function adminSetDisabled(id, dis){
   }).catch(function(e){ layer.msg('网络错误：'+(e&&e.message||e), {icon:2}); });
 }
 // 把一次写操作反映到内存里的 window.VOCAB，并失效依赖它的派生缓存，使各学习页无需整页刷新即可体现增/改/停用。
-// 向量按【单词】对齐：vectors.js 带 word->slot 映射（VOCAB_VEC.index），语义检索一律按
-// semSlotOf(word) 取槽位，因此行序/id 变化不会错位；新增词在重跑 gen_vectors.js 之前
-// 只是没有槽位（被沉底跳过），不影响其它词。
+// 向量按【单词】对齐：/api/vocab/vectors 带 word->slot 映射（VOCAB_VEC.index），语义检索一律按
+// semSlotOf(word) 取槽位，因此行序/id 变化不会错位；新词刚入库还没算向量时只是没有槽位
+// （被沉底跳过），不影响其它词，后台补齐后自然出现。
 function adminSyncLocal(oldWord, saved){
   var V=window.VOCAB; if(!Array.isArray(V)) return;
   var lw=String((oldWord||saved.word||'')).toLowerCase();

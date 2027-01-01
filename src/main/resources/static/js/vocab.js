@@ -4,10 +4,9 @@
  *   window.VOCAB_CATS    <- GET /api/vocab/cats （code/label/color/icon/order/count）
  *   window.VOCAB_SENTENCES <- 由 VOCAB 现算（兼容 spelling-trainer 旧字段）
  *
- * 使用范围：本加载器仅供【百科 / 拼写练习】页使用，二者均不参与 vectors.js 的下标对齐，
- * 因此可安全地取"仅启用"版；停用词已在后端过滤，前端无需重复判 disabled。
- * dashboard 的语义检索依赖 vectors.js 按 /all 全量下标对齐，必须走 js/dashboard.vocab.js
- * → GET /api/vocab/all（含停用行），切勿切到此接口，否则停用一行、其后所有词向量集体错位。
+ * 使用范围：本加载器仅供【百科 / 拼写练习】页使用，二者不做语义检索，因此可安全地取"仅启用"版；
+ * 停用词已在后端过滤，前端无需重复判 disabled。dashboard 的语义检索要用 js/dashboard.vocab.js
+ * → GET /api/vocab/all（含停用行，与 /api/vocab/vectors 的 word 索引配套）。
  *
  * 用同步 XHR，确保本脚本执行完 window.VOCAB 立即可用，和原来 <script src=data.js> 的时序一致，
  * 页面后续脚本无需改动。后端不可用时词库为空（空页面），与 dashboard 行为一致。 */

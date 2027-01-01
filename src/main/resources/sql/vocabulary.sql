@@ -292,3 +292,19 @@ INSERT INTO `vocab_subcategory` (`cat_code`,`code`,`label`,`sort_order`) VALUES
   ('abstract','mn-stance','语气与表态',24),
   ('abstract','principles','观念与原则',25)
 ON DUPLICATE KEY UPDATE `label`=VALUES(`label`),`sort_order`=VALUES(`sort_order`);
+
+-- ============ 词义向量表（替代 static/js/vectors.js 静态产物）============
+-- 一行一个词（自然键 word，不用 id：id 会因重建/插入变化，word 稳定）。
+-- vec = 384 维 int8 量化向量（原 vectors.js 的 x127 量化格式，VARBINARY(1536)）。
+-- meaning_hash = 释义 md5：只有释义变了才需要重算 → 增量更新，不用整库重跑。
+-- 语义检索的相似度计算在浏览器（按 word 查表），/embed 仍由后端算查询向量。
+CREATE TABLE IF NOT EXISTS `vocab_vector` (
+  `word` varchar(21) NOT NULL COMMENT '单词（自然键，对应 vocab_word.word 的小写形式）',
+  `dim` smallint unsigned NOT NULL DEFAULT '384' COMMENT '向量维度',
+  `model` varchar(64) NOT NULL DEFAULT '' COMMENT 'embedding 模型标识',
+  `vec` varbinary(1536) NOT NULL COMMENT 'int8 x127 量化向量（dim 字节）',
+  `meaning_hash` char(32) NOT NULL DEFAULT '' COMMENT '释义 md5（释义变了才重算）',
+  `updated_at` timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`word`),
+  KEY `idx_model` (`model`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='词义向量（word-keyed；替代 vectors.js）';

@@ -8,6 +8,7 @@ import com.icn.scripts.vocab.VocabCategory;
 import com.icn.scripts.vocab.VocabService;
 import com.icn.scripts.vocab.VocabWord;
 import com.icn.scripts.vocab.VocabWordForm;
+import com.icn.scripts.vocab.VocabVectorService;
 import com.icn.scripts.vocab.VocabValidationGroups.Update;
 import com.icn.scripts.web.response.ErrorResponse;
 import com.icn.scripts.web.response.VocabPageResponse;
@@ -34,6 +35,7 @@ import org.springframework.web.bind.annotation.*;
  * GET /api/vocab/sub/{sub}             按二级分类
  * GET /api/vocab/{word}                单词精确查询
  * GET /api/vocab/search?prefix=ab&limit=20  前缀搜索
+ * GET /api/vocab/vectors              词义向量（替代 js/vectors.js；{model,dim,n,scale,data,index}）
  *
  * 词库后台（dashboard「词库管理」，增删改查）——需请求头 X-Admin-Token，见 app.vocab.admin-token：
  * GET    /api/vocab/admin/list         分页 + 搜索（含停用词）  ?q=&state=all|active|disabled&offset=&limit=
@@ -49,11 +51,23 @@ import org.springframework.web.bind.annotation.*;
 public class VocabController {
 
     private final VocabService service;
+    private final VocabVectorService vectorService;
     private final AppProperties props;
 
-    public VocabController(VocabService service, AppProperties props) {
+    public VocabController(VocabService service, VocabVectorService vectorService, AppProperties props) {
         this.service = service;
+        this.vectorService = vectorService;
         this.props = props;
+    }
+
+    /**
+     * 词义向量（word -> int8 向量）。替代静态 js/vectors.js：
+     * 结构与原 VOCAB_VEC 同构（{model,dim,n,scale,data(base64 int8),index(word->slot)}），
+     * dashboard 的语义检索只是把数据来源从 <script src=vectors.js> 换成这个接口。
+     */
+    @GetMapping("/vectors")
+    public VocabVectorService.VectorPayload vectors() {
+        return vectorService.payload();
     }
 
     @GetMapping("/stats")

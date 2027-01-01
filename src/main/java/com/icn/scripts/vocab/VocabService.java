@@ -29,19 +29,19 @@ public class VocabService {
     private final VocabWordMapper mapper;
     private final VocabCategoryMapper categoryMapper;
     private final VocabSubcategoryMapper subcategoryMapper;
-    /** 向量重算（独立 Bean，@Async 才生效；详见 VectorRebuildService 的说明）。 */
-    private final VectorRebuildService vectorRebuild;
+    /** 词义向量（vocab_vector 表；替代静态 vectors.js，按 word 存）。 */
+    private final VocabVectorService vectorService;
     /** 例句源文件回写（admin 改例句后同步 pre-sentence/sentence.txt，防 deploy 被旧 txt 覆盖）。 */
     private final SentenceSourceStore sentenceSourceStore;
 
     public VocabService(VocabWordMapper mapper, VocabCategoryMapper categoryMapper,
                         VocabSubcategoryMapper subcategoryMapper,
-                        VectorRebuildService vectorRebuild,
+                        VocabVectorService vectorService,
                         SentenceSourceStore sentenceSourceStore) {
         this.mapper = mapper;
         this.categoryMapper = categoryMapper;
         this.subcategoryMapper = subcategoryMapper;
-        this.vectorRebuild = vectorRebuild;
+        this.vectorService = vectorService;
         this.sentenceSourceStore = sentenceSourceStore;
     }
 
@@ -238,6 +238,7 @@ public class VocabService {
         }
         cur.setWord(word);
         cur.setPhonetic(trim(form.getPhonetic()));
+        String oldMeaning = cur.getMeaning() == null ? "" : cur.getMeaning();
         cur.setMeaning(trim(form.getMeaning()));
         String oldSentence = cur.getSentence() == null ? "" : cur.getSentence();
         String newSentence = trim(form.getSentence());
@@ -247,6 +248,10 @@ public class VocabService {
             mapper.updateById(cur);
         } catch (DuplicateKeyException dup) {
             throw new IllegalArgumentException("单词已存在：" + word);
+        }
+        // 释义变了 -> 重算这个词的向量（只 embed 一行，毫秒级；不阻塞保存）
+        if (!trim(cur.getMeaning()).equals(trim(oldMeaning))) {
+            vectorService.ensureAsync(word, cur.getMeaning());
         }
         // 例句变了 -> 回写例句源 txt（sync_sentences.py 以 txt 为准，不回写的话下次 deploy 会把库里的新句盖回旧句）。
         // 回写失败只记日志，不影响已保存的库内结果。

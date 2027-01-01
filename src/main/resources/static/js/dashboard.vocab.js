@@ -1,4 +1,4 @@
-/* 词库仅从后端 MySQL 全量加载（/api/vocab/all，按 id 升序=与 vectors.js 下标对齐）。
+/* 词库仅从后端 MySQL 全量加载（/api/vocab/all，按 id 升序）。
    用同步 XHR 确保主脚本解析期即可读到 window.VOCAB；后端不可用则词库为空（空页面）。 */
 (function(){
   window.VOCAB=[];
