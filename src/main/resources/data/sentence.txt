@@ -2458,7 +2458,7 @@ peril: Ignore this warning at your peril.
 perimeter: Digital technology permeates almost every industry.
 periodontal: If left untreated, periodontal disease can slowly erode the supporting bone and eventually cause tooth loss in adults.
 periscope: Submarines rely on a periscope to scan the ocean surface while remaining underwater.
-permeate: Moisture from the ocean can permeate the thick forest soil and sustain a wide range of plant species.
+permeate: Smoke from the kitchen permeated through the house last night.
 perpendicular: The line drawn is perpendicular to the base, forming a clean right angle of 90 degrees.
 perpetual: Scientists have proved that a machine with perpetual motion violates the laws of thermodynamics.
 personality: Studies suggest that early social experiences can shape a child’s personality and how they respond to stress.
