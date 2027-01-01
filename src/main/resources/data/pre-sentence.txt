@@ -1,5 +1,5 @@
 abalone: Wild abalone are vulnerable to overfishing and ocean warming.
-abate: His fever began to abate after treatment
+abate: His fever began to abate after treatment.
 abbreviate: World Health Organization is abbreviated as WHO.
 abdicate: King Edward VIII abdicated the throne in 1936 to marry a divorced American woman.
 abdomen: The patient complained of persistent pain in the lower abdomen.
@@ -721,6 +721,7 @@ colonoscopy: He underwent a colonoscopy after experiencing persistent abdominal 
 coloration: Genetic factors influence skin coloration in different populations.
 colossus: Amazon has grown into a corporate colossus dominating online retail.
 column: She writes a weekly newspaper column about environmental issues.
+coma: He found her in a diabetic coma.
 comatose: The patient remained in a comatose state after the car accident.
 comb: She combs her hair every morning before leaving for work.
 combatant: The army captured several enemy combatants during the operation.
@@ -769,6 +770,7 @@ concierge: The hotel concierge helped us book a table at a popular restaurant.
 conclude: Researchers concluded that air pollution significantly affects children's health.
 concoct: The chef concocted a new sauce from locally foraged herbs.
 concomitant: Rising temperatures are often concomitant with changes in rainfall patterns.
+concourse: On command, a long single file strides through the concourse like an unstoppable column of ants.
 concubine: In imperial China, a concubine held a lower legal status than the emperor's principal wife, though her sons could still inherit the throne.
 concur: I concur with the experts that stricter environmental regulations are necessary
 concurrent: The rise in unemployment was concurrent with a sharp decline in economic growth.
@@ -1076,7 +1078,7 @@ derivative: This chemical is a derivative of plant fibre used in many cosmetic p
 derived: These conclusions are derived from long-term observations.
 dermis: The dermis contains blood vessels, nerve endings and hair follicles.
 dermo: The dermo‑epidermal junction anchors the epidermis to the dermis.
-descend: Many birds descend from the cliffs at dusk to search for food.
+descend: Liu Bei claimed descent from Liu Sheng, Prince Jing of Zhongshan.
 descriptive: Descriptive writing focuses on sensory details to create vivid images.
 desecrate: The local community was angry that the historic shrine had been desecrated.
 desensitize: Films that rely on distorted portrayals of enemies can gradually desensitise audiences to the horrors of war.
@@ -1666,6 +1668,7 @@ genuinely: Students who are genuinely interested in science are more likely to e
 genus: Lions and tigers belong to the genus Panthera, although they are classified as different species.
 geography: Students who study geography develop a better understanding of climate change, natural resources and how human activities affect the environment.
 geometry: Students study geometry to understand shapes, angles and spatial relationships, which are essential in subjects such as engineering and architecture.
+geopolitical: Early resolution of geopolitical issues would be beneficial.
 germinate: Most seeds germinate when they receive sufficient moisture, oxygen and suitable temperatures, although the exact req
 germination: Seed germination requires suitable environmental conditions, including adequate moisture, oxygen and an appropriate temperature.
 gestation: Elephants have a gestation period of approximately 22 months, which is considerably longer than that of most other land mammals.
@@ -1866,6 +1869,7 @@ humorous: During the dinner party, my friend told a humorous story about his fir
 hunch: I have a hunch that I performed well in the interview because the manager seemed particularly interested in my previous work experience.
 hunker: During the economic downturn, many families decided to hunker down and reduce unnecessary spending until their financial situation improved.
 hurdle: Students from disadvantaged backgrounds often need to overcome financial hurdles to gain access to higher education.
+husk: How can we remove the husk of the grains?
 hyacinth: Today the flower is called the hyacinth.
 hybridization: Scientists use genetic hybridization to develop crop varieties that combine high yields with greater resistance to diseases.
 hydrant: Firefighters quickly located a nearby fire hydrant to obtain enough water to control the fire in the residential building.
@@ -1970,6 +1974,7 @@ incongruity: The essay explores the incongruity between official rhetoric and ta
 incongruous: Luxury retail outlets appear incongruous with the modest, low‑income residential neighbourhood.
 incontinence: Targeted pelvic‑floor training can effectively reduce episodes of urinary incontinence among ageing patients.
 incredulity: Scientists greeted the unsubstantiated claim with incredulity and demanded access to raw experimental data.
+incredulous: "He made you do it?" Her voice was incredulous.
 incubate: The parent birds take turns to incubate eggs and shield them from predators and extreme temperatures.
 incubation: Patients may remain contagious during the incubation period before the first clinical symptoms emerge.
 inculcate: Schools seek to inculcate ethical values in students through case studies and guided group reflection.
@@ -2039,6 +2044,7 @@ injustice: Social injustice—such as unequal access to education and healthcare
 inmate: The prison holds over 2,000 inmates, many of whom are serving sentences for non-violent offences.
 inoculate: Health workers travelled to remote villages to inoculate children against measles and polio.
 inordinate: Students often spend an inordinate amount of time on social media, leaving too little for study and sleep.
+insatiable: There seems to be an insatiable demand for more powerful computers.
 inscribe: The names of the soldiers were inscribed on a stone monument in the centre of the town.
 inscription: The inscription on the tombstone has faded over the centuries, but parts of it are still legible.
 insider: Traders who act on insider information can make huge profits before the public learns of a company’s true financial condition.
@@ -2802,6 +2808,7 @@ pillage: Raiders would sail along the coast to burn and pillage small settlement
 pinpoint: Researchers tried to pinpoint the cause of the disease outbreak.
 pint: He ordered a pint of beer at the pub.
 pious: As a pious believer, she follows the teachings of her faith carefully.
+piracy: Seven of the fishermen have been formally charged with piracy.
 piss: He was so angry he could hardly piss straight, as the joke goes.
 pistol: An automatic pistol can reload a new round automatically after firing.
 pitfall: Lack of market research is a potential pitfall for new businesses.
@@ -2996,6 +3003,7 @@ protocol: Diplomatic protocol determines the order of greetings, seating and spe
 prototype: Engineers built a working prototype of the new robot to test its movement and sensors.
 protrude: Sharp rocks protrude from the surface and can damage the hull of small boats.
 provenance: Art historians are trying to confirm the provenance of the painting before it goes to auction
+provident: A provident father plans for his children's education.
 provincial: The provincial government introduced new rules to protect local wetlands.
 provision: The government is responsible for the provision of affordable healthcare and education.
 provisional: The two sides reached a provisional agreement while continuing detailed negotiations.
@@ -3213,6 +3221,7 @@ repulse: The fortress repulse every assault for a hundred days.
 repulsive: The repulsive smell emptied the carriage at once.
 repute: The clinic enjoys a fine repute across the region.
 requisite: Bring the requisite documents or the office cannot process you.
+requisition: The State may requisition land owned by collectives according to law on public interests.
 rescind: The airline rescinded the offer when the route closed.
 resemble: The finished bridge resembles a paper crane at dusk.
 resent: Staff resent unpaid weekend shifts.
@@ -3221,6 +3230,7 @@ reservoir: The mountain reservoir supplies the entire valley.
 residue: Pesticide residue on fruit worries many parents.
 resilient: Coral can be resilient if given a decade of clean water.
 resin: Pine resin sealed the joints of the ancient boat.
+resistance: I had never encountered such resistance before.
 resistor: A resistor limits the current in the simple circuit.
 resit: Students may resit the exam once, in autumn.
 resonant: The cathedral's acoustics are wonderfully resonant.
