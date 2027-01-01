@@ -21,7 +21,6 @@
 ├── dashboard.html
 ├── js/
 │   ├── vocab.js                  # 词库引导器：运行时从后端 /api/vocab/all + /api/vocab/cats 拉取，填充 window.VOCAB / VOCAB_CATS / VOCAB_SENTENCES（数据源＝MySQL；已取代并删除旧的 data.js）
-│   ├── vectors.js                # 语义搜索用的预存向量(约4MB) —— 必须存在
 │   ├── roots.js / extras.js / paraphrase.js
 ├── vendor/transformers/          # 推理库 + WASM（约 38MB）
 │   ├── transformers.min.js
@@ -124,7 +123,7 @@ for f in \
   model/Xenova/paraphrase-multilingual-MiniLM-L12-v2/onnx/model_quantized.onnx \
   model/Xenova/whisper-tiny.en/onnx/encoder_model_quantized.onnx \
   model/Xenova/whisper-tiny.en/onnx/decoder_model_merged_quantized.onnx \
-  js/vectors.js ; do
+  ; do
   echo "$(curl -s -o /dev/null -w '%{http_code} %{content_type}' "$BASE/$f")  <-  $f"
 done
 ```
@@ -229,7 +228,7 @@ python3 tools/sync_mysql.py --prune     # 顺带删掉 data.js 里已不存在�
 
 之前 `encyclopedia.html`、`spelling-trainer.html`、`read/A–Z.html`（26 个）都直接 `<script src="js/data.js">`，把 8000 条词库 + 26 个分类硬编码进前端。现在统一走后端：
 
-- 新增引导脚本 **`js/vocab.js`**：用同步 XHR 依次请求 `GET /api/vocab/all`（词，按 id 升序，与 `vectors.js` 下标对齐）和 `GET /api/vocab/cats`（分类），填充 `window.VOCAB` / `window.VOCAB_CATS` / `window.VOCAB_SENTENCES`。用**同步** XHR 是为了保持脚本解析期即可读到这些全局变量（和原来 data.js 的时序一致，下游主脚本无需改）。
+- 新增引导脚本 **`js/vocab.js`**：用同步 XHR 依次请求 `GET /api/vocab/all`（词，按 id 升序）和 `GET /api/vocab/cats`（分类），填充 `window.VOCAB` / `window.VOCAB_CATS` / `window.VOCAB_SENTENCES`。用**同步** XHR 是为了保持脚本解析期即可读到这些全局变量（和原来 data.js 的时序一致，下游主脚本无需改）。
 - 上面那 28 个页面的引用已由 `js/data.js` 批量改成 `js/vocab.js`。`js/data.js` 已从仓库删除（历史版本在 git 里可查，灾备时按需取回）。
 - 后端相应新增 `vocab_category`（一级）+ `vocab_subcategory`（二级，`cat_code` 外键 → `vocab_category.code`，`ON DELETE RESTRICT ON UPDATE CASCADE`）两表，以及 `VocabCategory`/`VocabSubcategory` 实体和对应 Mapper。`VocabService.listCategories()` 按 `sort_order` 升序返回一级，并把每个一级的 `subs`（来自 `vocab_subcategory`，按 `cat_code`+`sort_order` 升序）装配进去，一/二级 count 都按 `vocab_word` 实时聚合。`GET /api/vocab/cats` 因此返回**带 subs 子数组**的裸数组。
 - `encyclopedia.html` 原本把二级分类清单（有哪些、叫什么、顺序）硬编码在一段 `secondary-taxonomy` JSON island 里；现已**删除该 island，二级分类唯一来源是后端** —— 页面用 `window.VOCAB_CATS[].subs` 构建 taxonomy（键 `cat-<label>`，值 `[code,label]`）。因此**每个环境必须先跑 `vocab_subcategory` 的种子 SQL**，否则 `/api/vocab/cats` 不带 subs，页面就没有二级筛选（一级浏览不受影响）。二级"每个组多少词/样例词"仍由词的 `sub` 现聚。
@@ -281,9 +280,9 @@ PYTHONUTF8=1 PYTHONIOENCODING=utf-8 python tools/sync_sentences.py \
 
 `tools/sync_mysql.py` 定位也从「日常同步」降级为「导入器/灾备」：把某份历史 `data.js` 快照灌回库时才用，日常增改请直接用上面这些写库脚本。
 
-另外，**读取**词表来生成派生文件 / 自测的工具也已全部改从 DB 取数，不再依赖磁盘上那份冻结的 `data.js`，并且都按后端 `listAll`（`vocab_word` id 升序）的对齐口径取词，以保证与 `vectors.js` 下标一致：
+另外，**读取**词表来生成派生文件 / 自测的工具也已全部改从 DB 取数，不再依赖磁盘上那份冻结的 `data.js`，取词口径与后端 `listAll`（`vocab_word` id 升序）一致：
 
-- `tools/vocab/gen_vectors.js`、`tools/vocab/test_zh_search.js`、`tools/vocab/test_selfhost.js`、`tools/vocab/gen_extras.js` → 用 Node `fetch` 调 `GET /api/vocab/all`（可用 `--api=` 参数或 `VOCAB_API` 环境变量覆盖，默认 `http://localhost:8081/api/vocab/all`，需 Spring Boot 在 8081 运行）。
+- `tools/vocab/gen_vectors.js`（已退役，仅留作离线备用；向量现在由后端 `vocab_vector` 表维护）、`tools/vocab/test_zh_search.js`、`tools/vocab/test_selfhost.js`、`tools/vocab/gen_extras.js` → 用 Node `fetch` 调 `GET /api/vocab/all`（可用 `--api=` 参数或 `VOCAB_API` 环境变量覆盖，默认 `http://localhost:8081/api/vocab/all`，需 Spring Boot 在 8081 运行）。
 - `tools/gen_roots.py` → 经 `tools/vocabdb.py` 的 `load_words` 直接读库（同样的 id 升序）。
 
 这些工具跑之前必须先起后端（`sh tools/restart_scripts.sh`），否则取不到词表。
